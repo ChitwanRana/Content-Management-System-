@@ -1,9 +1,9 @@
 import uuid
-from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy import Column, ForeignKey, Table
 from sqlalchemy.dialects.postgresql import UUID
 
-Base = declarative_base()
+from app.db.database import Base 
+
 
 # Many-to-Many: Post <-> Category
 post_categories = Table(

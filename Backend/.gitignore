@@ -9,7 +9,7 @@ __pycache__/
 .env.*
 venv/
 .venv/
-
+Notes.txt
 # Logs
 logs/
 */logs/

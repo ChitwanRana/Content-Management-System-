@@ -3,7 +3,9 @@ from datetime import datetime
 from sqlalchemy import Column, String, DateTime, ForeignKey, Boolean
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import relationship
-from app.models.base import Base, post_categories, post_tags
+from app.db.database import Base
+from app.models.base import post_categories, post_tags
+
 
 class Template(Base):
     __tablename__ = "templates"
@@ -42,7 +44,7 @@ class Post(Base):
     
     # Foreign Keys
     author_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
-    template_id = Column(UUID(as_uuid=True), ForeignKey("templates.id", ondelete="PROTECT"))
+    template_id = Column(UUID(as_uuid=True), ForeignKey("templates.id", ondelete="SET NULL"))
     
     published_at = Column(DateTime, nullable=True)
     is_deleted = Column(Boolean, default=False)
