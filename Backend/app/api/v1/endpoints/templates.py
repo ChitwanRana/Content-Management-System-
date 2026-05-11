@@ -1,0 +1,1 @@
+# Managing the Page Builder structural schemas.

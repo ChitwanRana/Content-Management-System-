@@ -1,0 +1,38 @@
+import uuid
+import enum
+from datetime import datetime
+from sqlalchemy import Column, String, Boolean, Enum, DateTime, ForeignKey
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
+from app.models.base import Base
+
+class UserRole(str, enum.Enum):
+    ADMIN = "admin"
+    AUTHOR = "author"
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    email = Column(String, unique=True, index=True, nullable=False)
+    password_hash = Column(String, nullable=False)
+    role = Column(Enum(UserRole), default=UserRole.AUTHOR)
+    is_active = Column(Boolean, default=True)
+    is_verified = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    # uselist=False ensures the 1-to-1 mapping on the 'User' side
+    profile = relationship("Profile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    posts = relationship("Post", back_populates="author")
+    media = relationship("Media", back_populates="uploader")
+
+
+class Profile(Base):
+    __tablename__ = "profiles"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
+    name = Column(String, nullable=False)
+    avatar_url = Column(String, nullable=True)
+
+    user = relationship("User", back_populates="profile")

@@ -1,0 +1,1 @@
+# Azure upload triggers and the Media Library gallery
