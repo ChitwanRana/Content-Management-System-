@@ -1,9 +1,24 @@
+# Web Framework & Server
+fastapi
+uvicorn[standard]
 pydantic-settings
-fastapi 
-uvicorn 
+python-dotenv
+python-multipart
+pydantic[email]
+Jinja2
+
+
+# Database (PostgreSQL)
 sqlalchemy
-psycopg2-binary 
-alembic 
-python-dotenv 
-passlib[bcrypt] 
-python-jose
+psycopg2-binary
+alembic
+
+
+# Security & Auth
+passlib[bcrypt]
+python-jose[cryptography]
+argon2-cffi
+
+
+# Cache & Rate Limiting (Redis)
+redis

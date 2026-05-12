@@ -1,49 +1,56 @@
 import os
+import urllib.parse  # Added for password encoding
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config, pool
 from alembic import context
-
 from dotenv import load_dotenv
 
-#  Load env variables
+# Load env variables
 load_dotenv()
 
-#  Import Base and load all models
+# Import Base and load all models
 from app.db.base import Base
 import app.db.base  # ensures all models are loaded
 
 # Alembic Config
 config = context.config
 
-#  Read DB values from .env
+# Read DB values from .env
 DB_USER = os.getenv("DB_USER")
 DB_PASSWORD = os.getenv("DB_PASSWORD")
 DB_HOST = os.getenv("DB_HOST")
 DB_PORT = os.getenv("DB_PORT")
 DB_NAME = os.getenv("DB_NAME")
 
-DATABASE_URL = f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+# 1. Safe encoding for the password (handles @, #, etc.)
+# HarEvs@2k26## becomes HarEvs%402k26%23%23
+safe_password = urllib.parse.quote_plus(DB_PASSWORD) if DB_PASSWORD else ""
 
-#  Inject DB URL into alembic
-config.set_main_option("sqlalchemy.url", DATABASE_URL)
+# 2. Build the SQLAlchemy URL
+DATABASE_URL = f"postgresql://{DB_USER}:{safe_password}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+
+# 3. Escape '%' for Alembic's internal ConfigParser
+# HarEvs%402k26%23%23 becomes HarEvs%%402k26%%23%%23
+ALEMBIC_DATABASE_URL = DATABASE_URL.replace("%", "%%")
+
+# Inject the FIXED URL into alembic
+config.set_main_option("sqlalchemy.url", ALEMBIC_DATABASE_URL)
 
 # Logging
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-#  Metadata
+# Metadata
 target_metadata = Base.metadata
 
-
-#  Constraint filter (fix duplicate issue)
+# Constraint filter (fix duplicate issue)
 def include_object(obj, name, type_, reflected, compare_to):
     if name == "_user_post_like_uc":
         return False
     return True
 
-
-#  OFFLINE MODE
+# OFFLINE MODE
 def run_migrations_offline() -> None:
     context.configure(
         url=config.get_main_option("sqlalchemy.url"),
@@ -55,8 +62,7 @@ def run_migrations_offline() -> None:
     with context.begin_transaction():
         context.run_migrations()
 
-
-#  ONLINE MODE
+# ONLINE MODE
 def run_migrations_online() -> None:
     connectable = engine_from_config(
         config.get_section(config.config_ini_section),
@@ -68,21 +74,18 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
-
-            #  important comparisons
+            # important comparisons
             compare_type=True,
             compare_server_default=True,
             compare_index=True,
-
-            #  fix duplicate constraint loop
+            # fix duplicate constraint loop
             include_object=include_object,
         )
 
         with context.begin_transaction():
             context.run_migrations()
 
-
-#  RUN
+# RUN
 if context.is_offline_mode():
     run_migrations_offline()
 else:

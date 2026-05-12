@@ -1,16 +1,32 @@
-from fastapi import FastAPI
-from app.config.settings import settings
-from app.core.logger import get_logger
+from fastapi import FastAPI, Depends
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPBearer
+from app.db import base
+from app.middleware.auth_middleware import AuthMiddleware
+from app.core.config import settings
+from app.api.api_router import api_router
 
-logger = get_logger("Backend")
+app = FastAPI(title="CMS Backend", version="1.0.0")
 
-app = FastAPI(title=settings.app_name)
+token_auth_scheme = HTTPBearer()
 
-@app.on_event("startup")
-def on_startup():
-    logger.info("Backend started successfully.")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.FRONTEND_URL],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.add_middleware(AuthMiddleware)
+
+app.include_router(api_router, prefix="/api/v1")
 
 @app.get("/")
 def root():
-    logger.info("Root endpoint accessed.")
-    return {"message": "Welcome to Backend"}
+    return {"message": "CMS Backend is running"}
+
+#FUTURE ENSURE:💡 How to get the "Lock Icon" then?Since we want the lock icon in Swagger but can't lock the whole router, 
+# you handle it in your protected routes (like Posts or Profile) by adding the dependency there.
+# In your future posts.py or profile.py, you will do this:pythonfrom app.api.v1.endpoints.auth import token_auth_scheme
+#router = APIRouter(dependencies=[Depends(token_auth_scheme)])
