@@ -1,0 +1,142 @@
+from typing import List, Optional
+from uuid import UUID
+from datetime import datetime, timezone
+from sqlalchemy.orm import Session, joinedload
+from app.models.cms import Post, Category, Tag
+from app.models.auth import User
+
+
+class CMSRepo:
+
+    def create_post(
+        self,
+        db: Session,
+        title: str,
+        content: dict,
+        template_id: UUID,
+        author_id: UUID,
+        category_ids: List[UUID],
+        tag_ids: List[UUID]
+    ) -> Post:
+
+        post = Post(
+            title=title,
+            content=content,
+            template_id=template_id,
+            author_id=author_id,
+        )
+
+        if category_ids:
+            categories = db.query(Category).filter(Category.id.in_(category_ids)).all()
+            post.categories = categories
+
+        if tag_ids:
+            tags = db.query(Tag).filter(Tag.id.in_(tag_ids)).all()
+            post.tags = tags
+
+        db.add(post)
+        db.commit()
+        db.refresh(post)
+
+        return post
+
+
+    def get_post_by_id(self, db: Session, post_id: UUID) -> Optional[Post]:
+        return (
+            db.query(Post)
+            .options(
+                joinedload(Post.categories),
+                joinedload(Post.tags),
+                joinedload(Post.author)
+            )
+            .filter(Post.id == post_id, Post.is_deleted == False)
+            .first()
+        )
+
+
+    def update_post(
+        self,
+        db: Session,
+        post: Post,
+        title: Optional[str] = None,
+        content: Optional[dict] = None,
+        status: Optional[str] = None,
+        category_ids: Optional[List[UUID]] = None,
+        tag_ids: Optional[List[UUID]] = None,
+    ) -> Post:
+
+        if title is not None:
+            post.title = title
+
+        if content is not None:
+            post.content = content
+
+        if status is not None:
+            post.status = status
+
+        # Replace categories
+        if category_ids is not None:
+            categories = db.query(Category).filter(Category.id.in_(category_ids)).all()
+            post.categories = categories
+
+        # Replace tags
+        if tag_ids is not None:
+            tags = db.query(Tag).filter(Tag.id.in_(tag_ids)).all()
+            post.tags = tags
+
+        db.commit()
+        db.refresh(post)
+
+        return post
+
+
+    def soft_delete_post(self, db: Session, post: Post) -> Post:
+        post.is_deleted = True
+        db.commit()
+        return post
+
+
+    def list_posts(
+        self,
+        db: Session,
+        skip: int = 0,
+        limit: int = 10,
+        author_id: Optional[UUID] = None,
+        status: Optional[str] = None,
+    ) -> List[Post]:  # Fixed the return type hint here
+        query = db.query(Post).filter(Post.is_deleted == False)
+
+        if author_id:
+            query = query.filter(Post.author_id == author_id)
+
+        if status:
+            query = query.filter(Post.status == status)
+
+        return (
+            query
+            .options(
+                joinedload(Post.categories),
+                joinedload(Post.tags)
+            )
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+
+    def set_post_status(
+        self,
+        db: Session,
+        post: Post,
+        status: str,
+        publish: bool = False
+    ) -> Post:
+        from datetime import datetime, timezone
+
+        post.status = status
+
+        if publish:
+            post.published_at = datetime.now(timezone.utc)
+
+        db.commit()
+        db.refresh(post)
+        return post

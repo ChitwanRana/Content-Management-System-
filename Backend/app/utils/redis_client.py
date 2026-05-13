@@ -1,5 +1,6 @@
 import redis.asyncio as redis
 from app.core.config import settings
+import json
 
 class RedisManager:
     def __init__(self):
@@ -28,6 +29,23 @@ class RedisManager:
         await pipe.expire(key, window)
         await pipe.execute()
         return False
+
+    # 3. POST CACHE (We are using caching in get_post only)
+    async def get_cached_post(self, post_id: str):
+        data = await self.client.get(f"post:{post_id}")
+        return json.loads(data) if data else None
+
+
+    async def set_cached_post(self, post_id: str, post_data: dict, ttl: int = 300):
+        await self.client.setex(
+            f"post:{post_id}",
+            ttl,
+            json.dumps(post_data)
+        )
+
+    async def delete_cached_post(self, post_id: str):
+        await self.client.delete(f"post:{post_id}")
+
 
     # 4. JWT Blocklisting
     async def block_token(self, token_jti: str, expire_in_sec: int):
