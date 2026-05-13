@@ -102,7 +102,7 @@ class PostBase(BaseModel):
 
 class PostCreate(PostBase):
     category_ids: List[UUID] = []
-    tag_ids: List[UUID] = []
+    tag_names: List[str] = []
 
 
 class PostUpdate(BaseModel):
@@ -110,7 +110,7 @@ class PostUpdate(BaseModel):
     content: Optional[List[Section]] = None
     status: Optional[PostStatus] = None
     category_ids: Optional[List[UUID]] = None
-    tag_ids: Optional[List[UUID]] = None
+    tag_names: Optional[List[str]] = None
 
 
 class PostRead(BaseModel):

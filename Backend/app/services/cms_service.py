@@ -1,12 +1,13 @@
 import json
-from typing import Optional
+from typing import Optional, Any
 from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from app.models.cms import Template, Post
+from app.models.cms import Template, Post, Tag  
 from app.schemas.cms import PostCreate, PostUpdate
 from app.repository.cms_repo import CMSRepo
+from app.models.auth import UserRole
 
 from app.utils.content_cleaner import clean_content
 from app.services.validators.content_validator import validate_content
@@ -19,7 +20,43 @@ class CMSService:
     def __init__(self):
         self.repo = CMSRepo()
 
-    # CREATE POST
+    def _process_dynamic_tags(self, db: Session, tag_names: list[str]) -> list[UUID]:
+        if not tag_names:
+            return []
+
+        # 1. Normalize strings: lowercase, strip white space, drop raw hash characters
+        normalized_names = {
+            name.strip().lower().replace("#", "") 
+            for name in tag_names if name.strip()
+        }
+
+        if not normalized_names:
+            return []
+
+        # 2. Bulk query existing records to minimize I/O load
+        existing_tags = db.query(Tag).filter(Tag.name.in_(normalized_names)).all()
+        existing_tags_dict = {tag.name: tag for tag in existing_tags}
+
+        tag_ids = []
+        new_tags_to_insert = []
+
+        # 3. Separate existing keys from rows needing generation
+        for name in normalized_names:
+            if name in existing_tags_dict:
+                tag_ids.append(existing_tags_dict[name].id)
+            else:
+                new_tag = Tag(name=name)
+                new_tags_to_insert.append(new_tag)
+
+        # 4. Atomically populate missing references into master dictionary
+        if new_tags_to_insert:
+            db.add_all(new_tags_to_insert)
+            db.flush()  # Forces system to populate auto-generated UUID fields
+            for tag in new_tags_to_insert:
+                tag_ids.append(tag.id)
+
+        return tag_ids
+
     async def create_post(
         self,
         db: Session,
@@ -39,6 +76,9 @@ class CMSService:
 
         validate_content(cleaned_content, template.schema)
 
+        # RESOLVE TAG STRINGS: Processes dynamic tags into UUID arrays
+        resolved_tag_ids = self._process_dynamic_tags(db, data.tag_names)
+
         post = self.repo.create_post(
             db=db,
             title=data.title,
@@ -46,12 +86,12 @@ class CMSService:
             template_id=data.template_id,
             author_id=author_id,
             category_ids=data.category_ids,
-            tag_ids=data.tag_ids
+            tag_ids=resolved_tag_ids  # Dispatches generated IDs to mapping layer
         )
 
         return post
 
-    # GET POST (CACHE )
+    # GET POST (This post is supposed to be fetched from Redis(cache) instead if of the postgres db)
     async def get_post(self, db: Session, post_id: UUID):
 
         cache_key = f"post:{post_id}"
@@ -66,12 +106,14 @@ class CMSService:
         if not post:
             raise Exception("Post not found")
 
-        # 3. Normalize response (IMPORTANT)
+        # 3. Normalize response (IMPORTANT - Serializes Category & Tag entities)
         cache_data = {
             "id": str(post.id),
             "title": post.title,
             "content": post.content,
-            "status": post.status
+            "status": post.status,
+            "categories": [{"id": str(c.id), "name": c.name} for c in post.categories],
+            "tags": [{"id": str(t.id), "name": t.name} for t in post.tags]
         }
 
         # 4. Cache
@@ -113,6 +155,12 @@ class CMSService:
 
             validate_content(cleaned_content, template.schema)
 
+        # RESOLVE TAG DELTAS: Updates dynamic taxonomies.
+        # Following logic is how backend handles changes (deltas) to our tags when an author edits an existing post. Author might remove/edit previous tags or add new tags as well to their posts.
+        resolved_tag_ids = None
+        if data.tag_names is not None:
+            resolved_tag_ids = self._process_dynamic_tags(db, data.tag_names)
+
         updated_post = self.repo.update_post(
             db=db,
             post=post,
@@ -120,7 +168,7 @@ class CMSService:
             content=cleaned_content,
             status=data.status.value if data.status else None,
             category_ids=data.category_ids,
-            tag_ids=data.tag_ids,
+            tag_ids=resolved_tag_ids,  # Will overwrite current bindings with new delta list
         )
 
         # VERY IMPORTANT: cache invalidation
@@ -160,14 +208,14 @@ class CMSService:
         self,
         db: Session,
         post_id: UUID,
-        user_id: UUID
+        current_user: Any
     ):
 
         post = self.repo.get_post_by_id(db, post_id)
         if not post:
             raise Exception("Post not found")
 
-        if post.author_id != user_id:
+        if post.author_id != current_user.id and current_user.role!=UserRole.ADMIN:
             raise Exception("Not allowed to delete this post")
 
         deleted = self.repo.soft_delete_post(db, post)
@@ -178,7 +226,7 @@ class CMSService:
         return deleted
 
 
-    # LIST POSTS (No Cache here)
+    # List posts (from database not cache)
     async def list_posts(
         self,
         db: Session,

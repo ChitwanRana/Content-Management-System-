@@ -13,7 +13,7 @@ DEFAULT_LIMITS = {
     "max_blocks_per_column": 6
 }
 
-# Post Status
+# Post Status (#Delete this if not being used!)
 POST_STATUS_DRAFT = "draft"
 POST_STATUS_PUBLISHED = "published"
 

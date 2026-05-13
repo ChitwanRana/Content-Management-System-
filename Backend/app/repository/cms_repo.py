@@ -37,9 +37,7 @@ class CMSRepo:
         db.add(post)
         db.commit()
         db.refresh(post)
-
         return post
-
 
     def get_post_by_id(self, db: Session, post_id: UUID) -> Optional[Post]:
         return (
@@ -52,7 +50,6 @@ class CMSRepo:
             .filter(Post.id == post_id, Post.is_deleted == False)
             .first()
         )
-
 
     def update_post(
         self,
@@ -86,15 +83,12 @@ class CMSRepo:
 
         db.commit()
         db.refresh(post)
-
         return post
-
 
     def soft_delete_post(self, db: Session, post: Post) -> Post:
         post.is_deleted = True
         db.commit()
         return post
-
 
     def list_posts(
         self,

@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import Column, String, DateTime, ForeignKey, Boolean
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import relationship
@@ -7,13 +7,18 @@ from app.db.database import Base
 from app.models.base import post_categories, post_tags
 
 
+# Helper function for timezone-aware UTC timestamps
+def get_utc_now():
+    return datetime.now(timezone.utc)
+
+
 class Template(Base):
     __tablename__ = "templates"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String, unique=True, nullable=False)
-    schema = Column(JSONB, nullable=False)  # Defines allowed layout components
-    created_at = Column(DateTime, default=datetime.utcnow)
+    schema = Column(JSONB, nullable=False)  
+    created_at = Column(DateTime(timezone=True), default=get_utc_now) # Enforced explicit timezones
 
     posts = relationship("Post", back_populates="template")
 
@@ -23,7 +28,7 @@ class Category(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String, unique=True, nullable=False, index=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
 
 
 class Tag(Base):
@@ -31,7 +36,7 @@ class Tag(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = Column(String, unique=True, nullable=False, index=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
 
 
 class Post(Base):
@@ -39,22 +44,21 @@ class Post(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     title = Column(String, index=True, nullable=False)
-    content = Column(JSONB, nullable=False)  # Drag-and-drop dynamic JSON data
-    status = Column(String, default="draft", index=True) # draft/published
+    content = Column(JSONB, nullable=False)  
+    status = Column(String, default="draft", index=True) 
     
-    # Foreign Keys
-    author_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
-    template_id = Column(UUID(as_uuid=True), ForeignKey("templates.id", ondelete="SET NULL"))
+    author_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), index=True) # Indexed for foreign key optimizations
+    template_id = Column(UUID(as_uuid=True), ForeignKey("templates.id", ondelete="SET NULL"), index=True) # Indexed for foreign key optimizations
     
-    published_at = Column(DateTime, nullable=True)
-    is_deleted = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    published_at = Column(DateTime(timezone=True), nullable=True)
+    is_deleted = Column(Boolean, default=False, index=True) # Indexed for fast soft-delete filtering
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+    updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
 
     # Relationships
     author = relationship("User", back_populates="posts")
     template = relationship("Template", back_populates="posts")
     
-    # Many-to-Many using the junction tables from base.py (we use "secondary" to establish many to many relationship)
+    # Many-to-Many using the junction tables cleanly via secondary parameterization
     categories = relationship("Category", secondary=post_categories, backref="posts")
     tags = relationship("Tag", secondary=post_tags, backref="posts")
