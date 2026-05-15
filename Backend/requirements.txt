@@ -22,3 +22,9 @@ argon2-cffi
 
 # Cache & Rate Limiting (Redis)
 redis
+
+#Azure Storage Blob
+azure-storage-blob
+pydantic[email]
+jinja2
+python-multipart

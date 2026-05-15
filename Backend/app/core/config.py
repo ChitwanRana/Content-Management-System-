@@ -31,6 +31,11 @@ class Settings(BaseSettings):
 
     #Frontend
     FRONTEND_URL: str
+    
+    #Azure Storage Blob
+    AZURE_CONNECTION_STRING: str
+    AZURE_CONTAINER_NAME: str
+
 
     class Config:
         env_file=".env"
