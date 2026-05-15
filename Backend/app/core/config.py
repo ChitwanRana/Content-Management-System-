@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings #type:ignore
 from pydantic import EmailStr
 from typing import Optional
 

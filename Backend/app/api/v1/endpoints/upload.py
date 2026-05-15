@@ -1,7 +1,7 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from app.services.blob_service import upload_file
 
-router = APIRouter()
+router = APIRouter(prefix="/upload", tags=["Upload (Blob Storage)"])
 
 @router.post("/")
 async def upload_media(file: UploadFile = File(...)):

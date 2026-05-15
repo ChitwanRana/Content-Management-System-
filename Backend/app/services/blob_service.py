@@ -1,4 +1,4 @@
-from azure.storage.blob import BlobServiceClient, ContentSettings
+from azure.storage.blob import BlobServiceClient, ContentSettings #type:ignore
 from uuid import uuid4
 from app.core.config import settings
 
