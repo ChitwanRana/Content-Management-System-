@@ -62,3 +62,5 @@ class Post(Base):
     # Many-to-Many using the junction tables cleanly via secondary parameterization
     categories = relationship("Category", secondary=post_categories, backref="posts")
     tags = relationship("Tag", secondary=post_tags, backref="posts")
+    media = relationship("Media", back_populates="post", cascade="all, delete")
+

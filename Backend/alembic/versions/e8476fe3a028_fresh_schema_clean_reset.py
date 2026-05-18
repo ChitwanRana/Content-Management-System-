@@ -1,8 +1,8 @@
-"""Updated models/cms.py
+"""fresh schema clean reset
 
-Revision ID: 77006fabf639
-Revises: 81d60fc81577
-Create Date: 2026-05-13 15:25:58.374234
+Revision ID: e8476fe3a028
+Revises: 
+Create Date: 2026-05-18 15:46:34.468189
 
 """
 from typing import Sequence, Union
@@ -12,8 +12,8 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision: str = '77006fabf639'
-down_revision: Union[str, Sequence[str], None] = '81d60fc81577'
+revision: str = 'e8476fe3a028'
+down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -25,6 +25,31 @@ def upgrade() -> None:
                existing_type=postgresql.TIMESTAMP(),
                type_=sa.DateTime(timezone=True),
                existing_nullable=True)
+    op.alter_column('comments', 'created_at',
+               existing_type=postgresql.TIMESTAMP(),
+               type_=sa.DateTime(timezone=True),
+               existing_nullable=True)
+    op.create_index(op.f('ix_comments_created_at'), 'comments', ['created_at'], unique=False)
+    op.create_index(op.f('ix_comments_post_id'), 'comments', ['post_id'], unique=False)
+    op.create_index(op.f('ix_comments_user_id'), 'comments', ['user_id'], unique=False)
+    op.add_column('media', sa.Column('post_id', sa.UUID(), nullable=False))
+    op.create_foreign_key(None, 'media', 'posts', ['post_id'], ['id'], ondelete='CASCADE')
+    op.alter_column('post_categories', 'post_id',
+               existing_type=sa.UUID(),
+               nullable=False)
+    op.alter_column('post_categories', 'category_id',
+               existing_type=sa.UUID(),
+               nullable=False)
+    op.alter_column('post_likes', 'created_at',
+               existing_type=postgresql.TIMESTAMP(),
+               type_=sa.DateTime(timezone=True),
+               existing_nullable=True)
+    op.alter_column('post_tags', 'post_id',
+               existing_type=sa.UUID(),
+               nullable=False)
+    op.alter_column('post_tags', 'tag_id',
+               existing_type=sa.UUID(),
+               nullable=False)
     op.alter_column('posts', 'published_at',
                existing_type=postgresql.TIMESTAMP(),
                type_=sa.DateTime(timezone=True),
@@ -74,6 +99,31 @@ def downgrade() -> None:
                type_=postgresql.TIMESTAMP(),
                existing_nullable=True)
     op.alter_column('posts', 'published_at',
+               existing_type=sa.DateTime(timezone=True),
+               type_=postgresql.TIMESTAMP(),
+               existing_nullable=True)
+    op.alter_column('post_tags', 'tag_id',
+               existing_type=sa.UUID(),
+               nullable=True)
+    op.alter_column('post_tags', 'post_id',
+               existing_type=sa.UUID(),
+               nullable=True)
+    op.alter_column('post_likes', 'created_at',
+               existing_type=sa.DateTime(timezone=True),
+               type_=postgresql.TIMESTAMP(),
+               existing_nullable=True)
+    op.alter_column('post_categories', 'category_id',
+               existing_type=sa.UUID(),
+               nullable=True)
+    op.alter_column('post_categories', 'post_id',
+               existing_type=sa.UUID(),
+               nullable=True)
+    op.drop_constraint(None, 'media', type_='foreignkey')
+    op.drop_column('media', 'post_id')
+    op.drop_index(op.f('ix_comments_user_id'), table_name='comments')
+    op.drop_index(op.f('ix_comments_post_id'), table_name='comments')
+    op.drop_index(op.f('ix_comments_created_at'), table_name='comments')
+    op.alter_column('comments', 'created_at',
                existing_type=sa.DateTime(timezone=True),
                type_=postgresql.TIMESTAMP(),
                existing_nullable=True)

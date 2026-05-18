@@ -13,6 +13,7 @@ class MediaRead(BaseModel):
     id: UUID
     file_url: str
     file_type: str
+    post_id: UUID
     uploaded_by: Optional[UUID]
     created_at: datetime
     
