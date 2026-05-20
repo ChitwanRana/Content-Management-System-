@@ -9,7 +9,9 @@ from app.models.media import Media
 from app.models.cms import Post
 from app.services.blob_service import upload_file
 from fastapi import Form
-router = APIRouter(prefix="/media", tags=["Media"])
+from fastapi.security import HTTPBearer
+
+router = APIRouter(prefix="/media", tags=["Media"],dependencies=[Depends(HTTPBearer())])
 
 
 @router.post("/")
