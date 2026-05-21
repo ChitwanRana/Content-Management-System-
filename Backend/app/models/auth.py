@@ -20,6 +20,9 @@ class User(Base):
     is_active = Column(Boolean, default=True)
     is_verified = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+    is_blocked = Column(Boolean, default=False)
+    blocked_until = Column(DateTime, nullable=True)
+    block_reason = Column(String, nullable=True)
 
     # uselist=False ensures the 1-to-1 mapping on the 'User' side
     profile = relationship("Profile", back_populates="user", uselist=False, cascade="all, delete-orphan")

@@ -3,6 +3,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from app.core.security import decode_access_token
 from app.db.database import SessionLocal
 from app.models.auth import User
+from uuid import UUID
 
 class AuthMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
