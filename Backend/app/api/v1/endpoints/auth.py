@@ -6,6 +6,9 @@ from app.repository.auth_repo import AuthRepository
 from app.services.auth_service import AuthService
 from app.core.security import decode_refresh_token, create_access_token
 from app.utils.redis_client import redis_manager
+from app.schemas.auth import ForgotPasswordRequest, ResetPasswordRequest, ResendOTPRequest
+
+
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -33,12 +36,12 @@ async def verify_otp(
 
 @router.post("/resend-otp")
 async def resend_otp(
-    email: str,
+    data: ResendOTPRequest,
     bg_tasks: BackgroundTasks,
     service: AuthService = Depends(get_auth_service)
 ):
     """Throttled OTP resend logic."""
-    return await service.resend_otp(email, bg_tasks)
+    return await service.resend_otp(data.email, bg_tasks)
 
 @router.post("/login")
 async def login(
@@ -81,3 +84,26 @@ async def logout(request: Request):
         token = auth_header.split(" ")[1]
     
     return {"success": True, "message": "Logged out successfully"}
+
+@router.post("/forgot-password")
+async def forgot_password(
+    data: ForgotPasswordRequest,
+    db: Session = Depends(get_db),
+    service: AuthService = Depends(get_auth_service),
+):
+    return service.send_forgot_password_otp(db, data.email)
+
+
+
+@router.post("/reset-password")
+async def reset_password(
+    data: ResetPasswordRequest,
+    db: Session = Depends(get_db),
+    service: AuthService = Depends(get_auth_service),
+):
+    return service.reset_password_with_otp(
+        db,
+        data.email,
+        data.otp,
+        data.new_password
+    )

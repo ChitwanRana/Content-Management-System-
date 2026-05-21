@@ -3,6 +3,7 @@ from typing import Optional
 from uuid import UUID
 from datetime import datetime
 from enum import Enum
+from pydantic import BaseModel, EmailStr
 
 # Use the same Enum from your model for type safety
 class UserRole(str, Enum):
@@ -70,3 +71,17 @@ class UserUpdate(BaseModel):
     """Schema for profile/user updates"""
     name: Optional[str] = Field(None, min_length=2)
     avatar_url: Optional[str] = None
+
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    email: EmailStr
+    otp: str
+    new_password: str
+
+class ResendOTPRequest(BaseModel):
+    email: EmailStr

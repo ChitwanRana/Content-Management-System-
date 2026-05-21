@@ -24,11 +24,16 @@ class User(Base):
     blocked_until = Column(DateTime, nullable=True)
     block_reason = Column(String, nullable=True)
 
+    
+    # OTP fields for password reset or 2FA
+    otp_code = Column(String, nullable=True)
+    otp_expires_at = Column(DateTime, nullable=True)
+
     # uselist=False ensures the 1-to-1 mapping on the 'User' side
     profile = relationship("Profile", back_populates="user", uselist=False, cascade="all, delete-orphan")
     posts = relationship("Post", back_populates="author")
     media = relationship("Media", back_populates="uploader")
-
+    
 
 class Profile(Base):
     __tablename__ = "profiles"
