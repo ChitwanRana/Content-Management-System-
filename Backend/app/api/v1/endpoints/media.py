@@ -1,6 +1,7 @@
 # Azure upload triggers and the Media Library gallery
 
 from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
+from requests import post
 from sqlalchemy.orm import Session
 from uuid import UUID
 from app.db.debs import get_db
@@ -35,6 +36,14 @@ async def upload_media(
     #  Ownership check
     if post.author_id != current_user.id:
         raise HTTPException(403, detail="Not allowed")
+    
+    #  STATUS CHECK (IMPORTANT)
+    if post.status != "draft":
+        raise HTTPException(
+            status_code=400,
+            detail=f"Post is '{post.status}'. Change it to 'draft' to upload media."
+        )
+
 
     # Upload to blob
     url = upload_file(file, user_id=str(current_user.id))
@@ -80,6 +89,14 @@ async def update_media(
 
     if media.uploaded_by != current_user.id:
         raise HTTPException(403, detail="Not allowed")
+    
+    post=media.post
+    if post.status != "draft":
+        raise HTTPException(
+            status_code=400,
+            detail=f"Post is '{post.status}'. Change it to 'draft' to update media."
+        )
+    
 
     #  Upload new file
     url = upload_file(file, user_id=str(current_user.id))
