@@ -14,6 +14,8 @@ from app.services.validators.content_validator import validate_content
 from app.services.validators.template_validator import validate_template_schema
 from app.utils.redis_client import redis_manager
 
+from app.services.notification_service import create_and_send_notification
+from app.utils.websocket_manager import notification_manager
 
 class CMSService:
 
@@ -88,6 +90,24 @@ class CMSService:
             category_ids=data.category_ids,
             tag_ids=resolved_tag_ids  # Dispatches generated IDs to mapping layer
         )
+
+        # Notification on post creation (Draft,published)
+        try:
+            is_published = getattr(post, "status", "draft") == "published"
+            ntype = "POST_PUBLISHED" if is_published else "POST_DRAFT"
+            msg = f"Your post '{post.title}' has been successfully published!" if is_published else f"Your post '{post.title}' was successfully saved as a draft."
+            
+            await create_and_send_notification(
+                db=db,
+                user_id=str(author_id),
+                sender_id=None,
+                ntype=ntype,
+                title="Post Published" if is_published else "Draft Saved",
+                message=msg,
+                reference_id=str(post.id)
+            )
+        except Exception as e:
+            print(f"Post creation notification error: {e}")
 
         return post
 
@@ -173,6 +193,25 @@ class CMSService:
 
         # VERY IMPORTANT: cache invalidation
         await redis_manager.client.delete(f"post:{post_id}")
+        
+        # Notification on Post status change via update
+        try:
+            if data.status:
+                is_pub = data.status.value == "published"
+                ntype = "POST_PUBLISHED" if is_pub else "POST_DRAFT"
+                msg = f"Your post '{updated_post.title}' is now live!" if is_pub else f"Your post '{updated_post.title}' has been moved back to drafts."
+                
+                await create_and_send_notification(
+                    db=db,
+                    user_id=str(user_id),
+                    sender_id=None,
+                    ntype=ntype,
+                    title="Post Status Updated",
+                    message=msg,
+                    reference_id=str(updated_post.id)
+                )
+        except Exception as e:
+            print(f"Post update notification error: {e}")
 
         return updated_post
 
@@ -200,7 +239,21 @@ class CMSService:
 
         # VERY IMPORTANT: cache invalidation
         await redis_manager.client.delete(f"post:{post_id}")
-
+       
+        # Notification on explicit Publish
+        try:
+            await create_and_send_notification(
+                db=db,
+                user_id=str(user_id),
+                sender_id=None,
+                ntype="POST_PUBLISHED",
+                title="Post Published Successfully",
+                message=f"Congratulations! Your post '{updated.title}' is now live on the platform.",
+                reference_id=str(updated.id)
+            )
+        except Exception as e:
+            print(f"Post publish notification error: {e}")
+        
         return updated
 
 
@@ -217,12 +270,30 @@ class CMSService:
 
         if post.author_id != current_user.id and current_user.role!=UserRole.ADMIN:
             raise Exception("Not allowed to delete this post")
+        
+        author_id = post.author_id
+        post_title = post.title
 
         deleted = self.repo.soft_delete_post(db, post)
 
         # VERY IMPORTANT: cache invalidation
         await redis_manager.client.delete(f"post:{post_id}")
 
+        try:
+            # Only trigger if deleted by an admin who is NOT the author
+            if current_user.role == UserRole.ADMIN and current_user.id != author_id:
+                await create_and_send_notification(
+                    db=db,
+                    user_id=str(author_id),
+                    sender_id=str(current_user.id),
+                    ntype="ADMIN_DELETION",
+                    title="Content Removed by Administration",
+                    message=f"Your post titled '{post_title}' was deleted by a moderator because it breached community standards.",
+                    reference_id=str(post_id)
+                )
+        except Exception as e:
+            print(f"Admin post deletion notification error: {e}")
+                  
         return deleted
 
 

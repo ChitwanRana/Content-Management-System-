@@ -1,10 +1,13 @@
 import uuid
 import enum
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import Column, String, Boolean, Enum, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.db.database import Base 
+
+def get_utc_now():
+    return datetime.now(timezone.utc)
 
 class UserRole(str, enum.Enum):
     ADMIN = "admin"
@@ -19,13 +22,11 @@ class User(Base):
     role = Column(Enum(UserRole), default=UserRole.AUTHOR)
     is_active = Column(Boolean, default=True)
     is_verified = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=get_utc_now)
     is_blocked = Column(Boolean, default=False)
     blocked_until = Column(DateTime, nullable=True)
     block_reason = Column(String, nullable=True)
 
-    
-    # OTP fields for password reset or 2FA
     otp_code = Column(String, nullable=True)
     otp_expires_at = Column(DateTime, nullable=True)
 

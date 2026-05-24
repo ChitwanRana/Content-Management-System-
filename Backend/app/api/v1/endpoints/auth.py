@@ -8,8 +8,6 @@ from app.core.security import decode_refresh_token, create_access_token
 from app.utils.redis_client import redis_manager
 from app.schemas.auth import ForgotPasswordRequest, ResetPasswordRequest, ResendOTPRequest
 
-
-
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 # Dependency Injection for the Service
@@ -23,7 +21,6 @@ async def register(
     bg_tasks: BackgroundTasks,
     service: AuthService = Depends(get_auth_service)
 ):
-    """Initial registration: creates user (unverified) and sends OTP via Redis."""
     return await service.register_user(data, bg_tasks)
 
 @router.post("/verify-otp")
@@ -31,7 +28,6 @@ async def verify_otp(
     data: VerifyOTP, 
     service: AuthService = Depends(get_auth_service)
 ):
-    """Verifies OTP from Redis and activates the user account."""
     return await service.verify_otp(data)
 
 @router.post("/resend-otp")
@@ -40,7 +36,6 @@ async def resend_otp(
     bg_tasks: BackgroundTasks,
     service: AuthService = Depends(get_auth_service)
 ):
-    """Throttled OTP resend logic."""
     return await service.resend_otp(data.email, bg_tasks)
 
 @router.post("/login")
@@ -48,7 +43,6 @@ async def login(
     data: AuthLogin, 
     service: AuthService = Depends(get_auth_service)
 ):
-    """Standard Bearer token login with throttling."""
     return await service.login_user(data)
 
 @router.post("/google")
@@ -92,8 +86,6 @@ async def forgot_password(
     service: AuthService = Depends(get_auth_service),
 ):
     return service.send_forgot_password_otp(db, data.email)
-
-
 
 @router.post("/reset-password")
 async def reset_password(

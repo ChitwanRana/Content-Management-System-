@@ -6,11 +6,8 @@ from sqlalchemy.orm import relationship
 from app.db.database import Base
 from app.models.base import post_categories, post_tags
 
-
-# Helper function for timezone-aware UTC timestamps
 def get_utc_now():
     return datetime.now(timezone.utc)
-
 
 class Template(Base):
     __tablename__ = "templates"

@@ -1,10 +1,12 @@
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import Column, String, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.models.base import Base
 
+def get_utc_now():
+    return datetime.now(timezone.utc)
 
 class Media(Base):
     __tablename__ = "media"
@@ -26,7 +28,7 @@ class Media(Base):
         ForeignKey("users.id", ondelete="SET NULL")
     )
 
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=get_utc_now)
 
     #  Relationships
     uploader = relationship("User", back_populates="media")

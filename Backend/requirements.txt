@@ -28,3 +28,6 @@ azure-storage-blob
 pydantic[email]
 jinja2
 python-multipart
+
+#timezone data-base
+tzdata

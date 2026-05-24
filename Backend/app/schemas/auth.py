@@ -73,10 +73,8 @@ class UserUpdate(BaseModel):
     avatar_url: Optional[str] = None
 
 
-
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr
-
 
 class ResetPasswordRequest(BaseModel):
     email: EmailStr

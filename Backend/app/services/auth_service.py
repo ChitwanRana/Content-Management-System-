@@ -1,5 +1,5 @@
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException, BackgroundTasks
 
 from app.repository.auth_repo import AuthRepository
@@ -14,12 +14,12 @@ from app.core.security import (
 from app.schemas.auth import AuthRegister, AuthLogin, VerifyOTP
 from app.models.auth import User
 
+from app.services.notification_service import create_and_send_notification
 
 class AuthService:
     def __init__(self, repo: AuthRepository):
         self.repo = repo
 
-    #  HELPER
     def generate_otp(self):
         return str(random.randint(100000, 999999))
 
@@ -30,9 +30,9 @@ class AuthService:
         if user_exists:
             raise HTTPException(status_code=400, detail="Email already registered")
 
-        # rate limit
+        #rate limit
         limit_key = f"rl:reg:{data.email}"
-        if await redis_manager.is_rate_limited(limit_key, limit=3, window=3600):
+        if await redis_manager.is_rate_limited(limit_key, limit=50, window=3600):
             raise HTTPException(status_code=429, detail="Too many attempts. Try again later.")
 
         # create user
@@ -77,6 +77,21 @@ class AuthService:
 
         self.repo.mark_user_verified(user.id)
         await redis_manager.delete_otp(data.email)
+
+        user_name = user.profile.name if (hasattr(user, 'profile') and user.profile) else "User"
+
+        # Trigger real-time WELCOME Notification
+        try:
+            await create_and_send_notification(
+                db=self.repo.db,  
+                user_id=str(user.id),
+                sender_id=None,  # System generated notification
+                ntype="WELCOME",
+                title=f"Welcome to the platform, {user_name}!",
+                message="We are glad to have you here. Start exploring or share your first post!"
+            )
+        except Exception as e:
+            print(f"Failed to fire welcome notification: {e}")
 
         return {"success": True, "message": "Email verified successfully"}
 
@@ -210,7 +225,7 @@ class AuthService:
         if not user.otp_code or user.otp_code != otp:
             raise HTTPException(status_code=400, detail="Invalid OTP")
 
-        if datetime.utcnow() > user.otp_expires_at:
+        if datetime.now(timezone.utc) > user.otp_expires_at:
             raise HTTPException(status_code=400, detail="OTP expired")
 
         user.password_hash = hash_password(new_password)

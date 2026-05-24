@@ -19,7 +19,7 @@ async def upload_profile_avatar(
     if file.content_type not in allowed_types:
         raise HTTPException(400, detail="Invalid file type")
 
-    # ✅ Upload
+    # Upload
     url = upload_file(file, user_id=str(current_user.id))
 
     profile = db.query(Profile).filter(

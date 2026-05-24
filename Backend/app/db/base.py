@@ -5,3 +5,4 @@ from app.models.auth import *
 from app.models.interaction import *
 from app.models.media import *
 from app.models.cms import *
+from app.models.notification import *

@@ -46,6 +46,4 @@ def send_otp_email(
             print(f"SUCCESS: Email sent to {to_email}")
 
     except Exception as e:
-        # This will print the exact error (Auth error, Connection error, etc.) to your Uvicorn terminal
         print(f"ERROR: Failed to send email to {to_email}. Reason: {str(e)}")
-        # We don't raise the error here so the API call doesn't crash if the email fails
