@@ -17,6 +17,9 @@ from app.utils.redis_client import redis_manager
 from app.services.notification_service import create_and_send_notification
 from app.utils.websocket_manager import notification_manager
 
+from app.services.audit_log import AuditLogService
+audit_log_service = AuditLogService()
+
 class CMSService:
 
     def __init__(self):
@@ -106,6 +109,7 @@ class CMSService:
                 message=msg,
                 reference_id=str(post.id)
             )
+
         except Exception as e:
             print(f"Post creation notification error: {e}")
 
@@ -295,7 +299,6 @@ class CMSService:
             print(f"Admin post deletion notification error: {e}")
                   
         return deleted
-
 
     # List posts (from database not cache)
     async def list_posts(
