@@ -23,9 +23,9 @@ class User(Base):
     is_active = Column(Boolean, default=True)
     is_verified = Column(Boolean, default=False)
     created_at = Column(DateTime, default=get_utc_now)
-    is_blocked = Column(Boolean, default=False)
-    blocked_until = Column(DateTime, nullable=True)
-    block_reason = Column(String, nullable=True)
+    is_suspended = Column(Boolean, default=False)
+    suspended_until = Column(DateTime, nullable=True)
+    suspension_reason = Column(String, nullable=True)
 
     otp_code = Column(String, nullable=True)
     otp_expires_at = Column(DateTime, nullable=True)
@@ -35,7 +35,7 @@ class User(Base):
     posts = relationship("Post", back_populates="author")
     media = relationship("Media", back_populates="uploader")
     
-
+    
 class Profile(Base):
     __tablename__ = "profiles"
 

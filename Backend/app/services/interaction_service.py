@@ -85,7 +85,7 @@ class InteractionService:
                     db=db,
                     user_id=str(comment_author_id),
                     sender_id=str(current_user.id),
-                    ntype="ADMIN_DELETION",
+                    ntype="COMMENT_DELETION_BYADMIN",
                     title="Comment Removed by Admin",
                     message=f"Your comment \"{comment_text_snippet}...\" was removed by a moderator for violating community rules.",
                     reference_id=str(comment_post_id)

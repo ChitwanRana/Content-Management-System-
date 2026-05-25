@@ -1,6 +1,9 @@
 import random
 from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException, BackgroundTasks
+from uuid import UUID
+from typing import Any
+from sqlalchemy.orm import Session
 
 from app.repository.auth_repo import AuthRepository
 from app.utils.redis_client import redis_manager
@@ -111,17 +114,17 @@ class AuthService:
             raise HTTPException(status_code=403, detail="Email not verified")
 
         #  block check
-        if user.is_blocked:
-            if user.blocked_until and user.blocked_until > datetime.utcnow():
+        if user.is_suspended:
+            if user.suspended_until and user.suspended_until > datetime.utcnow():
                 raise HTTPException(
                     status_code=403,
-                    detail=f"User is blocked until {user.blocked_until}"
+                    detail=f"User Account suspended until {user.suspended_until}"
                 )
             else:
                 # auto-unblock
-                user.is_blocked = False
-                user.blocked_until = None
-                user.block_reason = None
+                user.is_suspended = False
+                user.suspended_until = None
+                user.suspension_reason = None
                 self.repo.db.commit()
 
         token_data = {
@@ -179,17 +182,17 @@ class AuthService:
             raise HTTPException(status_code=403, detail="Email not verified")
 
         #  SAFE BLOCK CHECK
-        if user.is_blocked:
-            if user.blocked_until and user.blocked_until > datetime.utcnow():
+        if user.is_suspended:
+            if user.suspended_until and user.suspended_until > datetime.utcnow():
                 raise HTTPException(
                     status_code=403,
-                    detail=f"User is blocked until {user.blocked_until}"
+                    detail=f"User Account suspended until {user.suspended_until}"
                 )
             else:
                 # auto-unblock
-                user.is_blocked = False
-                user.blocked_until = None
-                user.block_reason = None
+                user.is_suspended = False
+                user.suspended_until = None
+                user.suspension_reason = None
                 db.commit()
 
         otp = self.generate_otp()
@@ -237,3 +240,37 @@ class AuthService:
         db.commit()
 
         return {"message": "Password reset successful"}
+
+    async def suspend_user_account(
+        self, db: Session, target_user_id: UUID, reason: str, hours: int, admin_user: Any
+    ) -> dict[str, Any]:
+        """Suspends a user account for a specific duration and evicts active WebSocket sessions."""
+        from zoneinfo import ZoneInfo
+        from app.utils.websocket_manager import notification_manager
+
+        user = self.repo.db.query(User).filter(User.id == target_user_id).first()
+        if not user:
+            raise ValueError("User not found")
+
+        # Update database suspension fields using India local time
+        local_tz = ZoneInfo("Asia/Calcutta")
+        user.is_suspended = True
+        user.suspension_reason = reason
+        user.suspended_until = datetime.now(local_tz) + timedelta(hours=hours)
+        
+        self.repo.db.commit()
+        self.repo.db.refresh(user)
+
+        # Forcefully tear down websocket connection
+        user_id_str = str(target_user_id)
+        await notification_manager.evict_user(user_id_str)
+
+        return {
+            "success": True,
+            "message": f"User account suspended for {hours} hours and disconnected from service.",
+            "data": {
+                "user_id": user_id_str,
+                "reason": reason,
+                "suspended_until": user.suspended_until.isoformat()
+            }
+        }

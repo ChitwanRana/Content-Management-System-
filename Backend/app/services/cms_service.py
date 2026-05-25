@@ -286,7 +286,7 @@ class CMSService:
                     db=db,
                     user_id=str(author_id),
                     sender_id=str(current_user.id),
-                    ntype="ADMIN_DELETION",
+                    ntype="POST_DELETION_BYADMIN",
                     title="Content Removed by Administration",
                     message=f"Your post titled '{post_title}' was deleted by a moderator because it breached community standards.",
                     reference_id=str(post_id)

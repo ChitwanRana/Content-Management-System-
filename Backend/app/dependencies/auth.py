@@ -1,6 +1,9 @@
 from fastapi import Request, HTTPException, status, Depends
-from app.models.auth import UserRole # Import your Enum
+from sqlalchemy.orm import Session
+from app.db.debs import get_db  
+from app.models.auth import UserRole 
 from datetime import datetime
+from zoneinfo import ZoneInfo  
 
 def get_current_user(request: Request):
     user = getattr(request.state, "user", None)
@@ -11,16 +14,22 @@ def get_current_user(request: Request):
             detail="Not authenticated or token expired"
         )
 
-    # ✅ ADD THIS BLOCK CHECK
-    if getattr(user, "is_blocked", False):
-        if user.blocked_until and datetime.utcnow() > user.blocked_until:
-            # auto-unblock
-            user.is_blocked = False
-            user.blocked_until = None
+    if getattr(user, "is_suspended", False):
+        local_tz = ZoneInfo("Asia/Calcutta")
+        current_time = datetime.now(local_tz)
+
+        suspended_until = user.suspended_until
+        if suspended_until and suspended_until.tzinfo is None:
+            suspended_until = suspended_until.replace(tzinfo=local_tz)
+
+        if suspended_until and current_time > suspended_until:
+            user.is_suspended = False
+            user.suspended_until = None
+            user.suspension_reason = None
         else:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="User is temporarily blocked"
+                detail="Your account is temporarily suspended. Please contact support."
             )
 
     return user
@@ -51,3 +60,11 @@ def require_role(*roles):
             )
         return user
     return checker
+
+# Note: Operational factory function for your routes
+def get_auth_service(db: Session = Depends(get_db)):
+    """Instantiates and returns the AuthService tied to the current DB request lifespan."""
+    from app.repository.auth_repo import AuthRepository
+    from app.services.auth_service import AuthService
+    
+    return AuthService(repo=AuthRepository(db))
