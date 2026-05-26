@@ -7,6 +7,8 @@ from app.services.cms_service import CMSService
 from app.schemas.cms import PostCreate, PostUpdate
 from app.dependencies.auth import get_current_user
 from fastapi.security import HTTPBearer
+from app.models.cms import Post
+
 
 router = APIRouter(prefix="/posts", tags=["Posts"], dependencies=[Depends(HTTPBearer())])
 service = CMSService()
@@ -29,6 +31,25 @@ async def create_post(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"success": False, "error": {"code": "POST_CREATION_FAILED", "message": str(e)}}
         )
+# LIST POSTS
+@router.get("/published")
+async def list_published_posts(
+    skip: int = 0,
+    limit: int = 10,
+    db: Session = Depends(get_db)
+):
+    posts = db.query(Post)\
+        .filter(Post.status == "published")\
+        .offset(skip)\
+        .limit(limit)\
+        .all()
+
+    return {
+        "success": True,
+        "data": posts,
+        "message": "Published posts fetched successfully"
+    }
+
 
 @router.get("/{post_id}")
 async def get_post(
@@ -88,19 +109,6 @@ async def delete_post(
             detail={"success": False, "error": {"code": "POST_DELETE_FAILED", "message": str(e)}}
         )
 
-# LIST POSTS
-@router.get("/")
-async def list_posts(
-    skip: int = 0,
-    limit: int = 10,
-    db: Session = Depends(get_db)
-):
-    posts = await service.list_posts(db, skip=skip, limit=limit)
-    return {
-        "success": True,
-        "data": posts,
-        "message": "Posts fetched successfully"
-    }
 
 # PUBLISH POST
 @router.post("/{post_id}/publish")

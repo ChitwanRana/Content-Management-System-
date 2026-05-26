@@ -21,6 +21,8 @@ from app.services.interaction_service import InteractionService
 from app.services.audit_log import AuditLogService 
 from app.schemas.audit_log import AuditLogResponse
 from app.utils.websocket_manager import notification_manager
+from app.dependencies.auth import get_current_user
+from app.models.auth import UserRole
 
 router = APIRouter(prefix="/admin", tags=["Admin"], dependencies=[Depends(HTTPBearer())])
 
@@ -49,6 +51,29 @@ def get_all_posts(
     admin = Depends(admin_only)
 ):
     return db.query(Post).all()
+
+@router.get("/drafts")
+async def list_draft_posts(
+    skip: int = 0,
+    limit: int = 10,
+    db: Session = Depends(get_db),
+    user = Depends(get_current_user)
+):
+    # ✅ admin check
+    if user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin only access")
+
+    posts = db.query(Post)\
+        .filter(Post.status == "draft")\
+        .offset(skip)\
+        .limit(limit)\
+        .all()
+
+    return {
+        "success": True,
+        "data": posts,
+        "message": "Draft posts fetched (admin only)"
+    }
 
 # --- Compliance Trail Audit Logs ---
 
