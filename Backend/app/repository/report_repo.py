@@ -28,3 +28,4 @@ class ReportRepository:
         self.db.commit()
         self.db.refresh(db_obj)
         return db_obj
+        

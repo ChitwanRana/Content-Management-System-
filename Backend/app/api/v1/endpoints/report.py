@@ -1,14 +1,21 @@
 from fastapi import APIRouter, Depends, status, Form  # Added Form dependency
 from sqlalchemy.orm import Session
+from typing import List
 from uuid import UUID
+
 from app.db.debs import get_db 
 from app.dependencies.auth import get_current_user
+
+from app.schemas.report import UserReportStatusResponse
 from app.schemas.report import ReportCreate, ReportResponse, TargetTypeEnum
-from app.models.enums import ViolationTypeEnum  # Ensure this matches your enum path
-from app.repository.report_repo import ReportRepository
 from app.services.report_service import ReportService
 from app.models.auth import User
+from app.models.enums import ViolationTypeEnum  # Ensure this matches your enum path
+from app.models.report import Report
+from app.repository.report_repo import ReportRepository
+
 from fastapi.security import HTTPBearer
+
 
 router = APIRouter(prefix="/report", tags=["Report"], dependencies=[Depends(HTTPBearer())])
 
@@ -40,3 +47,25 @@ async def create_report(
     )
     
     return await service.file_new_report(current_user_id=current_user.id, report_data=report_in)
+
+
+
+@router.get("/report-status", response_model=List[UserReportStatusResponse])
+def get_my_reports_status(
+    limit: int = 20,
+    skip: int = 0,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+
+    # Restricting the query strictly to reports where reporter_id matches the token holder
+    user_reports = (
+        db.query(Report)
+        .filter(Report.reporter_id == current_user.id)
+        .order_by(Report.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+    
+    return user_reports
