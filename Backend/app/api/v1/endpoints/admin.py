@@ -43,7 +43,18 @@ def get_all_authors(
     db: Session = Depends(get_db),
     admin = Depends(admin_only)
 ):
-    return db.query(User).filter(User.role == "author").all()
+    authors = db.query(User).filter(User.role == "author").all()
+
+    return [
+        {
+            "id": str(user.id),
+            "name": user.profile.name if user.profile else None,
+            "email": user.email,
+            "role": user.role
+        }
+        for user in authors
+    ]
+
 
 @router.get("/posts")
 def get_all_posts(

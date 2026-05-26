@@ -15,7 +15,7 @@ def get_current_user(request: Request):
         )
 
     if getattr(user, "is_suspended", False):
-        local_tz = ZoneInfo("Asia/Calcutta")
+        local_tz = ZoneInfo("Asia/Kolkata")
         current_time = datetime.now(local_tz)
 
         suspended_until = user.suspended_until
