@@ -7,3 +7,4 @@ from app.models.media import *
 from app.models.cms import *
 from app.models.notification import *
 from app.models.audit_log import *
+from app.models.report import *

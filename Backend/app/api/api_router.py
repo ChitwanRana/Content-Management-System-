@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.api.v1.endpoints import auth,posts,templates,taxonomy,interaction,media,admin,notification
+from app.api.v1.endpoints import auth,posts,templates,taxonomy,interaction,media,admin,notification,report
 
 api_router = APIRouter()
 
@@ -11,4 +11,5 @@ api_router.include_router(interaction.router)
 api_router.include_router(media.router)
 api_router.include_router(admin.router)
 api_router.include_router(notification.router)
+api_router.include_router(report.router)
 

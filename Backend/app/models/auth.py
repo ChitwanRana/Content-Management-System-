@@ -1,17 +1,14 @@
 import uuid
-import enum
 from datetime import datetime, timezone
 from sqlalchemy import Column, String, Boolean, Enum, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.db.database import Base 
 
+from app.models.enums import UserRole
+
 def get_utc_now():
     return datetime.now(timezone.utc)
-
-class UserRole(str, enum.Enum):
-    ADMIN = "admin"
-    AUTHOR = "author"
 
 class User(Base):
     __tablename__ = "users"
