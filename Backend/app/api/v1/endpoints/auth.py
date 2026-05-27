@@ -7,6 +7,7 @@ from app.services.auth_service import AuthService
 from app.core.security import decode_refresh_token, create_access_token
 from app.utils.redis_client import redis_manager
 from app.schemas.auth import ForgotPasswordRequest, ResetPasswordRequest, ResendOTPRequest
+from app.core.config import settings
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -52,6 +53,17 @@ async def google_auth(
 ):
     """Google Token exchange for internal JWT."""
     return await service.google_auth_callback(token_str)
+
+@router.get("/config/public")
+async def get_public_config():
+    """
+    Exposes non-sensitive public parameters (like Google Client ID) 
+    to eliminate the need for redundant frontend .env configurations.
+    """
+    return {
+        "success": True,
+        "google_client_id": settings.GOOGLE_CLIENT_ID
+    }
 
 @router.post("/refresh")
 async def refresh_token(refresh_token: str):
