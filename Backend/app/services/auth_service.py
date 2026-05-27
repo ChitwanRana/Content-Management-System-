@@ -16,7 +16,7 @@ from app.core.security import (
 )
 from app.schemas.auth import AuthRegister, AuthLogin, VerifyOTP
 from app.models.auth import User
-
+from app.utils.websocket_manager import notification_manager
 from app.services.notification_service import create_and_send_notification
 
 
@@ -214,19 +214,17 @@ class AuthService:
         self, db: Session, target_user_id: UUID, reason: str, hours: int, admin_user: Any
     ) -> dict:
 
-        from zoneinfo import ZoneInfo
-        from app.utils.websocket_manager import notification_manager
+
 
         user = db.query(User).filter(User.id == target_user_id).first()
 
         if not user:
             raise ValueError("User not found")
 
-        local_tz = ZoneInfo("Asia/Kolkata")
 
         user.is_suspended = True
         user.suspension_reason = reason
-        user.suspended_until = datetime.now(local_tz) + timedelta(hours=hours)
+        user.suspended_until = datetime.utcnow() + timedelta(hours=hours)
 
         db.commit()
         db.refresh(user)
