@@ -31,6 +31,51 @@ async def create_post(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"success": False, "error": {"code": "POST_CREATION_FAILED", "message": str(e)}}
         )
+    
+@router.get("/my-published")
+async def get_my_published_posts(
+    skip: int = 0,
+    limit: int = 10,
+    db: Session = Depends(get_db),
+    user = Depends(get_current_user)
+):
+    posts = db.query(Post)\
+        .filter(
+            Post.author_id == user.id,
+            Post.status == "published"
+        )\
+        .offset(skip)\
+        .limit(limit)\
+        .all()
+ 
+    return {
+        "success": True,
+        "data": posts,
+        "message": "Published posts fetched"
+    }
+ 
+@router.get("/my-drafts")
+async def get_my_draft_posts(
+    skip: int = 0,
+    limit: int = 10,
+    db: Session = Depends(get_db),
+    user = Depends(get_current_user)
+):
+    posts = db.query(Post)\
+        .filter(
+            Post.author_id == user.id,
+            Post.status == "draft"
+        )\
+        .offset(skip)\
+        .limit(limit)\
+        .all()
+ 
+    return {
+        "success": True,
+        "data": posts,
+        "message": "Draft posts fetched"
+    }
+ 
 # LIST POSTS
 @router.get("/published")
 async def list_published_posts(
@@ -52,7 +97,7 @@ async def list_published_posts(
 
 
 @router.get("/{post_id}")
-async def get_post(
+async def get_post_by_id(
     post_id: UUID,
     db: Session = Depends(get_db)
 ):
