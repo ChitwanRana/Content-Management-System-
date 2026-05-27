@@ -31,3 +31,8 @@ python-multipart
 
 #timezone data-base
 tzdata
+
+# RAG 
+SentenceTransformers
+faiss-cpu
+groq

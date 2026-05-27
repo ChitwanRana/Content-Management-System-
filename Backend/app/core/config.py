@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     AZURE_CONNECTION_STRING: str
     AZURE_CONTAINER_NAME: str
 
+    #Grok API Key
+    GROQ_API_KEY: str
+
 
     class Config:
         env_file=".env"
