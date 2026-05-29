@@ -1,36 +1,154 @@
-from fastapi import APIRouter, Depends, BackgroundTasks, Request, HTTPException
+# from fastapi import APIRouter, Depends, BackgroundTasks, Request, HTTPException
+# from sqlalchemy.orm import Session
+# from app.db.debs import get_db
+# from app.schemas.auth import AuthRegister, AuthLogin, VerifyOTP, Token
+# from app.repository.auth_repo import AuthRepository
+# from app.services.auth_service import AuthService
+# from app.core.security import decode_refresh_token, create_access_token
+# from app.utils.redis_client import redis_manager
+# from app.schemas.auth import ForgotPasswordRequest, ResetPasswordRequest, ResendOTPRequest
+# from app.core.config import settings
+# from app.schemas.auth import GoogleAuthRequest
+
+# router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+# # Dependency Injection for the Service
+# def get_auth_service(db: Session = Depends(get_db)):
+#     repo = AuthRepository(db)
+#     return AuthService(repo)
+
+# @router.post("/register", status_code=201)
+# async def register(
+#     data: AuthRegister, 
+#     bg_tasks: BackgroundTasks,
+#     service: AuthService = Depends(get_auth_service)
+# ):
+#     return await service.register_user(data, bg_tasks)
+
+# @router.post("/verify-otp")
+# async def verify_otp(
+#     data: VerifyOTP, 
+#     service: AuthService = Depends(get_auth_service)
+# ):
+#     return await service.verify_otp(data)
+
+# @router.post("/resend-otp")
+# async def resend_otp(
+#     data: ResendOTPRequest,
+#     bg_tasks: BackgroundTasks,
+#     service: AuthService = Depends(get_auth_service)
+# ):
+#     return await service.resend_otp(data.email, bg_tasks)
+
+# @router.post("/login")
+# async def login(
+#     data: AuthLogin, 
+#     service: AuthService = Depends(get_auth_service)
+# ):
+#     return await service.login_user(data)
+
+# @router.post("/google")
+# async def google_auth(
+#     data: GoogleAuthRequest,  # Now matches standard body parsing
+#     service: AuthService = Depends(get_auth_service)
+# ):
+#     return await service.google_auth_callback(data.token_str)
+
+# @router.post("/refresh")
+# async def refresh_token(refresh_token: str):
+#     """Rotates access token using a valid refresh token."""
+#     payload = decode_refresh_token(refresh_token)
+    
+#     new_access_token = create_access_token(
+#         {"sub": payload["sub"], "role": payload["role"]}
+#     )
+    
+#     return {
+#         "success": True,
+#         "access_token": new_access_token
+#     }
+
+# @router.post("/logout")
+# async def logout(request: Request):
+#     """
+#     Optional: Implement JWT Blocklisting in Redis.
+#     Extracts token from header and stores it in Redis until expiry.
+#     """
+#     auth_header = request.headers.get("Authorization")
+#     if auth_header and auth_header.startswith("Bearer "):
+#         token = auth_header.split(" ")[1]
+    
+#     return {"success": True, "message": "Logged out successfully"}
+
+# @router.post("/forgot-password")
+# async def forgot_password(
+#     data: ForgotPasswordRequest,
+#     db: Session = Depends(get_db),
+#     service: AuthService = Depends(get_auth_service),
+# ):
+#     return service.send_forgot_password_otp(db, data.email)
+
+# @router.post("/reset-password")
+# async def reset_password(
+#     data: ResetPasswordRequest,
+#     db: Session = Depends(get_db),
+#     service: AuthService = Depends(get_auth_service),
+# ):
+#     return service.reset_password_with_otp(
+#         db,
+#         data.email,
+#         data.otp,
+#         data.new_password
+#     )
+
+from fastapi import APIRouter, Depends, BackgroundTasks, Request, Response, HTTPException
 from sqlalchemy.orm import Session
+
 from app.db.debs import get_db
-from app.schemas.auth import AuthRegister, AuthLogin, VerifyOTP, Token
+from app.schemas.auth import (
+    AuthRegister,
+    AuthLogin,
+    VerifyOTP,
+    ForgotPasswordRequest,
+    ResetPasswordRequest,
+    ResendOTPRequest,
+    GoogleAuthRequest
+)
 from app.repository.auth_repo import AuthRepository
 from app.services.auth_service import AuthService
 from app.core.security import decode_refresh_token, create_access_token
 from app.utils.redis_client import redis_manager
-from app.schemas.auth import ForgotPasswordRequest, ResetPasswordRequest, ResendOTPRequest
 from app.core.config import settings
+
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-# Dependency Injection for the Service
-def get_auth_service(db: Session = Depends(get_db)):
-    repo = AuthRepository(db)
-    return AuthService(repo)
 
+# ✅ Dependency
+def get_auth_service(db: Session = Depends(get_db)):
+    return AuthService(AuthRepository(db))
+
+
+# ✅ REGISTER
 @router.post("/register", status_code=201)
 async def register(
-    data: AuthRegister, 
+    data: AuthRegister,
     bg_tasks: BackgroundTasks,
     service: AuthService = Depends(get_auth_service)
 ):
     return await service.register_user(data, bg_tasks)
 
+
+# ✅ VERIFY OTP
 @router.post("/verify-otp")
 async def verify_otp(
-    data: VerifyOTP, 
+    data: VerifyOTP,
     service: AuthService = Depends(get_auth_service)
 ):
     return await service.verify_otp(data)
 
+
+# ✅ RESEND OTP
 @router.post("/resend-otp")
 async def resend_otp(
     data: ResendOTPRequest,
@@ -39,73 +157,124 @@ async def resend_otp(
 ):
     return await service.resend_otp(data.email, bg_tasks)
 
+
+# ✅ LOGIN (SET COOKIE HERE)
 @router.post("/login")
 async def login(
-    data: AuthLogin, 
+    response: Response,
+    data: AuthLogin,
     service: AuthService = Depends(get_auth_service)
 ):
-    return await service.login_user(data)
+    result = await service.login_user(data)
 
+    refresh_token = result.pop("refresh_token")
+
+    # ✅ Set HttpOnly cookie
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        secure=settings.COOKIE_SECURE,
+        samesite=settings.COOKIE_SAMESITE,
+        max_age=60 * 60 * 24 * 7,
+    )
+
+    return result
+
+
+# ✅ GOOGLE AUTH (SET COOKIE)
 @router.post("/google")
 async def google_auth(
-    token_str: str, 
+    response: Response,
+    data: GoogleAuthRequest,
     service: AuthService = Depends(get_auth_service)
 ):
-    """Google Token exchange for internal JWT."""
-    return await service.google_auth_callback(token_str)
+    result = await service.google_auth_callback(data.token_str)
 
-@router.get("/config/public")
-async def get_public_config():
-    """
-    Exposes non-sensitive public parameters (like Google Client ID) 
-    to eliminate the need for redundant frontend .env configurations.
-    """
-    return {
-        "success": True,
-        "google_client_id": settings.GOOGLE_CLIENT_ID
-    }
+    refresh_token = result.pop("refresh_token")
 
-@router.post("/refresh")
-async def refresh_token(refresh_token: str):
-    """Rotates access token using a valid refresh token."""
-    payload = decode_refresh_token(refresh_token)
-    
-    new_access_token = create_access_token(
-        {"sub": payload["sub"], "role": payload["role"]}
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        secure=settings.COOKIE_SECURE,
+        samesite=settings.COOKIE_SAMESITE,
+        max_age=60 * 60 * 24 * 7,
     )
-    
+
+    return result
+
+
+# ✅ REFRESH TOKEN (COOKIE BASED)
+@router.post("/refresh")
+async def refresh_token(request: Request):
+    refresh_token = request.cookies.get("refresh_token")
+
+    if not refresh_token:
+        raise HTTPException(status_code=401, detail="Missing refresh token")
+
+    payload = decode_refresh_token(refresh_token)
+    user_id = payload.get("sub")
+
+    # ✅ Validate against Redis
+    stored_token = await redis_manager.get_refresh_token(user_id)
+
+    if stored_token != refresh_token:
+        raise HTTPException(status_code=401, detail="Invalid refresh token")
+
+    new_access_token = create_access_token({
+        "sub": user_id,
+        "role": payload.get("role")
+    })
+
     return {
         "success": True,
         "access_token": new_access_token
     }
 
-@router.post("/logout")
-async def logout(request: Request):
-    """
-    Optional: Implement JWT Blocklisting in Redis.
-    Extracts token from header and stores it in Redis until expiry.
-    """
-    auth_header = request.headers.get("Authorization")
-    if auth_header and auth_header.startswith("Bearer "):
-        token = auth_header.split(" ")[1]
-    
-    return {"success": True, "message": "Logged out successfully"}
 
+# ✅ LOGOUT
+@router.post("/logout")
+async def logout(request: Request, response: Response):
+    refresh_token = request.cookies.get("refresh_token")
+
+    if refresh_token:
+        try:
+            payload = decode_refresh_token(refresh_token)
+            user_id = payload.get("sub")
+
+            # ✅ remove from Redis
+            await redis_manager.delete_refresh_token(user_id)
+        except Exception:
+            pass
+
+    # ✅ clear cookie
+    response.delete_cookie("refresh_token")
+
+    return {
+        "success": True,
+        "message": "Logged out successfully"
+    }
+
+
+# ✅ FORGOT PASSWORD
 @router.post("/forgot-password")
 async def forgot_password(
     data: ForgotPasswordRequest,
     db: Session = Depends(get_db),
     service: AuthService = Depends(get_auth_service),
 ):
-    return service.send_forgot_password_otp(db, data.email)
+    return await service.send_forgot_password_otp(db, data.email)
 
+
+# ✅ RESET PASSWORD
 @router.post("/reset-password")
 async def reset_password(
     data: ResetPasswordRequest,
     db: Session = Depends(get_db),
     service: AuthService = Depends(get_auth_service),
 ):
-    return service.reset_password_with_otp(
+    return await service.reset_password_with_otp(
         db,
         data.email,
         data.otp,

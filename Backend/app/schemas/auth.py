@@ -3,7 +3,6 @@ from typing import Optional
 from uuid import UUID
 from datetime import datetime
 from enum import Enum
-from pydantic import BaseModel, EmailStr
 
 # Use the same Enum from your model for type safety
 class UserRole(str, Enum):
@@ -46,13 +45,18 @@ class VerifyOTP(BaseModel):
     email: EmailStr
     otp: str = Field(..., min_length=6, max_length=6)
 
+    @field_validator("otp")
+    @classmethod
+    def validate_otp(cls, v):
+        if not v.isdigit():
+            raise ValueError("OTP must be numeric")
+        return v
+
 class Token(BaseModel):
     access_token: str
-    refresh_token: str
     token_type: str = "bearer"
 
 class TokenData(BaseModel):
-    """Payload stored inside the JWT"""
     user_id: str
     role: UserRole
 
@@ -79,7 +83,21 @@ class ForgotPasswordRequest(BaseModel):
 class ResetPasswordRequest(BaseModel):
     email: EmailStr
     otp: str
-    new_password: str
+    new_password: str = Field(..., min_length=8, max_length=24)
 
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, v):
+        if not any(char.isdigit() for char in v):
+            raise ValueError("Must include a number")
+        return v
+    
 class ResendOTPRequest(BaseModel):
     email: EmailStr
+
+class GoogleAuthRequest(BaseModel):
+    token_str: str
+
+class LoginResponse(BaseModel):
+    access_token: str
+    user: UserRead

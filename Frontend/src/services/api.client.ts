@@ -21,8 +21,8 @@ export function getInMemoryToken(): string | null {
 }
 
 // Configurable gateway constants
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
-const REQUEST_TIMEOUT = 10000; // 10 seconds execution limit
+const BASE_URL = import.meta.env.VITE_BASE_URL || 'http://localhost:8000';
+const REQUEST_TIMEOUT = 30000; // 30 seconds execution limit
 
 // Instantiate the isolated Axios core instance
 export const apiClient: AxiosInstance = axios.create({

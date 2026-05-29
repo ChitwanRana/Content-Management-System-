@@ -1,7 +1,7 @@
 // src/pages/auth/Register.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Box, Paper, Typography, TextField, Button, Alert, Divider } from '@mui/material';
-import { Google } from '@mui/icons-material';
+import { Google as GoogleIcon } from '@mui/icons-material';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services/auth.service';
 import type { ApiErrorResponse } from '../../types/api.types';
@@ -22,49 +22,12 @@ export function Register({ onNavigateLogin }: RegisterProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [isGoogleLoaded, setIsGoogleLoaded] = useState(false);
 
-  useEffect(() => {
-    if (step !== 'form') return;
-
-    function initGoogleButton() {
-      if (typeof window !== 'undefined' && (window as any).google?.accounts?.id) {
-        setIsGoogleLoaded(true);
-        const googleAccounts = (window as any).google.accounts.id;
-        
-        googleAccounts.initialize({
-          client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID || 'YOUR_GOOGLE_CLIENT_://googleusercontent.com',
-          callback: handleGoogleCredentialResponse,
-        });
-
-        const targetBtn = document.getElementById('google-signup-button');
-        if (targetBtn) {
-          googleAccounts.renderButton(targetBtn, {
-            theme: 'outline',
-            size: 'large',
-            width: 340,
-          });
-        }
-      }
-    }
-
-    initGoogleButton();
-
-    const interval = setInterval(() => {
-      if ((window as any).google?.accounts?.id) {
-        initGoogleButton();
-        clearInterval(interval);
-      }
-    }, 500);
-
-    return () => clearInterval(interval);
-  }, [step]);
-
-  async function handleGoogleCredentialResponse(response: any) {
+  // Synchronized token submission handler
+  const handleGoogleRegisterResponse = useCallback(async (idTokenStr: string) => {
     setErrorMessage(null);
     setIsSubmitting(true);
     try {
-      const idTokenStr = response.credential;
       const loginResult = await authService.authenticateGoogle(idTokenStr);
       if (loginResult.success) {
         setSuccessMessage('Google verification approved! Synchronizing session...');
@@ -76,15 +39,53 @@ export function Register({ onNavigateLogin }: RegisterProps) {
     } finally {
       setIsSubmitting(false);
     }
+  }, []);
+
+  /**
+   * 🚀 Resilient Direct Google OAuth Pipeline:
+   * Maps straight to Google's identity cluster using proper path templates
+   * to eliminate any proxy loop or home-page redirect bugs.
+   */
+ function handleDirectGoogleOAuthTrigger() {
+  setErrorMessage(null);
+
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+  if (!googleClientId) {
+    setErrorMessage('Missing frontend environment configuration parameter (VITE_GOOGLE_CLIENT_ID).');
+    return;
   }
 
-  function handleGoogleFallbackTrigger() {
-    if ((window as any).google?.accounts?.id) {
-      (window as any).google.accounts.id.prompt();
-    } else {
-      setErrorMessage('The Google Identity service is currently unreachable. Please refresh or use email.');
+  const redirectUri =
+    window.location.origin +
+    (window.location.pathname.includes('login') ? '/login' : '/register');
+
+  const oauthUrl =
+    'https://accounts.google.com/o/oauth2/v2/auth?' +
+    'client_id=' + encodeURIComponent(googleClientId) +
+    '&redirect_uri=' + encodeURIComponent(redirectUri) +
+    '&response_type=id_token' +
+    '&scope=' + encodeURIComponent('openid email profile') +
+    '&nonce=secure_nonce_123' +
+    '&prompt=select_account';
+
+  window.location.href = oauthUrl;
+}
+
+
+  // Intercept the returning credential token from the URL hash fraction on callback redirect
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash && hash.includes('id_token=')) {
+      const params = new URLSearchParams(hash.replace('#', '?'));
+      const idToken = params.get('id_token');
+      if (idToken) {
+        handleGoogleRegisterResponse(idToken);
+        // Clear url bar hashes cleanly to preserve aesthetic parameters
+        window.history.replaceState(null, '', window.location.pathname);
+      }
     }
-  }
+  }, [handleGoogleRegisterResponse]);
 
   function validateLocalPassword(pass: string): boolean {
     if (pass.length < 8 || pass.length > 24) return false;
@@ -104,7 +105,7 @@ export function Register({ onNavigateLogin }: RegisterProps) {
 
     setIsSubmitting(true);
     try {
-      await registerUser({ email, password, name, role: 'author' as any });
+      await registerUser({ email, password, name, role: 'author' });
       setSuccessMessage('Account provisioned successfully! Enter the 6-digit verification code routed to your email.');
       setStep('otp');
     } catch (error) {
@@ -159,11 +160,12 @@ export function Register({ onNavigateLogin }: RegisterProps) {
   return (
     <Box sx={{ minHeight: '85vh', display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2 }}>
       <Paper elevation={0} sx={{ p: 5, maxWidth: 440, width: '100%', border: '1px solid', borderColor: 'divider', borderRadius: 4 }}>
-        
+
         <Box sx={{ mb: 3, textAlign: 'center' }}>
-        <Typography variant="h4" gutterBottom sx={{ fontWeight: 800, letterSpacing: '-1px' }}>
+          <Typography variant="h4" gutterBottom sx={{ fontWeight: 800, letterSpacing: '-1px' }}>
             {step === 'form' ? 'Get Started' : 'Confirm Email'}
           </Typography>
+
           <Typography variant="body2" color="text.secondary">
             {step === 'form' ? 'Register an account to create and manage custom layouts.' : 'Enter the code to verify your profile credentials.'}
           </Typography>
@@ -174,20 +176,24 @@ export function Register({ onNavigateLogin }: RegisterProps) {
 
         {step === 'form' && (
           <>
-            <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3, minHeight: 44 }}>
-              {!isGoogleLoaded ? (
-                <Button
-                  variant="outlined"
-                  fullWidth
-                  startIcon={<Google />}
-                  onClick={handleGoogleFallbackTrigger}
-                  sx={{ color: 'text.primary', borderColor: 'divider', py: 1.2, fontWeight: 600, width: 340 }}
-                >
-                  Sign Up with Google
-                </Button>
-              ) : (
-                <div id="google-signup-button" style={{ width: 340 }}></div>
-              )}
+            <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+              <Button
+                variant="outlined"
+                fullWidth
+                startIcon={<GoogleIcon />}
+                onClick={handleDirectGoogleOAuthTrigger}
+                disabled={isSubmitting}
+                sx={{
+                  color: 'text.primary',
+                  borderColor: 'divider',
+                  py: 1.2,
+                  fontWeight: 600,
+                  textTransform: 'none',
+                  borderRadius: 2
+                }}
+              >
+                Sign Up with Google
+              </Button>
             </Box>
 
             <Divider sx={{ mb: 3, fontSize: 12, color: 'text.disabled' }}>OR EMAIL</Divider>
@@ -195,49 +201,42 @@ export function Register({ onNavigateLogin }: RegisterProps) {
             <Box component="form" onSubmit={handleRegisterSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
               <TextField label="Full Name" type="text" fullWidth required value={name} onChange={(e) => setName(e.target.value)} />
               <TextField label="Email Address" type="email" fullWidth required value={email} onChange={(e) => setEmail(e.target.value)} />
-              <TextField 
-                label="Password" 
-                type="password" 
-                fullWidth 
-                required 
+              <TextField
+                label="Password"
+                type="password"
+                fullWidth
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 helperText="Must be 8-24 characters with 1 uppercase letter and 1 number."
-                value={password} 
-                onChange={(e) => setPassword(e.target.value)} 
               />
-
-              <Button type="submit" variant="contained" fullWidth size="large" disableElevation disabled={isSubmitting} sx={{ py: 1.5, fontWeight: 600, mt: 1 }}>
-                Create Author Account
+              <Button type="submit" variant="contained" fullWidth disabled={isSubmitting} sx={{ py: 1.5, fontWeight: 700, borderRadius: 2, textTransform: 'none' }}>
+                {isSubmitting ? 'Registering...' : 'Create Account'}
               </Button>
+            </Box>
+
+            <Box sx={{ mt: 3, textAlign: 'center' }}>
+              <Typography variant="body2" color="text.secondary">
+                Already have an account?{' '}
+                <Button onClick={onNavigateLogin} sx={{ fontWeight: 700, textTransform: 'none', p: 0, minWidth: 0, verticalAlign: 'baseline' }}>
+                  Sign In
+                </Button>
+              </Typography>
             </Box>
           </>
         )}
 
         {step === 'otp' && (
           <Box component="form" onSubmit={handleOtpSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-            <TextField
-              label="6-Digit OTP"
-              type="text"
-              fullWidth
-              required
-              inputProps={{ maxLength: 6, style: { textAlign: 'center', letterSpacing: '6px', fontWeight: 800, fontSize: '20px' } }}
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-            />
-
-            <Button type="submit" variant="contained" color="success" fullWidth size="large" disableElevation disabled={isSubmitting} sx={{ py: 1.5, fontWeight: 600 }}>
-              Submit Verification Token
+            <TextField label="6-Digit Verification Code" type="text" fullWidth required slotProps={{ htmlInput: { maxLength: 6 } }} value={otp} onChange={(e) => setOtp(e.target.value)} />
+            <Button type="submit" variant="contained" fullWidth disabled={isSubmitting} sx={{ py: 1.5, fontWeight: 700, borderRadius: 2, textTransform: 'none' }}>
+              {isSubmitting ? 'Verifying...' : 'Verify Code'}
             </Button>
-
-            <Button variant="text" size="small" onClick={handleResendOtpCode} sx={{ fontWeight: 700 }}>
-              Resend OTP Code
+            <Button onClick={handleResendOtpCode} color="secondary" fullWidth sx={{ fontWeight: 600, textTransform: 'none' }}>
+              Resend Code
             </Button>
           </Box>
         )}
-
-        <Box sx={{ mt: 3, display: 'flex', gap: 0.5, justifyContent: 'center' }}>
-          <Typography variant="body2" color="text.secondary">Already have an account?</Typography>
-          <Button variant="text" size="small" onClick={onNavigateLogin} sx={{ p: 0, fontWeight: 700, minWidth: 'auto' }}>Sign in</Button>
-        </Box>
 
       </Paper>
     </Box>

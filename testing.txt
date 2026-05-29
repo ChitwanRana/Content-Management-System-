@@ -1,0 +1,17 @@
+1. List post is returning posts that are saved as drafts too. Drafts shall be visible to respective authors only not everyone. Make different apis 1.List published posts , 2. List drafts.
+
+2. 
+-In create post if we wanna add media then we need to bind it together. Right now adding image block doesnot guarantees that media has been uploaded by the user. 
+-Also if there is a post that doesnot have any media block then using media api are able to attach media files to that post unnecessarily.
+-If a post has only 1 block with media then with our media api we shall be able to add only 1 media only. (possible solution: bind the media url with both post and block-id. *We may need to create a new table block-id to connect posts with corresponding medias via respective block-ids associated with a particular post.)
+3. The toggle_like swagger output is taking post-id as json , it should be form like other apis.
+4. ADMIN api- get all authors doesnot give author name
+5. ensure deprecated "utc" has been removed from everywhere inside codebase
+6. Need to solve timzone issue, use is not getting un-suspended automatically and getting this in "admin_audit_logs":2026-05-26 00:11:16.081997 (no timezone mentioned here!)
+7. Add email service for  ACCOUNT SUSPENSION only.
+8. If a post has been soft deleted then user shall be notified, warned and told they can appeal. User can get a chance to appeal, which they can do by mailing or by creating an appeal
+9. If a post has been hard deleted then user shall be notified and given a warning mentioning about their account suspension.
+10. We shall keep users with ADMIN role restrictive to administrative tasks only!
+11. Report status endpoint we need to make for the author to let them see action taken or not.
+
+12.If a bot account registers and generates 50 spam comments or 20 posts. [How to prevent spamming/dos,ddos these sortsof attacks or any other possible attack]

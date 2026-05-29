@@ -1,26 +1,28 @@
 from sqlalchemy.orm import Session
 from app.models.auth import User, Profile
 from app.core.security import hash_password 
+from app.models.enums import UserRole
 
 class AuthRepository:
     def __init__(self, db: Session):
         self.db = db
 
     def get_user_by_email(self, email: str):
-        return self.db.query(User).filter(User.email == email).first()
+        return self.db.query(User).filter(User.email == email.lower()).first()
 
     def get_user_by_id(self, user_id):
         return self.db.query(User).filter(User.id == user_id).first()
 
     # Pass individual fields instead of the schema to keep the Repo decoupled
-    def create_user(self, email: str, password_hash: str, role: str, name: str) -> User:
+    def create_user(self, email: str, password_hash: str, role: UserRole, name: str) -> User:
         new_user = User(
-            email=email,
+            email=email.lower(),
             password_hash=password_hash,
             role=role,
             is_active=True,
             is_verified=False 
         )
+    
         self.db.add(new_user)
         self.db.flush() # Flush to get the new_user.id before committing
 
@@ -36,4 +38,4 @@ class AuthRepository:
         if user:
             user.is_verified = True
             self.db.commit()
-        return user
+        return bool(user)

@@ -14,8 +14,10 @@ def verify_google_token(token: str):
             settings.GOOGLE_CLIENT_ID
         )
         
-        if id_info['iss'] not in ['://google.com', 'https://://google.com']:
+        # Inside app/utils/google_auth.py
+        if id_info['iss'] not in ['accounts.google.com', 'https://accounts.google.com']:
             return None
+
             
         return id_info 
         

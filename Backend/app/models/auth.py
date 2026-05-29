@@ -15,7 +15,7 @@ class User(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     email = Column(String, unique=True, index=True, nullable=False)
-    password_hash = Column(String, nullable=False)
+    password_hash = Column(String, nullable=True)
     role = Column(Enum(UserRole), default=UserRole.AUTHOR)
     is_active = Column(Boolean, default=True)
     is_verified = Column(Boolean, default=False)
@@ -24,8 +24,8 @@ class User(Base):
     suspended_until = Column(DateTime, nullable=True)
     suspension_reason = Column(String, nullable=True)
 
-    otp_code = Column(String, nullable=True)
-    otp_expires_at = Column(DateTime, nullable=True)
+    # otp_code = Column(String, nullable=True)
+    # otp_expires_at = Column(DateTime, nullable=True)
 
     # uselist=False ensures the 1-to-1 mapping on the 'User' side
     profile = relationship("Profile", back_populates="user", uselist=False, cascade="all, delete-orphan")

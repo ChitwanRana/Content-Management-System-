@@ -18,7 +18,7 @@ alembic
 passlib[bcrypt]
 python-jose[cryptography]
 argon2-cffi
-
+google-auth
 
 # Cache & Rate Limiting (Redis)
 redis
@@ -33,6 +33,6 @@ python-multipart
 tzdata
 
 # RAG 
-SentenceTransformers
+sentence-transformers
 faiss-cpu
 groq
