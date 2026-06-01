@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { postService } from '../../services/postService';
-import { PostResponse } from '../../types/post';
-import { formatDate } from '../../utils/formatting';
+import { postService } from '../services/postService';
+import type { PostResponse } from '../types/post';
+import { formatDate } from '../utils/formatting';
 import { Heart, MessageCircle, Search } from 'lucide-react';
-import { showError } from '../../utils/toast';
+import { showError } from '../utils/toast';
 
 export const BlogPage: React.FC = () => {
   const [posts, setPosts] = useState<PostResponse[]>([]);

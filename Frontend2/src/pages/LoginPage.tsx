@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock } from 'lucide-react';
-import useAuthStore from '../../store/authStore';
-import { showError, showSuccess } from '../../utils/toast';
+import useAuthStore from '../store/authStore';
+import { showError, showSuccess } from '../utils/toast';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { postService } from '../../services/postService';
-import { mediaService } from '../../services/mediaService';
-import { CreatePostData } from '../../types/post';
-import { showError, showSuccess } from '../../utils/toast';
+import { postService } from '../services/postService';
+import { mediaService } from '../services/mediaService';
+import type { CreatePostData } from '../types/post';
+import { showError, showSuccess } from '../utils/toast';
 import { Upload, X } from 'lucide-react';
 
 export const CreateEditPostPage: React.FC = () => {

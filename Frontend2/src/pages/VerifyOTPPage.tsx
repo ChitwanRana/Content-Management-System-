@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import useAuthStore from '../../store/authStore';
-import { showError, showSuccess } from '../../utils/toast';
+import useAuthStore from '../store/authStore';
+import { showError, showSuccess } from '../utils/toast';
 
 export const VerifyOTPPage: React.FC = () => {
   const navigate = useNavigate();

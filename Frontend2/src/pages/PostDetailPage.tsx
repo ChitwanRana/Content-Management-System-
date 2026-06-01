@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { postService } from '../../services/postService';
-import { interactionService } from '../../services/interactionService';
-import { PostResponse, Comment } from '../../types/post';
-import { formatDate } from '../../utils/formatting';
+import { postService } from '../services/postService';
+import { interactionService } from '../services/interactionService';
+import type { PostResponse, Comment } from '../types/post';
+import { formatDate } from '../utils/formatting';
 import { Heart, MessageCircle, Flag, Share2 } from 'lucide-react';
-import { showError, showSuccess } from '../../utils/toast';
-import { useAuth } from '../../hooks/useAuth';
+import { showError, showSuccess } from '../utils/toast';
+import { useAuth } from '../hooks/useAuth';
 
 export const PostDetailPage: React.FC = () => {
   const { postId } = useParams();

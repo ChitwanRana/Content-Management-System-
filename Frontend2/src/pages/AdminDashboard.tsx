@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { adminService } from '../../services/adminService';
-import { User, Post } from '../../types/index';
-import { showError } from '../../utils/toast';
+import { adminService } from '../services/adminService';
+import type { User, Post } from '../types/index';
+import { showError } from '../utils/toast';
 import { Users, FileText, AlertCircle, BarChart3 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { User, AuthResponse } from '../types/auth';
+import type { User, AuthResponse } from '../types/auth';
 import api from '../services/api';
 
 interface AuthStore {

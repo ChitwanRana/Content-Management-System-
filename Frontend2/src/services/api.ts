@@ -1,5 +1,7 @@
-import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
-import { useAuthStore } from '../store/authStore';
+import axios from 'axios';
+import type { AxiosInstance } from "axios";
+
+import  useAuthStore  from '../store/authStore';
 
 const API_BASE_URL = import.meta.env.VITE_BASE_URL || 'http://127.0.0.1:8000';
 

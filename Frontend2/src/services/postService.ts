@@ -1,5 +1,5 @@
 import api from './api';
-import { CreatePostData, PostResponse, UpdatePostData } from '../types/post';
+import type { CreatePostData, PostResponse, UpdatePostData } from '../types/post';
 
 export const postService = {
   // Create new post

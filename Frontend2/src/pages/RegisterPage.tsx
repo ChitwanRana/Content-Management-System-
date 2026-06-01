@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock, User } from 'lucide-react';
-import useAuthStore from '../../store/authStore';
-import { showError, showSuccess } from '../../utils/toast';
-import { validateEmail, validatePassword } from '../../utils/validation';
+import useAuthStore from '../store/authStore';
+import { showError, showSuccess } from '../utils/toast';
+import { validateEmail, validatePassword } from '../utils/validation';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
