@@ -1,8 +1,8 @@
-"""initial migration
+"""Initialising tables
 
-Revision ID: 0803d9850a6d
+Revision ID: 71a327e3ffa7
 Revises: 
-Create Date: 2026-05-22 12:55:02.497309
+Create Date: 2026-05-29 16:07:31.193546
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision: str = '0803d9850a6d'
+revision: str = '71a327e3ffa7'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -46,19 +46,54 @@ def upgrade() -> None:
     op.create_table('users',
     sa.Column('id', sa.UUID(), nullable=False),
     sa.Column('email', sa.String(), nullable=False),
-    sa.Column('password_hash', sa.String(), nullable=False),
+    sa.Column('password_hash', sa.String(), nullable=True),
     sa.Column('role', sa.Enum('ADMIN', 'AUTHOR', name='userrole'), nullable=True),
     sa.Column('is_active', sa.Boolean(), nullable=True),
     sa.Column('is_verified', sa.Boolean(), nullable=True),
     sa.Column('created_at', sa.DateTime(), nullable=True),
-    sa.Column('is_blocked', sa.Boolean(), nullable=True),
-    sa.Column('blocked_until', sa.DateTime(), nullable=True),
-    sa.Column('block_reason', sa.String(), nullable=True),
-    sa.Column('otp_code', sa.String(), nullable=True),
-    sa.Column('otp_expires_at', sa.DateTime(), nullable=True),
+    sa.Column('is_suspended', sa.Boolean(), nullable=True),
+    sa.Column('suspended_until', sa.DateTime(), nullable=True),
+    sa.Column('suspension_reason', sa.String(), nullable=True),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_users_email'), 'users', ['email'], unique=True)
+    op.create_table('admin_audit_logs',
+    sa.Column('id', sa.UUID(), nullable=False),
+    sa.Column('admin_id', sa.UUID(), nullable=True),
+    sa.Column('action', sa.String(), nullable=False),
+    sa.Column('violation_type', sa.String(), nullable=False),
+    sa.Column('target_type', sa.String(), nullable=False),
+    sa.Column('target_id', sa.UUID(), nullable=True),
+    sa.Column('target_author_id', sa.UUID(), nullable=True),
+    sa.Column('meta_data', sa.JSON(), nullable=True),
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.ForeignKeyConstraint(['admin_id'], ['users.id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['target_author_id'], ['users.id'], ondelete='CASCADE'),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_index('idx_admin_audit_logs_lookup', 'admin_audit_logs', ['target_author_id', 'violation_type', sa.literal_column('created_at DESC')], unique=False)
+    op.create_index(op.f('ix_admin_audit_logs_action'), 'admin_audit_logs', ['action'], unique=False)
+    op.create_index(op.f('ix_admin_audit_logs_admin_id'), 'admin_audit_logs', ['admin_id'], unique=False)
+    op.create_index(op.f('ix_admin_audit_logs_created_at'), 'admin_audit_logs', ['created_at'], unique=False)
+    op.create_index(op.f('ix_admin_audit_logs_id'), 'admin_audit_logs', ['id'], unique=False)
+    op.create_index(op.f('ix_admin_audit_logs_target_author_id'), 'admin_audit_logs', ['target_author_id'], unique=False)
+    op.create_index(op.f('ix_admin_audit_logs_target_id'), 'admin_audit_logs', ['target_id'], unique=False)
+    op.create_index(op.f('ix_admin_audit_logs_target_type'), 'admin_audit_logs', ['target_type'], unique=False)
+    op.create_index(op.f('ix_admin_audit_logs_violation_type'), 'admin_audit_logs', ['violation_type'], unique=False)
+    op.create_table('notifications',
+    sa.Column('id', sa.UUID(), nullable=False),
+    sa.Column('user_id', sa.UUID(), nullable=False),
+    sa.Column('sender_id', sa.UUID(), nullable=True),
+    sa.Column('type', sa.String(length=50), nullable=False),
+    sa.Column('title', sa.String(length=255), nullable=False),
+    sa.Column('message', sa.String(), nullable=False),
+    sa.Column('reference_id', sa.UUID(), nullable=True),
+    sa.Column('is_read', sa.Boolean(), nullable=True),
+    sa.Column('created_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['sender_id'], ['users.id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='CASCADE'),
+    sa.PrimaryKeyConstraint('id')
+    )
     op.create_table('posts',
     sa.Column('id', sa.UUID(), nullable=False),
     sa.Column('title', sa.String(), nullable=False),
@@ -88,6 +123,28 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('user_id')
     )
+    op.create_table('reports',
+    sa.Column('id', sa.UUID(), nullable=False),
+    sa.Column('reporter_id', sa.UUID(), nullable=False),
+    sa.Column('reported_user_id', sa.UUID(), nullable=True),
+    sa.Column('target_type', sa.String(), nullable=False),
+    sa.Column('target_id', sa.UUID(), nullable=False),
+    sa.Column('violation_type', sa.Enum('NONE', 'ADULT_CONTENT', 'ABUSIVE_LANGUAGE', 'SPAM', 'MULTIPLE_VIOLATIONS', 'HATE_SPEECH', 'OTHER', name='violation_type_enum'), nullable=False),
+    sa.Column('details', sa.String(), nullable=True),
+    sa.Column('status', sa.Enum('PENDING', 'RESOLVED', 'DISMISSED', name='report_status_enum'), nullable=False),
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.ForeignKeyConstraint(['reported_user_id'], ['users.id'], ondelete='CASCADE'),
+    sa.ForeignKeyConstraint(['reporter_id'], ['users.id'], ondelete='CASCADE'),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_index('idx_unique_pending_report', 'reports', ['reporter_id', 'target_id', 'target_type'], unique=True, postgresql_where=sa.text("status = 'PENDING'"))
+    op.create_index(op.f('ix_reports_id'), 'reports', ['id'], unique=False)
+    op.create_index(op.f('ix_reports_reported_user_id'), 'reports', ['reported_user_id'], unique=False)
+    op.create_index(op.f('ix_reports_reporter_id'), 'reports', ['reporter_id'], unique=False)
+    op.create_index(op.f('ix_reports_status'), 'reports', ['status'], unique=False)
+    op.create_index(op.f('ix_reports_target_id'), 'reports', ['target_id'], unique=False)
+    op.create_index(op.f('ix_reports_target_type'), 'reports', ['target_type'], unique=False)
+    op.create_index(op.f('ix_reports_violation_type'), 'reports', ['violation_type'], unique=False)
     op.create_table('comments',
     sa.Column('id', sa.UUID(), nullable=False),
     sa.Column('content', sa.Text(), nullable=False),
@@ -148,6 +205,15 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_comments_post_id'), table_name='comments')
     op.drop_index(op.f('ix_comments_created_at'), table_name='comments')
     op.drop_table('comments')
+    op.drop_index(op.f('ix_reports_violation_type'), table_name='reports')
+    op.drop_index(op.f('ix_reports_target_type'), table_name='reports')
+    op.drop_index(op.f('ix_reports_target_id'), table_name='reports')
+    op.drop_index(op.f('ix_reports_status'), table_name='reports')
+    op.drop_index(op.f('ix_reports_reporter_id'), table_name='reports')
+    op.drop_index(op.f('ix_reports_reported_user_id'), table_name='reports')
+    op.drop_index(op.f('ix_reports_id'), table_name='reports')
+    op.drop_index('idx_unique_pending_report', table_name='reports', postgresql_where=sa.text("status = 'PENDING'"))
+    op.drop_table('reports')
     op.drop_table('profiles')
     op.drop_index(op.f('ix_posts_title'), table_name='posts')
     op.drop_index(op.f('ix_posts_template_id'), table_name='posts')
@@ -155,6 +221,17 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_posts_is_deleted'), table_name='posts')
     op.drop_index(op.f('ix_posts_author_id'), table_name='posts')
     op.drop_table('posts')
+    op.drop_table('notifications')
+    op.drop_index(op.f('ix_admin_audit_logs_violation_type'), table_name='admin_audit_logs')
+    op.drop_index(op.f('ix_admin_audit_logs_target_type'), table_name='admin_audit_logs')
+    op.drop_index(op.f('ix_admin_audit_logs_target_id'), table_name='admin_audit_logs')
+    op.drop_index(op.f('ix_admin_audit_logs_target_author_id'), table_name='admin_audit_logs')
+    op.drop_index(op.f('ix_admin_audit_logs_id'), table_name='admin_audit_logs')
+    op.drop_index(op.f('ix_admin_audit_logs_created_at'), table_name='admin_audit_logs')
+    op.drop_index(op.f('ix_admin_audit_logs_admin_id'), table_name='admin_audit_logs')
+    op.drop_index(op.f('ix_admin_audit_logs_action'), table_name='admin_audit_logs')
+    op.drop_index('idx_admin_audit_logs_lookup', table_name='admin_audit_logs')
+    op.drop_table('admin_audit_logs')
     op.drop_index(op.f('ix_users_email'), table_name='users')
     op.drop_table('users')
     op.drop_table('templates')

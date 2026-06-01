@@ -3,7 +3,7 @@ from uuid import UUID
 from app.repository.report_repo import ReportRepository
 from app.schemas.report import ReportCreate
 from app.models.report import Report
-from app.utils.redis_client import redis_manager  
+from app.utils.redis_client import redis_client  
 
 class ReportService:
     def __init__(self, report_repo: ReportRepository):
@@ -26,9 +26,9 @@ class ReportService:
                 detail="Invalid report target type specified."
             )
 
-        # Rule 3: Redis Rate Limiting (Max 5 reports per 5 minutes / 300 seconds)
+        # Rule 3: Redis Rate Limiting (Max 20 reports per 5 minutes / 300 seconds)
         limit_key = f"rl:report:{current_user_id}"
-        if await redis_manager.is_rate_limited(limit_key, limit=5, window=300):
+        if await redis_client.is_rate_limited(limit_key, limit=5, window=300):
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 detail="You are submitting reports too quickly. Please wait a few minutes before trying again."

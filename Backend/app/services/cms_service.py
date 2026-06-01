@@ -12,7 +12,7 @@ from app.models.auth import UserRole
 from app.utils.content_cleaner import clean_content
 from app.services.validators.content_validator import validate_content
 from app.services.validators.template_validator import validate_template_schema
-from app.utils.redis_client import redis_manager
+from app.utils.redis_client import redis_client
 
 from app.services.notification_service import create_and_send_notification
 from app.utils.websocket_manager import notification_manager
@@ -121,7 +121,7 @@ class CMSService:
         cache_key = f"post:{post_id}"
 
         # 1. Check cache
-        cached = await redis_manager.client.get(cache_key)
+        cached = await redis_client.client.get(cache_key)
         if cached:
             return json.loads(cached)
 
@@ -141,7 +141,7 @@ class CMSService:
         }
 
         # 4. Cache
-        await redis_manager.client.setex(
+        await redis_client.client.setex(
             cache_key,
             300,
             json.dumps(cache_data)
@@ -196,7 +196,7 @@ class CMSService:
         )
 
         # VERY IMPORTANT: cache invalidation
-        await redis_manager.client.delete(f"post:{post_id}")
+        await redis_client.client.delete(f"post:{post_id}")
         
         # Notification on Post status change via update
         try:
@@ -242,7 +242,7 @@ class CMSService:
         )
 
         # VERY IMPORTANT: cache invalidation
-        await redis_manager.client.delete(f"post:{post_id}")
+        await redis_client.client.delete(f"post:{post_id}")
        
         # Notification on explicit Publish
         try:
@@ -281,7 +281,7 @@ class CMSService:
         deleted = self.repo.soft_delete_post(db, post)
 
         # VERY IMPORTANT: cache invalidation
-        await redis_manager.client.delete(f"post:{post_id}")
+        await redis_client.client.delete(f"post:{post_id}")
 
         try:
             # Only trigger if deleted by an admin who is NOT the author

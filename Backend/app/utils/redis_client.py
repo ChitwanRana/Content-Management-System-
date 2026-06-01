@@ -150,6 +150,14 @@ class RedisClient:
         if current == 1:
             await self.client.expire(key, ttl)
         return current
+    
+    async def is_rate_limited(self, key: str, limit: int, window: int) -> bool:
+        current = await self.client.incr(key)
+
+        if current == 1:
+            await self.client.expire(key, window)
+
+        return current > limit
 
     #  Post Caching (From Code 2, cleaner execution)
     async def get_cached_post(self, post_id: str):
@@ -168,6 +176,19 @@ class RedisClient:
 
     async def is_token_blocked(self, token_jti: str) -> bool:
         return await self.client.exists(f"blocklist:{token_jti}") > 0
+    
+    # Refresh token tracking (recommended for logout/revocation)
+    async def set_refresh_token(self, user_id: str, token: str, ttl: int):
+        key = f"refresh:{user_id}"
+        await self.set(key, token, ttl)
+
+    async def get_refresh_token(self, user_id: str):
+        key = f"refresh:{user_id}"
+        return await self.get(key)
+
+    async def delete_refresh_token(self, user_id: str):
+        key = f"refresh:{user_id}"
+        await self.delete(key)
 
 redis_client = RedisClient()
 

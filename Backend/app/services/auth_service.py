@@ -6,7 +6,7 @@
 # from sqlalchemy.orm import Session
 
 # from app.repository.auth_repo import AuthRepository
-# from app.utils.redis_client import redis_manager
+# from app.utils.redis_client import redis_client
 # from app.utils.email import send_otp_email
 # from app.core.security import (
 #     hash_password,
@@ -36,7 +36,7 @@
 #             raise HTTPException(status_code=400, detail="Email already registered")
 
 #         limit_key = f"rl:reg:{data.email}"
-#         if await redis_manager.is_rate_limited(limit_key, limit=50, window=3600):
+#         if await redis_client.is_rate_limited(limit_key, limit=50, window=3600):
 #             raise HTTPException(status_code=429, detail="Too many attempts")
 
 #         user = self.repo.create_user(
@@ -47,7 +47,7 @@
 #         )
 
 #         otp = self.generate_otp()
-#         await redis_manager.set_otp(data.email, otp)
+#         await redis_client.set_otp(data.email, otp)
 
 #         email_context = {
 #             "title": "Verify Your Account",
@@ -63,7 +63,7 @@
 #     # VERIFY OTP
 #     async def verify_otp(self, data: VerifyOTP):
 
-#         stored_otp = await redis_manager.get_otp(data.email)
+#         stored_otp = await redis_client.get_otp(data.email)
 
 #         if not stored_otp or stored_otp != data.otp:
 #             raise HTTPException(status_code=400, detail="Invalid OTP")
@@ -73,7 +73,7 @@
 #             raise HTTPException(status_code=404, detail="User not found")
 
 #         self.repo.mark_user_verified(user.id)
-#         await redis_manager.delete_otp(data.email)
+#         await redis_client.delete_otp(data.email)
 
 #         try:
 #             await create_and_send_notification(
@@ -93,13 +93,13 @@
 #     async def login_user(self, data: AuthLogin):
 #         refresh_token = create_refresh_token({"sub":str(user.id)})
 
-#         await redis_manager.set_refresh_token(
+#         await redis_client.set_refresh_token(
 #             str(user.id),
 #             refresh_token,
 #             60*60*24*7 #7 days
 #         )
 #         limit_key = f"rl:login:{data.email}"
-#         if await redis_manager.is_rate_limited(limit_key, limit=50, window=9000):
+#         if await redis_client.is_rate_limited(limit_key, limit=50, window=9000):
 #             raise HTTPException(status_code=429, detail="Too many attempts")
 
 #         user = self.repo.get_user_by_email(data.email)
@@ -239,11 +239,11 @@
 #     async def resend_otp(self, email: str, bg_tasks: BackgroundTasks):
 
 #         limit_key = f"rl:resend:{email}"
-#         if await redis_manager.is_rate_limited(limit_key, limit=2, window=600):
+#         if await redis_client.is_rate_limited(limit_key, limit=2, window=600):
 #             raise HTTPException(status_code=429, detail="Wait before resending")
 
 #         otp = self.generate_otp()
-#         await redis_manager.set_otp(email, otp)
+#         await redis_client.set_otp(email, otp)
 
 #         email_context = {
 #             "title": "OTP Resent",
@@ -274,7 +274,7 @@
 #                 raise HTTPException(403, "User suspended")
 
 #         otp = self.generate_otp()
-#         await redis_manager.set_otp(email,otp,ttl=600)
+#         await redis_client.set_otp(email,otp,ttl=600)
 
 #         db.commit()
 
@@ -358,7 +358,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.repository.auth_repo import AuthRepository
-from app.utils.redis_client import redis_manager
+from app.utils.redis_client import redis_client
 from app.utils.email import send_otp_email
 from app.core.security import (
     hash_password,
@@ -390,7 +390,7 @@ class AuthService:
             raise HTTPException(status_code=400, detail="Email already registered")
 
         limit_key = f"rl:reg:{email}"
-        if await redis_manager.is_rate_limited(limit_key, limit=50, window=3600):
+        if await redis_client.is_rate_limited(limit_key, limit=50, window=3600):
             raise HTTPException(status_code=429, detail="Too many attempts")
 
         user = self.repo.create_user(
@@ -401,7 +401,7 @@ class AuthService:
         )
 
         otp = self.generate_otp()
-        await redis_manager.set_otp(email, otp, ttl=300)
+        await redis_client.set_otp(email, otp, ttl=300)
 
         bg_tasks.add_task(
             send_otp_email,
@@ -421,7 +421,7 @@ class AuthService:
     async def verify_otp(self, data: VerifyOTP):
         email = data.email.lower()
 
-        stored_otp = await redis_manager.get_otp(email)
+        stored_otp = await redis_client.get_otp(email)
         if not stored_otp or stored_otp != data.otp:
             raise HTTPException(status_code=400, detail="Invalid OTP")
 
@@ -430,7 +430,7 @@ class AuthService:
             raise HTTPException(status_code=404, detail="User not found")
 
         self.repo.mark_user_verified(user.id)
-        await redis_manager.delete_otp(email)
+        await redis_client.delete_otp(email)
 
         try:
             await create_and_send_notification(
@@ -452,7 +452,7 @@ class AuthService:
 
         # ✅ rate limit
         limit_key = f"rl:login:{email}"
-        if await redis_manager.is_rate_limited(limit_key, limit=5, window=900):
+        if await redis_client.is_rate_limited(limit_key, limit=5, window=900):
             raise HTTPException(status_code=429, detail="Too many attempts")
 
         user = self.repo.get_user_by_email(email)
@@ -482,7 +482,7 @@ class AuthService:
         refresh_token = create_refresh_token({"sub": str(user.id)})
 
         # ✅ store refresh token in Redis
-        await redis_manager.set_refresh_token(
+        await redis_client.set_refresh_token(
             str(user.id),
             refresh_token,
             60 * 60 * 24 * 7
@@ -537,7 +537,7 @@ class AuthService:
         access_token = create_access_token(token_data)
         refresh_token = create_refresh_token({"sub": str(user.id)})
 
-        await redis_manager.set_refresh_token(
+        await redis_client.set_refresh_token(
             str(user.id),
             refresh_token,
             60 * 60 * 24 * 7
@@ -563,11 +563,11 @@ class AuthService:
         email = email.lower()
 
         limit_key = f"rl:resend:{email}"
-        if await redis_manager.is_rate_limited(limit_key, limit=2, window=600):
+        if await redis_client.is_rate_limited(limit_key, limit=2, window=600):
             raise HTTPException(status_code=429, detail="Wait before resending")
 
         otp = self.generate_otp()
-        await redis_manager.set_otp(email, otp, ttl=300)
+        await redis_client.set_otp(email, otp, ttl=300)
 
         bg_tasks.add_task(
             send_otp_email,
@@ -591,7 +591,7 @@ class AuthService:
             raise HTTPException(404, "User not found")
 
         otp = self.generate_otp()
-        await redis_manager.set_otp(email, otp, ttl=600)
+        await redis_client.set_otp(email, otp, ttl=600)
 
         send_otp_email(
             to_email=email,
@@ -605,7 +605,7 @@ class AuthService:
     async def reset_password_with_otp(self, db: Session, email: str, otp: str, new_password: str):
         email = email.lower()
 
-        stored_otp = await redis_manager.get_otp(email)
+        stored_otp = await redis_client.get_otp(email)
 
         if not stored_otp or stored_otp != otp:
             raise HTTPException(400, "Invalid OTP")
@@ -617,7 +617,7 @@ class AuthService:
         user.password_hash = hash_password(new_password)
         db.commit()
 
-        await redis_manager.delete_otp(email)
+        await redis_client.delete_otp(email)
 
         return {"message": "Password reset successful"}
 

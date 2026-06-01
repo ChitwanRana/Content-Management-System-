@@ -117,7 +117,7 @@ from app.schemas.auth import (
 from app.repository.auth_repo import AuthRepository
 from app.services.auth_service import AuthService
 from app.core.security import decode_refresh_token, create_access_token
-from app.utils.redis_client import redis_manager
+from app.utils.redis_client import redis_client
 from app.core.config import settings
 
 
@@ -169,13 +169,13 @@ async def login(
 
     refresh_token = result.pop("refresh_token")
 
-    # ✅ Set HttpOnly cookie
     response.set_cookie(
         key="refresh_token",
         value=refresh_token,
         httponly=True,
         secure=settings.COOKIE_SECURE,
         samesite=settings.COOKIE_SAMESITE,
+        path="/",
         max_age=60 * 60 * 24 * 7,
     )
 
@@ -199,6 +199,7 @@ async def google_auth(
         httponly=True,
         secure=settings.COOKIE_SECURE,
         samesite=settings.COOKIE_SAMESITE,
+        path="/",
         max_age=60 * 60 * 24 * 7,
     )
 
@@ -217,7 +218,7 @@ async def refresh_token(request: Request):
     user_id = payload.get("sub")
 
     # ✅ Validate against Redis
-    stored_token = await redis_manager.get_refresh_token(user_id)
+    stored_token = await redis_client.get_refresh_token(user_id)
 
     if stored_token != refresh_token:
         raise HTTPException(status_code=401, detail="Invalid refresh token")
@@ -244,7 +245,7 @@ async def logout(request: Request, response: Response):
             user_id = payload.get("sub")
 
             # ✅ remove from Redis
-            await redis_manager.delete_refresh_token(user_id)
+            await redis_client.delete_refresh_token(user_id)
         except Exception:
             pass
 
