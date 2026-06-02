@@ -26,7 +26,7 @@ export default function GuestRoute({
         to={
           user?.role === "admin"
             ? "/admin/dashboard"
-            : "/app/dashboard"
+            : "/app/workspace"
         }
         replace
       />

@@ -1,7 +1,4 @@
-import {
-  Box,
-  Toolbar,
-} from "@mui/material";
+import { Box, Toolbar } from "@mui/material";
 
 import { Outlet } from "react-router-dom";
 
@@ -36,9 +33,7 @@ export default function AdminLayout() {
     <Box sx={{ display: "flex" }}>
       <Navbar />
 
-      <Sidebar
-        items={adminItems}
-      />
+      <Sidebar items={adminItems} />
 
       <Box
         component="main"

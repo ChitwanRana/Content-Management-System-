@@ -2,71 +2,163 @@ import {
   Drawer,
   List,
   ListItemButton,
+  ListItemIcon,
   ListItemText,
+  IconButton,
   Toolbar,
+  Divider,
+  Box,
 } from "@mui/material";
 
 import {
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+  ChevronLeft,
+  ChevronRight,
+  DashboardCustomize,
+  Article,
+  EditNote,
+  Public,
+  Category,
+  PermMedia,
+  Notifications,
+  Person,
+  Settings,
+} from "@mui/icons-material";
 
-interface SidebarItem {
-  label: string;
-  path: string;
-}
+import { Link, useLocation } from "react-router-dom";
 
 interface SidebarProps {
-  items: SidebarItem[];
+  open: boolean;
+  onToggle: () => void;
 }
 
-const drawerWidth = 240;
+const drawerWidth = 260;
+const collapsedWidth = 72;
+
+const menuItems = [
+  {
+    label: "Workspace",
+    icon: <DashboardCustomize />,
+    path: "/app/workspace",
+  },
+  {
+    label: "My Content",
+    icon: <Article />,
+    path: "/app/my-content",
+  },
+  {
+    label: "My Drafts",
+    icon: <EditNote />,
+    path: "/app/drafts",
+  },
+  {
+    label: "Feed",
+    icon: <Public />,
+    path: "/app/feed",
+  },
+  {
+    label: "Categories",
+    icon: <Category />,
+    path: "/app/categories",
+  },
+  {
+    label: "Media Library",
+    icon: <PermMedia />,
+    path: "/app/media",
+  },
+  {
+    label: "Notifications",
+    icon: <Notifications />,
+    path: "/app/notifications",
+  },
+  {
+    label: "Profile",
+    icon: <Person />,
+    path: "/app/profile",
+  },
+  {
+    label: "Settings",
+    icon: <Settings />,
+    path: "/app/settings",
+  },
+];
 
 export default function Sidebar({
-  items,
+  open,
+  onToggle,
 }: SidebarProps) {
-  const navigate = useNavigate();
-
-  const location =
-    useLocation();
+  const location = useLocation();
 
   return (
     <Drawer
       variant="permanent"
       sx={{
-        width: drawerWidth,
+        width: open
+          ? drawerWidth
+          : collapsedWidth,
+
         flexShrink: 0,
 
-        "& .MuiDrawer-paper":
-          {
-            width: drawerWidth,
-            boxSizing:
-              "border-box",
-          },
+        "& .MuiDrawer-paper": {
+          width: open
+            ? drawerWidth
+            : collapsedWidth,
+
+          transition:
+            "width 0.2s ease",
+
+          overflowX: "hidden",
+          boxSizing: "border-box",
+        },
       }}
     >
-      <Toolbar />
+      <Toolbar
+        sx={{
+          display: "flex",
+          justifyContent: open
+            ? "flex-end"
+            : "center",
+        }}
+      >
+        <IconButton
+          onClick={onToggle}
+        >
+          {open ? (
+            <ChevronLeft />
+          ) : (
+            <ChevronRight />
+          )}
+        </IconButton>
+      </Toolbar>
+
+      <Divider />
 
       <List>
-        {items.map((item) => (
+        {menuItems.map((item) => (
           <ListItemButton
             key={item.path}
+            component={Link}
+            to={item.path}
             selected={
               location.pathname ===
               item.path
             }
-            onClick={() =>
-              navigate(item.path)
-            }
           >
-            <ListItemText
-              primary={
-                item.label
-              }
-            />
+            <ListItemIcon>
+              {item.icon}
+            </ListItemIcon>
+
+            {open && (
+              <ListItemText
+                primary={
+                  item.label
+                }
+              />
+            )}
           </ListItemButton>
         ))}
       </List>
+
+      <Box flexGrow={1} />
     </Drawer>
   );
 }

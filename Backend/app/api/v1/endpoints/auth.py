@@ -230,7 +230,7 @@ async def refresh_token(
     if not refresh_token:
         raise HTTPException(
             status_code=401,
-            detail="Missing refresh token"
+            detail="Email or Password Incorrect"
         )
 
     payload = decode_refresh_token(refresh_token)

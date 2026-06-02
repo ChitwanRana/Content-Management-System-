@@ -61,7 +61,7 @@ export default function LoginForm({ adminOnly = false }: LoginFormProps) {
           if (role === "admin") {
             navigate("/admin/dashboard");
           } else {
-            navigate("/app/dashboard");
+            navigate("/app/workspace");
           }
 
           console.log("STEP 4");
@@ -115,6 +115,7 @@ export default function LoginForm({ adminOnly = false }: LoginFormProps) {
               label="Password"
               name="password"
               type="password"
+              autoComplete="current-password"
               fullWidth
               value={values.password}
               onChange={handleChange}

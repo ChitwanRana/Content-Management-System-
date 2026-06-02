@@ -1,54 +1,45 @@
 import {
   AppBar,
-  Box,
-  Button,
   Toolbar,
   Typography,
+  Box,
+  TextField,
 } from "@mui/material";
 
-import { useNavigate } from "react-router-dom";
-
-import { useAuth } from "../../context/AuthContext";
+import NotificationMenu from "./NotificationMenu";
+import ProfileMenu from "./ProfileMenu";
+import ThemeToggle from "../../theme/ThemeToggle";
 
 export default function Navbar() {
-  const navigate = useNavigate();
-
-  const { user, logout } = useAuth();
-
-  const handleLogout = async () => {
-    await logout();
-
-    navigate("/auth/login");
-  };
-
   return (
     <AppBar
-      position="fixed"
-      sx={{
-        zIndex: (theme) =>
-          theme.zIndex.drawer + 1,
-      }}
+      position="sticky"
+      color="inherit"
+      elevation={1}
     >
       <Toolbar>
         <Typography
           variant="h6"
-          sx={{ flexGrow: 1 }}
+          sx={{
+            mr: 4,
+          }}
         >
-          CMS Dashboard
+          CMS
         </Typography>
 
-        <Typography
-          sx={{ mr: 3 }}
-        >
-          {user?.profile?.name}
-        </Typography>
+        <TextField
+          size="small"
+          placeholder="Search posts..."
+          sx={{
+            width: 400,
+          }}
+        />
 
-        <Button
-          color="inherit"
-          onClick={handleLogout}
-        >
-          Logout
-        </Button>
+        <Box flexGrow={1} />
+        <ThemeToggle/>
+        <NotificationMenu />
+
+        <ProfileMenu />
       </Toolbar>
     </AppBar>
   );

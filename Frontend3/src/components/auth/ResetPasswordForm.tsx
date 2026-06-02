@@ -9,7 +9,10 @@ import {
 import { Formik } from "formik";
 import * as Yup from "yup";
 
-import { useLocation, useNavigate } from "react-router-dom";
+import {
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 
 import toast from "react-hot-toast";
 
@@ -17,13 +20,15 @@ import { authApi } from "../../api/authApi";
 
 const validationSchema = Yup.object({
   otp: Yup.string()
+    .length(6, "OTP must be 6 digits")
     .required("OTP required"),
 
   newPassword: Yup.string()
-    .min(8)
-    .required(
-      "Password required"
-    ),
+    .min(
+      8,
+      "Password must be at least 8 characters"
+    )
+    .required("Password required"),
 });
 
 export default function ResetPasswordForm() {
@@ -32,6 +37,27 @@ export default function ResetPasswordForm() {
 
   const email =
     location.state?.email ?? "";
+
+  if (!email) {
+    return (
+      <Stack spacing={2}>
+        <Typography variant="h6">
+          Missing email address
+        </Typography>
+
+        <Button
+          variant="contained"
+          onClick={() =>
+            navigate(
+              "/auth/forgot-password"
+            )
+          }
+        >
+          Back
+        </Button>
+      </Stack>
+    );
+  }
 
   return (
     <Formik
@@ -45,13 +71,27 @@ export default function ResetPasswordForm() {
         { setSubmitting }
       ) => {
         try {
-          await authApi.resetPassword(
+          console.log(
+            "RESET PASSWORD REQUEST",
             {
               email,
               otp: values.otp,
-              new_password:
-                values.newPassword,
             }
+          );
+
+          const response =
+            await authApi.resetPassword(
+              {
+                email,
+                otp: values.otp,
+                new_password:
+                  values.newPassword,
+              }
+            );
+
+          console.log(
+            "RESET PASSWORD RESPONSE",
+            response.data
           );
 
           toast.success(
@@ -59,9 +99,17 @@ export default function ResetPasswordForm() {
           );
 
           navigate("/auth/login");
-        } catch {
+        } catch (error: any) {
+          console.error(
+            "RESET PASSWORD ERROR",
+            error?.response?.data
+          );
+
           toast.error(
-            "Password reset failed"
+            error?.response?.data?.detail ||
+              error?.response?.data
+                ?.message ||
+              "Password reset failed"
           );
         } finally {
           setSubmitting(false);
@@ -74,12 +122,11 @@ export default function ResetPasswordForm() {
         touched,
         handleChange,
         handleSubmit,
+        isSubmitting,
       }) => (
         <Box
           component="form"
-          onSubmit={() =>
-            handleSubmit()
-          }
+          onSubmit={handleSubmit}
         >
           <Stack spacing={3}>
             <Typography
@@ -89,18 +136,22 @@ export default function ResetPasswordForm() {
               Reset Password
             </Typography>
 
+            <Typography
+              textAlign="center"
+              color="text.secondary"
+            >
+              {email}
+            </Typography>
+
             <TextField
               label="OTP"
               name="otp"
+              fullWidth
               value={values.otp}
-              onChange={
-                handleChange
-              }
+              onChange={handleChange}
               error={
                 touched.otp &&
-                Boolean(
-                  errors.otp
-                )
+                Boolean(errors.otp)
               }
               helperText={
                 touched.otp
@@ -113,12 +164,12 @@ export default function ResetPasswordForm() {
               label="New Password"
               type="password"
               name="newPassword"
+              fullWidth
+              autoComplete="new-password"
               value={
                 values.newPassword
               }
-              onChange={
-                handleChange
-              }
+              onChange={handleChange}
               error={
                 touched.newPassword &&
                 Boolean(
@@ -135,6 +186,7 @@ export default function ResetPasswordForm() {
             <Button
               variant="contained"
               type="submit"
+              disabled={isSubmitting}
             >
               Reset Password
             </Button>

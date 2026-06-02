@@ -8,6 +8,7 @@ import { Toaster } from "react-hot-toast";
 import App from "./App";
 
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 
 ReactDOM.createRoot(
   document.getElementById("root")!
@@ -19,6 +20,7 @@ ReactDOM.createRoot(
           .VITE_GOOGLE_CLIENT_ID
       }
     >
+      <ThemeProvider>
       <AuthProvider>
         <Toaster
           position="top-right"
@@ -26,6 +28,7 @@ ReactDOM.createRoot(
 
         <App />
       </AuthProvider>
+      </ThemeProvider>
     </GoogleOAuthProvider>
   </React.StrictMode>
 );

@@ -1,51 +1,44 @@
-import {
-  Box,
-  Toolbar,
-} from "@mui/material";
+import { Box } from "@mui/material";
 
 import { Outlet } from "react-router-dom";
+
+import { useState } from "react";
 
 import Navbar from "../components/navigation/Navbar";
 import Sidebar from "../components/navigation/Sidebar";
 
-const authorItems = [
-  {
-    label: "Dashboard",
-    path: "/app/dashboard",
-  },
-  {
-    label: "Posts",
-    path: "/app/posts",
-  },
-  {
-    label: "Pages",
-    path: "/app/pages",
-  },
-  {
-    label: "Profile",
-    path: "/app/profile",
-  },
-];
-
 export default function AuthorLayout() {
-  return (
-    <Box sx={{ display: "flex" }}>
-      <Navbar />
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        minHeight: "100vh",
+      }}
+    >
       <Sidebar
-        items={authorItems}
+        open={sidebarOpen}
+        onToggle={() => setSidebarOpen(!sidebarOpen)}
       />
 
       <Box
-        component="main"
         sx={{
           flexGrow: 1,
-          p: 3,
+          display: "flex",
+          flexDirection: "column",
         }}
       >
-        <Toolbar />
+        <Navbar />
 
-        <Outlet />
+        <Box
+          sx={{
+            flexGrow: 1,
+            p: 3,
+          }}
+        >
+          <Outlet />
+        </Box>
       </Box>
     </Box>
   );

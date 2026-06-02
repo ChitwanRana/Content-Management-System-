@@ -35,29 +35,41 @@ export default function ForgotPasswordForm() {
         { setSubmitting }
       ) => {
         try {
-          await authApi.forgotPassword(
-            {
-              email:
-                values.email,
-            }
+          console.log(
+            "FORGOT PASSWORD REQUEST",
+            values
           );
 
-          toast.success(
-            "OTP sent"
+          const response =
+            await authApi.forgotPassword({
+              email: values.email,
+            });
+
+          console.log(
+            "FORGOT PASSWORD RESPONSE",
+            response.data
           );
+
+          toast.success("OTP sent");
 
           navigate(
             "/auth/reset-password",
             {
               state: {
-                email:
-                  values.email,
+                email: values.email,
               },
             }
           );
-        } catch {
+        } catch (error: any) {
+          console.error(
+            "FORGOT PASSWORD ERROR",
+            error?.response?.data
+          );
+
           toast.error(
-            "Failed to send OTP"
+            error?.response?.data?.detail ||
+              error?.response?.data?.message ||
+              "Failed to send OTP"
           );
         } finally {
           setSubmitting(false);
@@ -70,33 +82,29 @@ export default function ForgotPasswordForm() {
         touched,
         handleChange,
         handleSubmit,
+        isSubmitting,
       }) => (
         <Box
           component="form"
-          onSubmit={() =>
-            handleSubmit()
-          }
+          onSubmit={handleSubmit}
         >
           <Stack spacing={3}>
             <Typography
               variant="h4"
               textAlign="center"
             >
-              Forgot Password
+              Change Password
             </Typography>
 
             <TextField
               label="Email"
               name="email"
+              fullWidth
               value={values.email}
-              onChange={
-                handleChange
-              }
+              onChange={handleChange}
               error={
                 touched.email &&
-                Boolean(
-                  errors.email
-                )
+                Boolean(errors.email)
               }
               helperText={
                 touched.email
@@ -106,8 +114,9 @@ export default function ForgotPasswordForm() {
             />
 
             <Button
-              variant="contained"
               type="submit"
+              variant="contained"
+              disabled={isSubmitting}
             >
               Send OTP
             </Button>

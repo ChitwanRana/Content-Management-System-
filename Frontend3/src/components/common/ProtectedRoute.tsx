@@ -28,7 +28,7 @@ export default function ProtectedRoute({
         to={
           requiredRole === "admin"
             ? "/admin/login"
-            : "/auth/login"
+            : "/auth/workspace"
         }
         replace
       />
