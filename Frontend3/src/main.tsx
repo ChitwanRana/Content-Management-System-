@@ -8,27 +8,21 @@ import { Toaster } from "react-hot-toast";
 import App from "./App";
 
 import { AuthProvider } from "./context/AuthContext";
+import { NotificationProvider } from "./context/NotificationContext";
 import { ThemeProvider } from "./context/ThemeContext";
 
-ReactDOM.createRoot(
-  document.getElementById("root")!
-).render(
+ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <GoogleOAuthProvider
-      clientId={
-        import.meta.env
-          .VITE_GOOGLE_CLIENT_ID
-      }
-    >
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
       <ThemeProvider>
-      <AuthProvider>
-        <Toaster
-          position="top-right"
-        />
+        <AuthProvider>
+          <NotificationProvider>
+            <Toaster position="top-right" />
 
-        <App />
-      </AuthProvider>
+            <App />
+          </NotificationProvider>
+        </AuthProvider>
       </ThemeProvider>
     </GoogleOAuthProvider>
-  </React.StrictMode>
+  </React.StrictMode>,
 );

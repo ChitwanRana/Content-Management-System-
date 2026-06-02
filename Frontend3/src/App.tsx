@@ -61,6 +61,7 @@ export default function App() {
         </Route>
 
         {/* AUTHOR */}
+
         <Route
           path="/app"
           element={
@@ -70,14 +71,23 @@ export default function App() {
           }
         >
           <Route index element={<Navigate to="workspace" replace />} />
+
           <Route path="workspace" element={<WorkspacePage />} />
+
           <Route path="my-content" element={<MyContentPage />} />
+
           <Route path="drafts" element={<DraftsPage />} />
+
           <Route path="feed" element={<FeedPage />} />
+
           <Route path="categories" element={<CategoriesPage />} />
+
           <Route path="media" element={<MediaLibraryPage />} />
+
           <Route path="notifications" element={<NotificationsPage />} />
+
           <Route path="profile" element={<ProfilePage />} />
+
           <Route path="settings" element={<SettingsPage />} />
         </Route>
 

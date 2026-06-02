@@ -15,7 +15,8 @@ class AuthMiddleware(BaseHTTPMiddleware):
         request.state.token_payload = None
 
         auth_header = request.headers.get("Authorization")
-
+        print("PATH =", request.url.path)
+        print("AUTH HEADER =", auth_header)
         if auth_header and auth_header.startswith("Bearer "):
             token = auth_header.split(" ")[1]
 

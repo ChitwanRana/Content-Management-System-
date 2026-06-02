@@ -8,6 +8,7 @@ import {
   Toolbar,
   Divider,
   Box,
+  Chip,
 } from "@mui/material";
 
 import {
@@ -25,6 +26,8 @@ import {
 } from "@mui/icons-material";
 
 import { Link, useLocation } from "react-router-dom";
+
+import { useNotifications } from "../../context/NotificationContext";
 
 interface SidebarProps {
   open: boolean;
@@ -69,6 +72,7 @@ const menuItems = [
     label: "Notifications",
     icon: <Notifications />,
     path: "/app/notifications",
+    showBadge: true,
   },
   {
     label: "Profile",
@@ -88,6 +92,9 @@ export default function Sidebar({
 }: SidebarProps) {
   const location = useLocation();
 
+  const { unreadCount } =
+    useNotifications();
+
   return (
     <Drawer
       variant="permanent"
@@ -95,7 +102,6 @@ export default function Sidebar({
         width: open
           ? drawerWidth
           : collapsedWidth,
-
         flexShrink: 0,
 
         "& .MuiDrawer-paper": {
@@ -107,7 +113,9 @@ export default function Sidebar({
             "width 0.2s ease",
 
           overflowX: "hidden",
-          boxSizing: "border-box",
+
+          boxSizing:
+            "border-box",
         },
       }}
     >
@@ -133,29 +141,54 @@ export default function Sidebar({
       <Divider />
 
       <List>
-        {menuItems.map((item) => (
-          <ListItemButton
-            key={item.path}
-            component={Link}
-            to={item.path}
-            selected={
-              location.pathname ===
-              item.path
-            }
-          >
-            <ListItemIcon>
-              {item.icon}
-            </ListItemIcon>
+        {menuItems.map(
+          (item) => (
+            <ListItemButton
+              key={item.path}
+              component={Link}
+              to={item.path}
+              selected={
+                location.pathname ===
+                item.path
+              }
+            >
+              <ListItemIcon>
+                {item.icon}
+              </ListItemIcon>
 
-            {open && (
-              <ListItemText
-                primary={
-                  item.label
-                }
-              />
-            )}
-          </ListItemButton>
-        ))}
+              {open && (
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems:
+                      "center",
+                    justifyContent:
+                      "space-between",
+                    width: "100%",
+                  }}
+                >
+                  <ListItemText
+                    primary={
+                      item.label
+                    }
+                  />
+
+                  {item.showBadge &&
+                    unreadCount >
+                      0 && (
+                      <Chip
+                        label={
+                          unreadCount
+                        }
+                        size="small"
+                        color="primary"
+                      />
+                    )}
+                </Box>
+              )}
+            </ListItemButton>
+          ),
+        )}
       </List>
 
       <Box flexGrow={1} />

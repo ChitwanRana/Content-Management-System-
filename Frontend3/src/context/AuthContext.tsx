@@ -4,60 +4,40 @@ import {
   useEffect,
   useMemo,
   useState,
- type ReactNode,
+  type ReactNode,
 } from "react";
 
-import type {
-  AuthContextType,
-  User,
-} from "../types/auth.types";
+import type { AuthContextType, User } from "../types/auth.types";
 
 import { authService } from "../services/authService";
 import { tokenService } from "../services/tokenService";
 
-const AuthContext =
-  createContext<AuthContextType | null>(null);
+const AuthContext = createContext<AuthContextType | null>(null);
 
 interface Props {
   children: ReactNode;
 }
 
-export function AuthProvider({
-  children,
-}: Props) {
-  const [user, setUser] =
-    useState<User | null>(null);
+export function AuthProvider({ children }: Props) {
+  const [user, setUser] = useState<User | null>(null);
 
-  const [isInitializing, setIsInitializing] =
-    useState(true);
+  const [isInitializing, setIsInitializing] = useState(true);
 
-const login = async (
-  email: string,
-  password: string
-) => {
-  const currentUser =
-    await authService.login(
-      email,
-      password
-    );
+  const login = async (email: string, password: string) => {
+    const currentUser = await authService.login(email, password);
 
-  setUser(currentUser);
+    setUser(currentUser);
 
-  return currentUser;
-};
+    return currentUser;
+  };
 
-const loginWithGoogle = async (
-  token: string
-) => {
-  const currentUser =
-    await authService.loginWithGoogle(
-      token
-    );
+  const loginWithGoogle = async (token: string) => {
+    const currentUser = await authService.loginWithGoogle(token);
 
-  setUser(currentUser);
+    setUser(currentUser);
 
-  return currentUser;
-};
+    return currentUser;
+  };
 
   const logout = async () => {
     await authService.logout();
@@ -66,8 +46,7 @@ const loginWithGoogle = async (
   };
 
   const restoreSession = async () => {
-    const currentUser =
-      await authService.restoreSession();
+    const currentUser = await authService.restoreSession();
 
     setUser(currentUser);
   };
@@ -87,8 +66,7 @@ const loginWithGoogle = async (
   const value = useMemo<AuthContextType>(
     () => ({
       user,
-      accessToken:
-        tokenService.getAccessToken(),
+      accessToken: tokenService.getAccessToken(),
       isAuthenticated: !!user,
       isInitializing,
 
@@ -97,23 +75,17 @@ const loginWithGoogle = async (
       logout,
       restoreSession,
     }),
-    [user, isInitializing]
+    [user, isInitializing],
   );
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextType {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error(
-      "useAuth must be used inside AuthProvider"
-    );
+    throw new Error("useAuth must be used inside AuthProvider");
   }
 
   return context;
