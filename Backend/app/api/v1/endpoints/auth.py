@@ -119,17 +119,23 @@ from app.services.auth_service import AuthService
 from app.core.security import decode_refresh_token, create_access_token
 from app.utils.redis_client import redis_client
 from app.core.config import settings
+from app.dependencies.auth import get_current_user
+from app.schemas.auth import UserRead
+from app.models.auth import User
+from fastapi.security import HTTPAuthorizationCredentials
+from fastapi.security import HTTPBearer
 
+security = HTTPBearer()
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
-# ✅ Dependency
+# Dependency
 def get_auth_service(db: Session = Depends(get_db)):
     return AuthService(AuthRepository(db))
 
 
-# ✅ REGISTER
+# REGISTER
 @router.post("/register", status_code=201)
 async def register(
     data: AuthRegister,
@@ -139,7 +145,7 @@ async def register(
     return await service.register_user(data, bg_tasks)
 
 
-# ✅ VERIFY OTP
+# VERIFY OTP
 @router.post("/verify-otp")
 async def verify_otp(
     data: VerifyOTP,
@@ -148,7 +154,7 @@ async def verify_otp(
     return await service.verify_otp(data)
 
 
-# ✅ RESEND OTP
+# RESEND OTP
 @router.post("/resend-otp")
 async def resend_otp(
     data: ResendOTPRequest,
@@ -158,7 +164,7 @@ async def resend_otp(
     return await service.resend_otp(data.email, bg_tasks)
 
 
-# ✅ LOGIN (SET COOKIE HERE)
+# LOGIN (SET COOKIE HERE)
 @router.post("/login")
 async def login(
     response: Response,
@@ -181,8 +187,15 @@ async def login(
 
     return result
 
+# ME
+@router.get("/me", response_model=UserRead)
+async def get_me(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    current_user=Depends(get_current_user)
+):
+    return current_user
 
-# ✅ GOOGLE AUTH (SET COOKIE)
+# GOOGLE AUTH (SET COOKIE)
 @router.post("/google")
 async def google_auth(
     response: Response,
@@ -206,35 +219,68 @@ async def google_auth(
     return result
 
 
-# ✅ REFRESH TOKEN (COOKIE BASED)
+# REFRESH TOKEN (COOKIE BASED)
 @router.post("/refresh")
-async def refresh_token(request: Request):
+async def refresh_token(
+    request: Request,
+    db: Session = Depends(get_db)
+):
     refresh_token = request.cookies.get("refresh_token")
 
     if not refresh_token:
-        raise HTTPException(status_code=401, detail="Missing refresh token")
+        raise HTTPException(
+            status_code=401,
+            detail="Email or Password Incorrect"
+        )
 
     payload = decode_refresh_token(refresh_token)
+
     user_id = payload.get("sub")
 
-    # ✅ Validate against Redis
     stored_token = await redis_client.get_refresh_token(user_id)
 
     if stored_token != refresh_token:
-        raise HTTPException(status_code=401, detail="Invalid refresh token")
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid refresh token"
+        )
 
-    new_access_token = create_access_token({
-        "sub": user_id,
-        "role": payload.get("role")
-    })
+    repo = AuthRepository(db)
+
+    user = repo.get_user_by_id(user_id)
+
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="User not found"
+        )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=403,
+            detail="Account inactive"
+        )
+
+    if user.is_suspended:
+        raise HTTPException(
+            status_code=403,
+            detail="Account suspended"
+        )
+
+    new_access_token = create_access_token(
+        {
+            "sub": str(user.id),
+            "role": user.role.value,
+        }
+    )
 
     return {
         "success": True,
-        "access_token": new_access_token
+        "access_token": new_access_token,
     }
 
 
-# ✅ LOGOUT
+# LOGOUT
 @router.post("/logout")
 async def logout(request: Request, response: Response):
     refresh_token = request.cookies.get("refresh_token")
@@ -244,12 +290,12 @@ async def logout(request: Request, response: Response):
             payload = decode_refresh_token(refresh_token)
             user_id = payload.get("sub")
 
-            # ✅ remove from Redis
+            # remove from Redis
             await redis_client.delete_refresh_token(user_id)
         except Exception:
             pass
 
-    # ✅ clear cookie
+    # clear cookie
     response.delete_cookie("refresh_token")
 
     return {
@@ -258,7 +304,7 @@ async def logout(request: Request, response: Response):
     }
 
 
-# ✅ FORGOT PASSWORD
+# FORGOT PASSWORD
 @router.post("/forgot-password")
 async def forgot_password(
     data: ForgotPasswordRequest,
@@ -268,7 +314,7 @@ async def forgot_password(
     return await service.send_forgot_password_otp(db, data.email)
 
 
-# ✅ RESET PASSWORD
+# RESET PASSWORD
 @router.post("/reset-password")
 async def reset_password(
     data: ResetPasswordRequest,

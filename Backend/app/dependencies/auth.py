@@ -79,6 +79,9 @@ from app.models.auth import UserRole
 
 # ✅ Get current user
 def get_current_user(request: Request):
+    
+    print("REQUEST USER =", request.state.user)
+
     user = getattr(request.state, "user", None)
 
     if user is None:
