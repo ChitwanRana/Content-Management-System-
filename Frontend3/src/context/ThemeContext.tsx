@@ -1,5 +1,4 @@
 // src/context/ThemeContext.tsx
-
 import {
   createContext,
   useContext,
@@ -10,9 +9,7 @@ import {
 } from "react";
 
 import { CssBaseline } from "@mui/material";
-
 import { ThemeProvider as MuiThemeProvider } from "@mui/material/styles";
-
 import { darkTheme, lightTheme } from "../theme/theme";
 
 interface ThemeContextType {

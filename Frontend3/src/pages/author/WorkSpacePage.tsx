@@ -1,59 +1,101 @@
 import {
   Box,
-  Button,
   Paper,
-  Stack,
   Typography,
+  Stack,
+  Chip,
 } from "@mui/material";
 
+import {
+  useState,
+} from "react";
+
+import TemplateSelectionDialog from "../../components/cms/template/TemplateSelectionDialog";
+
+import type {
+  Template
+} from "../../types/cms.types";
+
 export default function WorkspacePage() {
+  const [
+    selectedTemplate,
+    setSelectedTemplate,
+  ] =
+    useState<Template | null>(
+      null
+    );
+
   return (
-    <Stack spacing={3}>
-      <Typography
-        variant="h4"
-      >
-        Workspace
-      </Typography>
+    <>
+      <TemplateSelectionDialog
+        open={
+          !selectedTemplate
+        }
+        onSelect={
+          setSelectedTemplate
+        }
+      />
 
-      <Paper
-        elevation={2}
-        sx={{
-          minHeight: "75vh",
-          border: "2px dashed",
-          borderColor:
-            "divider",
-          display: "flex",
-          alignItems:
-            "center",
-          justifyContent:
-            "center",
-        }}
-      >
-        <Stack
-          spacing={3}
-          alignItems="center"
-        >
-          <Typography
-            variant="h5"
-          >
-            Content Builder
-          </Typography>
-
+      <Box p={4}>
+        {!selectedTemplate ? (
           <Typography>
-            Your drag-and-drop
-            page builder will
-            appear here.
+            Select a template
           </Typography>
-
-          <Box>
-            <Button
-              variant="contained"
+        ) : (
+          <Paper
+            sx={{
+              p: 4,
+            }}
+          >
+            <Stack
+              spacing={2}
             >
-              Create Content
-            </Button>
-          </Box>
-        </Stack>
-      </Paper>
-    </Stack>
+              <Typography
+                variant="h4"
+              >
+                Workspace
+              </Typography>
+
+              <Typography>
+                Selected Template:
+              </Typography>
+
+              <Typography
+                variant="h6"
+              >
+                {
+                  selectedTemplate.name
+                }
+              </Typography>
+
+              <Stack
+                direction="row"
+                spacing={1}
+              >
+                {selectedTemplate.schema.allowed_blocks.map(
+                  (
+                    block
+                  ) => (
+                    <Chip
+                      key={
+                        block
+                      }
+                      label={
+                        block
+                      }
+                    />
+                  )
+                )}
+              </Stack>
+
+              <Typography>
+                Builder Canvas
+                coming next...
+              </Typography>
+            </Stack>
+          </Paper>
+        )}
+      </Box>
+    </>
   );
 }
