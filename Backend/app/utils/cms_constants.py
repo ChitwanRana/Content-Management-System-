@@ -3,7 +3,6 @@ ALLOWED_BLOCK_TYPES = {
     "text",
     "image",
     "video",
-    "button"
 }
 
 # Default Limits (fallback if template missing values)

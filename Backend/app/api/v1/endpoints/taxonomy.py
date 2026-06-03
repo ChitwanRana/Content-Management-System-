@@ -57,7 +57,7 @@ async def create_category(
 @router.get("/categories")
 async def list_categories(db: Session = Depends(get_db)):
     from app.models.cms import Category
-    # Publicly readable by any authenticated user/dashboard consumer
+    # Publicly readable by any authenticated user/admin
     categories = db.query(Category).order_by(Category.name.asc()).all()
     return {
         "success": True,

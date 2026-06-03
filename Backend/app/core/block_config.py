@@ -20,12 +20,5 @@ BLOCK_CONFIG: Dict[str, Dict[str, Any]] = {
         "field_types": {
             "url": str
         }
-    },
-    "button": {
-        "required_fields": ["label", "url"],
-        "field_types": {
-            "label": str,
-            "url": str
-        }
     }
 }

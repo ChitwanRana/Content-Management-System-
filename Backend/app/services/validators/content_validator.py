@@ -112,11 +112,5 @@ def validate_block_data(block_type: str, data: Dict[str, Any]):
         if "url" not in data or not isinstance(data["url"], str):
             raise ContentValidationError("Video block must contain 'url' string")
 
-    elif block_type == "button":
-        if "label" not in data or "url" not in data:
-            raise ContentValidationError(
-                "Button block must contain 'label' and 'url'"
-            )
-
     else:
         raise ContentValidationError(f"Unsupported block type '{block_type}'")
