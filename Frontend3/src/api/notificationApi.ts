@@ -13,7 +13,7 @@ getNotifications() {
   ) {
 console.log(`PATCH VERSION: v${version}`);
     return axiosInstance.patch(
-      `api/v1/notifications/${notificationId}/read`,
+      `/notifications/${notificationId}/read`,
       {}
     );
   },
