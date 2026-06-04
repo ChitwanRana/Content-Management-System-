@@ -36,7 +36,12 @@ def clean_section(section: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             cleaned_columns.append(cleaned_column)
 
     if not cleaned_columns:
-        return None  # remove empty section
+        cleaned_columns=[
+            {
+                "id":generate_id(),
+                "blocks":[]
+            }
+        ]
 
     return {
         "id": section["id"],
@@ -62,7 +67,7 @@ def clean_column(column: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             cleaned_blocks.append(cleaned_block)
 
     if not cleaned_blocks:
-        return None  # remove empty column
+        cleaned_blocks=[]
 
     return {
         "id": column["id"],

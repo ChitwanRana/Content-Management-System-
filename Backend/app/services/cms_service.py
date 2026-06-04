@@ -79,8 +79,6 @@ class CMSService:
             [section.model_dump() for section in data.content]
         )
 
-        validate_content(cleaned_content, template.schema)
-
         # RESOLVE TAG STRINGS: Processes dynamic tags into UUID arrays
         resolved_tag_ids = self._process_dynamic_tags(db, data.tag_names)
 
@@ -233,7 +231,13 @@ class CMSService:
 
         if post.author_id != user_id:
             raise Exception("Not allowed to publish this post")
+ 
+        template=db.query(
+            Template
+        ).filter(Template.id == post.template_id).first()
 
+        validate_content(post.content,template.schema)
+        
         updated = self.repo.set_post_status(
             db=db,
             post=post,

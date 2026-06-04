@@ -23,17 +23,13 @@ export default function BuilderCanvas({
 }: Props) {
   return (
     <Stack spacing={3}>
-      {sections.map(
-        (section) => (
-          <SectionCard
-            key={section.id}
-            section={section}
-            onTextChange={
-              onTextChange
-            }
-          />
-        )
-      )}
+      {sections.map((section) => (
+        <SectionCard
+          key={section.id}
+          section={section}
+          onTextChange={onTextChange}
+        />
+      ))}
     </Stack>
   );
 }

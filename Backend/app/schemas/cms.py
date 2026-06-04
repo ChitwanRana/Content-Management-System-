@@ -59,8 +59,8 @@ class ColumnData(BaseModel):
     @field_validator("blocks")
     @classmethod
     def validate_blocks(cls, v):
-        if not v:
-            raise ValueError("Column must contain at least one block")
+        if v is None:
+            raise ValueError("Blocks cannot be null")
         return v
 
 # Section Data
@@ -70,8 +70,8 @@ class SectionData(BaseModel):
     @field_validator("columns")
     @classmethod
     def validate_columns(cls, v):
-        if not v:
-            raise ValueError("Section must have at least one column")
+        if v is None:
+            raise ValueError("Columns cannot be null")
         return v
 
 # Section
@@ -93,12 +93,6 @@ class PostBase(BaseModel):
     content: List[Section]
     template_id: UUID
 
-    @field_validator("content")
-    @classmethod
-    def validate_content_not_empty(cls, v):
-        if not v:
-            raise ValueError("Content cannot be empty. Add at least one section.")
-        return v
 
 class PostCreate(PostBase):
     category_ids: List[UUID] = []

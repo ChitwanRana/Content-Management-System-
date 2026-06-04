@@ -13,7 +13,7 @@ class ContentValidationError(Exception):
 # Main Validator
 def validate_content(content: List[Dict[str, Any]], template_schema: Dict[str, Any]):
     if not content:
-        raise ContentValidationError("Content cannot be empty")
+        raise ContentValidationError("Post must contain at least one section before publishing")
 
     # Template rules
     allowed_blocks = template_schema.get("allowed_blocks", [])
@@ -43,7 +43,7 @@ def validate_section(
     data = section.get("data")
 
     if not data or "columns" not in data:
-        raise ContentValidationError("Section must contain columns")
+        raise ContentValidationError("Every Section must contain at least one column before publishing")
 
     columns = data["columns"]
 
@@ -65,7 +65,7 @@ def validate_column(
     blocks = column.get("blocks")
 
     if not isinstance(blocks, list) or not blocks:
-        raise ContentValidationError("Column must have at least one block")
+        raise ContentValidationError("Every column must contain at least one block before publishing")
 
     max_blocks = limits.get("max_blocks_per_column")
     if max_blocks and len(blocks) > max_blocks:
