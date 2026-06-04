@@ -1,49 +1,56 @@
 import {
-  Button,
+  Paper,
   Stack,
+  Typography,
 } from "@mui/material";
 
+import MediaUploader from "../media/MediaUploader";
+
 interface Props {
-  url?: string;
-  onUpload: (
-    file: File
-  ) => Promise<void>;
+  url: string;
+  postId: string | null;
+  onChange: (
+    url: string
+  ) => void;
 }
 
 export default function VideoBlock({
   url,
-  onUpload,
+  postId,
+  onChange,
 }: Props) {
   return (
-    <Stack spacing={2}>
-      {url && (
-        <video
-          controls
-          width="100%"
-          src={url}
-        />
-      )}
+    <Paper
+      sx={{
+        p: 2,
+      }}
+    >
+      <Stack spacing={2}>
+        <Typography>
+          Video Block
+        </Typography>
 
-      <Button
-        component="label"
-        variant="outlined"
-      >
-        Upload Video
-
-        <input
-          hidden
-          type="file"
+        <MediaUploader
+          postId={postId}
           accept="video/*"
-          onChange={(e) => {
-            const file =
-              e.target.files?.[0];
-
-            if (file) {
-              void onUpload(file);
-            }
-          }}
+          onUploaded={
+            onChange
+          }
         />
-      </Button>
-    </Stack>
+
+        {url && (
+          <video
+            controls
+            style={{
+              width: "100%",
+            }}
+          >
+            <source
+              src={url}
+            />
+          </video>
+        )}
+      </Stack>
+    </Paper>
   );
 }

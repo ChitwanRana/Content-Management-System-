@@ -1,54 +1,54 @@
 import {
-  Box,
-  Button,
+  Paper,
   Stack,
+  Typography,
 } from "@mui/material";
 
+import MediaUploader from "../media/MediaUploader";
+
 interface Props {
-  url?: string;
-  onUpload: (
-    file: File
-  ) => Promise<void>;
+  url: string;
+  postId: string | null;
+  onChange: (
+    url: string
+  ) => void;
 }
 
 export default function ImageBlock({
   url,
-  onUpload,
+  postId,
+  onChange,
 }: Props) {
   return (
-    <Stack spacing={2}>
-      {url && (
-        <Box
-          component="img"
-          src={url}
-          alt="uploaded"
-          sx={{
-            width: "100%",
-            borderRadius: 2,
-          }}
-        />
-      )}
+    <Paper
+      sx={{
+        p: 2,
+      }}
+    >
+      <Stack spacing={2}>
+        <Typography>
+          Image Block
+        </Typography>
 
-      <Button
-        component="label"
-        variant="outlined"
-      >
-        Upload Image
-
-        <input
-          hidden
-          type="file"
+        <MediaUploader
+          postId={postId}
           accept="image/*"
-          onChange={(e) => {
-            const file =
-              e.target.files?.[0];
-
-            if (file) {
-              void onUpload(file);
-            }
-          }}
+          onUploaded={
+            onChange
+          }
         />
-      </Button>
-    </Stack>
+
+        {url && (
+          <img
+            src={url}
+            alt=""
+            style={{
+              width: "100%",
+              borderRadius: 8,
+            }}
+          />
+        )}
+      </Stack>
+    </Paper>
   );
 }

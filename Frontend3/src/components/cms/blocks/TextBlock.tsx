@@ -2,7 +2,9 @@ import { Editor } from "@tinymce/tinymce-react";
 
 interface Props {
   value: string;
-  onChange: (value: string) => void;
+  onChange: (
+    value: string
+  ) => void;
 }
 
 export default function TextBlock({
@@ -11,28 +13,31 @@ export default function TextBlock({
 }: Props) {
   return (
     <Editor
-      apiKey={import.meta.env.VITE_TINYMCE_API_KEY}
       value={value}
-      onEditorChange={onChange}
+      onEditorChange={
+        onChange
+      }
       init={{
         height: 400,
-        menubar: false,
-        branding: false,
+
+        menubar: true,
 
         plugins: [
-          "link",
           "lists",
-          "autolink",
+          "link",
+          "table",
+          "code",
+          "wordcount",
         ],
 
         toolbar:
           "undo redo | " +
-          "blocks fontfamily fontsize | " +
-          "bold italic underline strikethrough | " +
-          "forecolor backcolor | " +
+          "blocks | " +
+          "bold italic underline | " +
           "alignleft aligncenter alignright alignjustify | " +
-          "bullist numlist outdent indent | " +
-          "link removeformat",
+          "bullist numlist | " +
+          "link table | " +
+          "removeformat code",
 
         block_formats:
           "Paragraph=p;" +
@@ -42,9 +47,6 @@ export default function TextBlock({
           "Heading 4=h4;" +
           "Heading 5=h5;" +
           "Heading 6=h6",
-
-        font_size_formats:
-          "12px 14px 16px 18px 20px 24px 28px 32px 36px 48px 64px 72px",
       }}
     />
   );

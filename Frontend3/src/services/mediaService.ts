@@ -1,16 +1,28 @@
 import { mediaApi } from "../api/mediaApi";
 
 export const mediaService = {
-  async upload(
+  async uploadMedia(
     postId: string,
     file: File
-  ): Promise<string> {
+  ) {
+    const formData =
+      new FormData();
+
+    formData.append(
+      "post_id",
+      postId
+    );
+
+    formData.append(
+      "file",
+      file
+    );
+
     const response =
-      await mediaApi.upload(
-        postId,
-        file
+      await mediaApi.uploadMedia(
+        formData
       );
 
-    return response.data.url;
+    return response.data;
   },
 };

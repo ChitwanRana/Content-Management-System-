@@ -92,25 +92,6 @@ class CMSService:
             tag_ids=resolved_tag_ids  # Dispatches generated IDs to mapping layer
         )
 
-        # Notification on post creation (Draft,published)
-        try:
-            is_published = getattr(post, "status", "draft") == "published"
-            ntype = "POST_PUBLISHED" if is_published else "POST_DRAFT"
-            msg = f"Your post '{post.title}' has been successfully published!" if is_published else f"Your post '{post.title}' was successfully saved as a draft."
-            
-            await create_and_send_notification(
-                db=db,
-                user_id=str(author_id),
-                sender_id=None,
-                ntype=ntype,
-                title="Post Published" if is_published else "Draft Saved",
-                message=msg,
-                reference_id=str(post.id)
-            )
-
-        except Exception as e:
-            print(f"Post creation notification error: {e}")
-
         return post
 
     # GET POST (This post is supposed to be fetched from Redis(cache) instead if of the postgres db)
@@ -208,7 +189,7 @@ class CMSService:
                     user_id=str(user_id),
                     sender_id=None,
                     ntype=ntype,
-                    title="Post Status Updated",
+                    title="Post Updated",
                     message=msg,
                     reference_id=str(updated_post.id)
                 )
@@ -288,7 +269,7 @@ class CMSService:
         await redis_client.client.delete(f"post:{post_id}")
 
         try:
-            # Only trigger if deleted by an admin who is NOT the author
+            # Only trigger if deleted by an admin 
             if current_user.role == UserRole.ADMIN and current_user.id != author_id:
                 await create_and_send_notification(
                     db=db,

@@ -90,7 +90,7 @@ class Section(BaseModel):
 # Posts (Page builder)
 class PostBase(BaseModel):
     title: str = Field(..., min_length=5, max_length=200)
-    content: List[Section]
+    content: List[Section]=[]
     template_id: UUID
 
 

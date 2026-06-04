@@ -26,7 +26,7 @@ import MediaLibraryPage from "./pages/author/MediaLibraryPage";
 import NotificationsPage from "./pages/author/NotificationsPage";
 import ProfilePage from "./pages/author/ProfilePage";
 import SettingsPage from "./pages/author/SettingsPage";
-
+import PostEditorPage from "./pages/author/PostEditorPage";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 
 export default function App() {
@@ -73,7 +73,8 @@ export default function App() {
           <Route index element={<Navigate to="workspace" replace />} />
 
           <Route path="workspace" element={<WorkspacePage />} />
-
+          <Route path="workspace/new" element={<PostEditorPage />} />
+          <Route path="workspace/:postId" element={<PostEditorPage />} />
           <Route path="my-content" element={<MyContentPage />} />
 
           <Route path="drafts" element={<DraftsPage />} />

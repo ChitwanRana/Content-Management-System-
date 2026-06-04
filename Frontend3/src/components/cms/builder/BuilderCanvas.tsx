@@ -1,35 +1,65 @@
-import {
-  Stack,
-} from "@mui/material";
+import { Stack, Button } from "@mui/material";
+
+import { v4 as uuid } from "uuid";
 
 import SectionCard from "./SectionCard";
-
-import type {
-  Section,
-} from "../../../types/cms.types";
+import toast from "react-hot-toast";
+import type { Section, Template } from "../../../types/cms.types";
 
 interface Props {
   sections: Section[];
-
-  onTextChange: (
-    blockId: string,
-    value: string
-  ) => void;
+  template: Template;
+  onChange: (sections: Section[]) => void;
 }
 
-export default function BuilderCanvas({
-  sections,
-  onTextChange,
-}: Props) {
+export default function BuilderCanvas({ sections, template, onChange }: Props) {
+  const addSection = () => {
+    const maxSections = template.schema.limits.max_sections;
+
+    if (sections.length >= maxSections) {
+      toast.error(`Maximum ${maxSections} sections allowed`);
+
+      return;
+    }
+
+    const newSection: Section = {
+      id: uuid(),
+      type: "section",
+      data: {
+        columns: [],
+      },
+    };
+
+    onChange([...sections, newSection]);
+  };
+
+  const removeSection = (sectionId: string) => {
+    onChange(sections.filter((section) => section.id !== sectionId));
+  };
+  const updateSection = (sectionId: string, updatedSection: Section) => {
+    onChange(
+      sections.map((section) =>
+        section.id === sectionId ? updatedSection : section,
+      ),
+    );
+  };
   return (
     <Stack spacing={3}>
       {sections.map((section) => (
         <SectionCard
           key={section.id}
           section={section}
-          onTextChange={onTextChange}
+          template={template}
+          onDelete={() => removeSection(section.id)}
+          onChange={(updatedSection) =>
+            updateSection(section.id, updatedSection)
+          }
         />
       ))}
+
+      <Button variant="outlined" onClick={addSection}>
+        Add Section
+      </Button>
     </Stack>
   );
 }

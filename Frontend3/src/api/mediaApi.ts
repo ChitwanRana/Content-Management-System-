@@ -1,32 +1,12 @@
 import axiosInstance from "./axios";
 
 export const mediaApi = {
-  upload(
-    postId: string,
-    file: File
+  uploadMedia(
+    formData: FormData
   ) {
-    const formData =
-      new FormData();
-
-    formData.append(
-      "post_id",
-      postId
-    );
-
-    formData.append(
-      "file",
-      file
-    );
-
     return axiosInstance.post(
       "/media",
-      formData,
-      {
-        headers: {
-          "Content-Type":
-            "multipart/form-data",
-        },
-      }
+      formData
     );
   },
 
@@ -35,6 +15,14 @@ export const mediaApi = {
   ) {
     return axiosInstance.get(
       `/media/post/${postId}`
+    );
+  },
+
+  deleteMedia(
+    mediaId: string
+  ) {
+    return axiosInstance.delete(
+      `/media/${mediaId}`
     );
   },
 };
