@@ -65,7 +65,7 @@ def validate_column(
     blocks = column.get("blocks")
 
     if not isinstance(blocks, list) or not blocks:
-        raise ContentValidationError("Every column must contain at least one block before publishing")
+        raise ContentValidationError("Every column must contain at least one block before publishing/Cannot Publish empty post")
 
     max_blocks = limits.get("max_blocks_per_column")
     if max_blocks and len(blocks) > max_blocks:

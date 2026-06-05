@@ -1,9 +1,9 @@
 import {
   Box,
-  Button,
   Paper,
-  Stack,
   Typography,
+  Button,
+  Stack,
 } from "@mui/material";
 
 import {
@@ -16,38 +16,49 @@ import {
 
 import TemplateSelectionDialog from "../../components/cms/template/TemplateSelectionDialog";
 
-import { cmsService } from "../../services/cmsService";
-
 import type {
   Template,
-  CreatePostPayload,
 } from "../../types/cms.types";
 
 export default function WorkspacePage() {
-  const navigate = useNavigate();
+  const navigate =
+    useNavigate();
 
-  const [dialogOpen, setDialogOpen] =
-    useState(false);
+  const [
+    openTemplateDialog,
+    setOpenTemplateDialog,
+  ] = useState(false);
 
-const handleTemplateSelect = (
-  template: Template
-) => {
-  navigate(
-    "/app/workspace/new",
-    {
-      state: {
-        template,
-      },
-    }
-  );
-};
+  const handleTemplateSelect =
+    (
+      template: Template
+    ) => {
+      sessionStorage.setItem(
+        "selectedTemplate",
+        JSON.stringify(
+          template
+        )
+      );
+
+      setOpenTemplateDialog(
+        false
+      );
+
+      navigate(
+        "/app/workspace/editor"
+      );
+    };
 
   return (
     <>
       <TemplateSelectionDialog
-        open={dialogOpen}
+        open={
+          openTemplateDialog
+        }
         onClose={() =>
-          setDialogOpen(false)
+          setOpenTemplateDialog(
+            false
+          )
         }
         onSelect={
           handleTemplateSelect
@@ -57,24 +68,32 @@ const handleTemplateSelect = (
       <Box p={4}>
         <Paper
           sx={{
-            p: 5,
+            p: 4,
           }}
         >
           <Stack spacing={3}>
-            <Typography variant="h4">
+            <Typography
+              variant="h4"
+            >
               Workspace
             </Typography>
 
-            <Typography color="text.secondary">
-              Create and manage
-              your content.
+            <Typography
+              color="text.secondary"
+            >
+              Create, edit and
+              publish content
+              using CMS
+              templates.
             </Typography>
 
             <Button
               variant="contained"
               size="large"
               onClick={() =>
-                setDialogOpen(true)
+                setOpenTemplateDialog(
+                  true
+                )
               }
             >
               Create New Post

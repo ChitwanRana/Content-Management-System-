@@ -1,33 +1,25 @@
 import {
-  Alert,
   Box,
-  Button,
   Paper,
   Stack,
+  Button,
   TextField,
   Typography,
+  Autocomplete,
+  Chip,
 } from "@mui/material";
-
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-
-import { useLocation, useNavigate, useParams } from "react-router-dom";
-
-import { useState } from "react";
-
-import { cmsService } from "../../services/cmsService";
-
-import type { Template, Section } from "../../types/cms.types";
 import BuilderCanvas from "../../components/cms/builder/BuilderCanvas";
+import { cmsService } from "../../services/cmsService";
+import type { Category, Tag, Section, Template } from "../../types/cms.types";
+
 export default function PostEditorPage() {
-  const { postId: routePostId } = useParams();
-
   const navigate = useNavigate();
-
-  const location = useLocation();
-
-  const template = location.state?.template as Template | undefined;
-
-  const [postId, setPostId] = useState<string | null>(routePostId ?? null);
+  const { postId } = useParams<{
+    postId: string;
+  }>();
 
   const [title, setTitle] = useState("");
 
@@ -37,116 +29,194 @@ export default function PostEditorPage() {
 
   const [tagNames, setTagNames] = useState<string[]>([]);
 
-  const [saving, setSaving] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(
+    () => {
+      const stored = sessionStorage.getItem("selectedTemplate");
 
-  const validateDraft = () => {
-    if (!template) {
-      toast.error("Please select a template");
+      return stored ? JSON.parse(stored) : null;
+    },
+  );
 
-      return false;
-    }
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [tags, setTags] = useState<Category[]>([]);
 
-    if (title.trim().length < 5) {
-      toast.error("Title must be at least 5 characters");
+  useEffect(() => {
+    const loadTaxonomy = async () => {
+      try {
+        const [categories, tags] = await Promise.all([
+          cmsService.getCategories(),
+          cmsService.getTags(),
+        ]);
 
-      return false;
-    }
-
-    return true;
-  };
-
-  const handleSaveDraft = async () => {
-    try {
-      if (!validateDraft()) {
-        return;
+        setCategories(categories);
+        setTags(tags);
+      } catch {
+        toast.error("Failed to load taxonomy");
       }
+    };
 
-      setSaving(true);
+    void loadTaxonomy();
+  }, []);
 
-      const payload = {
+  useEffect(() => {
+    sessionStorage.setItem(
+      "draft-builder-state",
+      JSON.stringify({
         title,
-        content: sections,
-        template_id: template!.id,
-        category_ids: categoryIds,
-        tag_names: tagNames,
-      };
+        sections,
+        categoryIds,
+        tagNames,
+      }),
+    );
+  }, [title, sections, categoryIds, tagNames]);
 
+  useEffect(() => {
+    if (!postId) {
+      return;
+    }
+
+    const loadDraft = async () => {
+      try {
+        const draftState = sessionStorage.getItem("draft-builder-state");
+
+        if (draftState) {
+          const parsed = JSON.parse(draftState);
+
+          setTitle(parsed.title ?? "");
+
+          setSections(parsed.sections ?? []);
+
+          setCategoryIds(parsed.categoryIds ?? []);
+
+          setTagNames(parsed.tagNames ?? []);
+        }
+
+        const post = await cmsService.getPost(postId);
+
+        if (!draftState) {
+          setTitle(post.title);
+
+          setSections(post.content ?? []);
+
+          setCategoryIds(post.categories?.map((category) => category.id) ?? []);
+
+          setTagNames(post.tags?.map((tag) => tag.name) ?? []);
+        }
+
+        if (post.template_id && !selectedTemplate) {
+          const template = await cmsService.getTemplate(post.template_id);
+
+          setSelectedTemplate(template);
+
+          sessionStorage.setItem("selectedTemplate", JSON.stringify(template));
+        }
+      } catch {
+        toast.error("Failed to load draft");
+      }
+    };
+
+    void loadDraft();
+  }, [postId]);
+
+  const handleSaveDraft = async (): Promise<boolean> => {
+    if (title.trim().length < 5) {
+      toast.error("Title must contain at least 5 characters");
+
+      return false;
+    }
+
+    if (!selectedTemplate) {
+      toast.error("Template missing");
+
+      return false;
+    }
+
+    const payload = {
+      title,
+      content: sections,
+      template_id: selectedTemplate.id,
+      category_ids: categoryIds,
+      tag_names: tagNames,
+    };
+
+    try {
       if (!postId) {
         const post = await cmsService.createPost(payload);
 
-        setPostId(post.id);
+        toast.success("Draft created");
 
-        navigate(`/app/workspace/${post.id}`, {
+        navigate(`/app/workspace/editor/${post.id}`, {
           replace: true,
         });
 
-        toast.success("Draft created");
-      } else {
-        await cmsService.updatePost(postId, payload);
-
-        toast.success("Draft updated");
+        return true;
       }
-    } catch (error) {
+
+      await cmsService.updatePost(postId, payload);
+
+      toast.success("Draft updated");
+
+      return true;
+    } catch {
       toast.error("Failed to save draft");
-    } finally {
-      setSaving(false);
+
+      return false;
+    }
+  };
+
+  const handleSaveDraftAndExit = async () => {
+    const success = await handleSaveDraft();
+
+    if (success) {
+      navigate("/app/workspace");
     }
   };
 
   const handlePublish = async () => {
+    if (!postId) {
+      toast.error("Save draft first");
+
+      return;
+    }
+
     try {
-      if (!validateDraft()) {
-        return;
-      }
+      await cmsService.publishPost(postId);
 
-      let currentId = postId;
+      sessionStorage.removeItem("draft-builder-state");
 
-      if (!currentId) {
-        const post = await cmsService.createPost({
-          title,
-          content: sections,
-          template_id: template!.id,
-          category_ids: categoryIds,
-          tag_names: tagNames,
-        });
-
-        currentId = post.id;
-
-        setPostId(post.id);
-      }
-
-      await cmsService.publishPost(currentId);
+      sessionStorage.removeItem("selectedTemplate");
 
       toast.success("Post published");
+
+      navigate("/app/my-content");
     } catch (error: any) {
       const message = error?.response?.data?.detail?.error?.message;
 
-      if (message?.includes("at least one section")) {
-        toast("Add at least one section before publishing.", { icon: "⚠️" });
-
-        return;
-      }
-
-      toast.error("Unable to publish post");
+      toast.error(message ?? "Publish failed");
     }
   };
+
+  if (!selectedTemplate && !postId) {
+    return (
+      <Box p={4}>
+        <Typography>No template selected.</Typography>
+      </Box>
+    );
+  }
 
   return (
     <Box p={4}>
       <Paper
         sx={{
           p: 4,
-          minHeight: "80vh",
         }}
       >
         <Stack spacing={3}>
           <Typography variant="h4">Post Editor</Typography>
 
           {postId && (
-            <Typography color="text.secondary">Post ID: {postId}</Typography>
+            <Typography color="text.secondary">Draft ID: {postId}</Typography>
           )}
-
-          {template && <Alert severity="info">Template: {template.name}</Alert>}
 
           <TextField
             fullWidth
@@ -161,35 +231,63 @@ export default function PostEditorPage() {
             onChange={(e) => setTitle(e.target.value)}
           />
 
-          {template && (
+          <Autocomplete
+            multiple
+            options={categories}
+            getOptionLabel={(option) => option.name}
+            value={categories.filter((category) =>
+              categoryIds.includes(category.id),
+            )}
+            onChange={(_, value) =>
+              setCategoryIds(value.map((category) => category.id))
+            }
+            renderInput={(params) => (
+              <TextField {...params} label="Categories" />
+            )}
+          />
+
+          <Autocomplete
+            multiple
+            freeSolo
+            options={tags.map((tag) => tag.name)}
+            value={tagNames}
+            onChange={(_, value) => setTagNames(value)}
+            renderTags={(value, getTagProps) =>
+              value.map((option, index) => (
+                <Chip
+                  label={option}
+                  {...getTagProps({
+                    index,
+                  })}
+                />
+              ))
+            }
+            renderInput={(params) => <TextField {...params} label="Tags" />}
+          />
+
+          {selectedTemplate && (
             <BuilderCanvas
               sections={sections}
-              template={template}
+              template={selectedTemplate}
+              postId={postId ?? null}
               onChange={setSections}
             />
           )}
 
-          {!postId && (
-            <Alert severity="warning">
-              Save draft first to enable media uploads.
-            </Alert>
-          )}
-
           <Stack direction="row" spacing={2}>
-            <Button
-              variant="contained"
-              onClick={handleSaveDraft}
-              disabled={saving}
-            >
+            <Button variant="outlined" onClick={handleSaveDraft}>
               Save Draft
             </Button>
 
             <Button
-              color="success"
-              variant="contained"
-              onClick={handlePublish}
-              disabled={saving}
+              variant="outlined"
+              color="secondary"
+              onClick={handleSaveDraftAndExit}
             >
+              Save Draft & Exit
+            </Button>
+
+            <Button variant="contained" onClick={handlePublish}>
               Publish
             </Button>
           </Stack>

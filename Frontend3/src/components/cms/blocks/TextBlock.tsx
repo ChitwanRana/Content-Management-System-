@@ -1,4 +1,18 @@
-import { Editor } from "@tinymce/tinymce-react";
+import {
+  Button,
+  Stack,
+  Paper,
+} from "@mui/material";
+
+import {
+  EditorContent,
+  useEditor,
+} from "@tiptap/react";
+
+import StarterKit from "@tiptap/starter-kit";
+import Underline from "@tiptap/extension-underline";
+import Link from "@tiptap/extension-link";
+import TextAlign from "@tiptap/extension-text-align";
 
 interface Props {
   value: string;
@@ -11,43 +25,172 @@ export default function TextBlock({
   value,
   onChange,
 }: Props) {
+  const editor =
+    useEditor({
+      extensions: [
+        StarterKit,
+        Underline,
+        Link,
+        TextAlign.configure({
+          types: [
+            "heading",
+            "paragraph",
+          ],
+        }),
+      ],
+
+      content: value,
+
+      onUpdate({
+        editor,
+      }) {
+        onChange(
+          editor.getHTML()
+        );
+      },
+    });
+
+  if (!editor) {
+    return null;
+  }
+
   return (
-    <Editor
-      value={value}
-      onEditorChange={
-        onChange
-      }
-      init={{
-        height: 400,
-
-        menubar: true,
-
-        plugins: [
-          "lists",
-          "link",
-          "table",
-          "code",
-          "wordcount",
-        ],
-
-        toolbar:
-          "undo redo | " +
-          "blocks | " +
-          "bold italic underline | " +
-          "alignleft aligncenter alignright alignjustify | " +
-          "bullist numlist | " +
-          "link table | " +
-          "removeformat code",
-
-        block_formats:
-          "Paragraph=p;" +
-          "Heading 1=h1;" +
-          "Heading 2=h2;" +
-          "Heading 3=h3;" +
-          "Heading 4=h4;" +
-          "Heading 5=h5;" +
-          "Heading 6=h6",
+    <Paper
+      sx={{
+        p: 2,
       }}
-    />
+    >
+      <Stack
+        direction="row"
+        spacing={1}
+        mb={2}
+        flexWrap="wrap"
+      >
+        <Button
+          size="small"
+          onClick={() =>
+            editor
+              .chain()
+              .focus()
+              .toggleBold()
+              .run()
+          }
+        >
+          Bold
+        </Button>
+
+        <Button
+          size="small"
+          onClick={() =>
+            editor
+              .chain()
+              .focus()
+              .toggleItalic()
+              .run()
+          }
+        >
+          Italic
+        </Button>
+
+        <Button
+          size="small"
+          onClick={() =>
+            editor
+              .chain()
+              .focus()
+              .toggleUnderline()
+              .run()
+          }
+        >
+          Underline
+        </Button>
+
+        <Button
+          size="small"
+          onClick={() =>
+            editor
+              .chain()
+              .focus()
+              .toggleBulletList()
+              .run()
+          }
+        >
+          Bullet
+        </Button>
+
+        <Button
+          size="small"
+          onClick={() =>
+            editor
+              .chain()
+              .focus()
+              .toggleOrderedList()
+              .run()
+          }
+        >
+          Number
+        </Button>
+
+        <Button
+          size="small"
+          onClick={() =>
+            editor
+              .chain()
+              .focus()
+              .toggleHeading({
+                level: 1,
+              })
+              .run()
+          }
+        >
+          H1
+        </Button>
+
+        <Button
+          size="small"
+          onClick={() =>
+            editor
+              .chain()
+              .focus()
+              .toggleHeading({
+                level: 2,
+              })
+              .run()
+          }
+        >
+          H2
+        </Button>
+
+        <Button
+          size="small"
+          onClick={() =>
+            editor
+              .chain()
+              .focus()
+              .undo()
+              .run()
+          }
+        >
+          Undo
+        </Button>
+
+        <Button
+          size="small"
+          onClick={() =>
+            editor
+              .chain()
+              .focus()
+              .redo()
+              .run()
+          }
+        >
+          Redo
+        </Button>
+      </Stack>
+
+      <EditorContent
+        editor={editor}
+      />
+    </Paper>
   );
 }

@@ -116,7 +116,8 @@ class CMSService:
             "content": post.content,
             "status": post.status,
             "categories": [{"id": str(c.id), "name": c.name} for c in post.categories],
-            "tags": [{"id": str(t.id), "name": t.name} for t in post.tags]
+            "tags": [{"id": str(t.id), "name": t.name} for t in post.tags],
+            "template_id":str(post.template_id)
         }
 
         # 4. Cache
@@ -156,7 +157,7 @@ class CMSService:
                 [section.model_dump() for section in data.content]
             )
 
-            validate_content(cleaned_content, template.schema)
+            # validate_content(cleaned_content, template.schema) -> remove this line to get rid of validation error while saving a draft.
 
         # RESOLVE TAG DELTAS: Updates dynamic taxonomies.
         # Following logic is how backend handles changes (deltas) to our tags when an author edits an existing post. Author might remove/edit previous tags or add new tags as well to their posts.

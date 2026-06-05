@@ -73,8 +73,8 @@ export default function App() {
           <Route index element={<Navigate to="workspace" replace />} />
 
           <Route path="workspace" element={<WorkspacePage />} />
-          <Route path="workspace/new" element={<PostEditorPage />} />
-          <Route path="workspace/:postId" element={<PostEditorPage />} />
+          <Route path="workspace/editor" element={<PostEditorPage />} />
+          <Route path="workspace/editor/:postId" element={<PostEditorPage />} />
           <Route path="my-content" element={<MyContentPage />} />
 
           <Route path="drafts" element={<DraftsPage />} />

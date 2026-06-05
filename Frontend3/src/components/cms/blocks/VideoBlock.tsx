@@ -1,41 +1,25 @@
-import {
-  Paper,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Paper, Stack, Typography } from "@mui/material";
 
 import MediaUploader from "../media/MediaUploader";
 
 interface Props {
   url: string;
+  mediaId?: string;
   postId: string | null;
-  onChange: (
-    url: string
-  ) => void;
+  onChange: (media: { media_id: string; url: string }) => void;
 }
 
-export default function VideoBlock({
-  url,
-  postId,
-  onChange,
-}: Props) {
+export default function VideoBlock({ url, postId, mediaId, onChange }: Props) {
   return (
-    <Paper
-      sx={{
-        p: 2,
-      }}
-    >
+    <Paper sx={{ p: 2 }}>
       <Stack spacing={2}>
-        <Typography>
-          Video Block
-        </Typography>
+        <Typography>Video Block</Typography>
 
         <MediaUploader
           postId={postId}
+          mediaId={mediaId}
           accept="video/*"
-          onUploaded={
-            onChange
-          }
+          onUploaded={onChange}
         />
 
         {url && (
@@ -45,9 +29,7 @@ export default function VideoBlock({
               width: "100%",
             }}
           >
-            <source
-              src={url}
-            />
+            <source src={url} />
           </video>
         )}
       </Stack>

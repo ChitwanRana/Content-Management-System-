@@ -107,4 +107,14 @@ export const cmsService = {
 
     return response.data.data;
   },
+
+  async getTemplate(
+    templateId: string
+  ): Promise<Template>{
+    const response=
+    await cmsApi.getTemplate(
+      templateId
+    );
+    return response.data.data
+  }
 };

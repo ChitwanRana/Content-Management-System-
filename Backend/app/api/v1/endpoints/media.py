@@ -1,22 +1,19 @@
-# Azure upload triggers and the Media Library gallery
-
-from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
-from requests import post
+from fastapi import APIRouter, UploadFile, File, HTTPException, Depends, Form
+from fastapi.security import HTTPBearer
+from sqlalchemy import desc
 from sqlalchemy.orm import Session
 from uuid import UUID
-from app.db.debs import get_db
+
+from app.db.debs import get_db 
 from app.dependencies.auth import get_current_user
 from app.models.media import Media
 from app.models.cms import Post
 from app.services.blob_service import upload_file
-from fastapi import Form
-from fastapi.security import HTTPBearer
 
-router = APIRouter(prefix="/media", tags=["Media"],dependencies=[Depends(HTTPBearer())])
-
+router = APIRouter(prefix="/media", tags=["Media"], dependencies=[Depends(HTTPBearer())])
 
 @router.post("/")
-async def upload_media(
+def upload_media(
     post_id: UUID = Form(...),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -25,30 +22,28 @@ async def upload_media(
     allowed_types = ["image/jpeg", "image/png", "video/mp4"]
 
     if file.content_type not in allowed_types:
-        raise HTTPException(400, detail="Invalid file type")
+        raise HTTPException(status_code=400, detail="Invalid file type")
 
-    #  Verify post exists
+    # Verify post exists
     post = db.query(Post).filter(Post.id == post_id).first()
-
     if not post:
-        raise HTTPException(404, detail="Post not found")
+        raise HTTPException(status_code=404, detail="Post not found")
 
-    #  Ownership check
+    # Ownership check
     if post.author_id != current_user.id:
-        raise HTTPException(403, detail="Not allowed")
+        raise HTTPException(status_code=403, detail="Not allowed")
     
-    #  STATUS CHECK (IMPORTANT)
+    # STATUS CHECK
     if post.status != "draft":
         raise HTTPException(
             status_code=400,
             detail=f"Post is '{post.status}'. Change it to 'draft' to upload media."
         )
 
-
     # Upload to blob
     url = upload_file(file, user_id=str(current_user.id))
 
-    #  Save in DB
+    # Save in DB
     media = Media(
         file_url=url,
         file_type=file.content_type,
@@ -72,36 +67,44 @@ def get_post_media(
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
+    # Optional: Add an ownership/access check here if post media shouldn't be public
     media = db.query(Media).filter(Media.post_id == post_id).all()
     return media
 
+@router.get("/")
+def get_my_media(
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_user)
+):
+    media = db.query(Media).filter(Media.uploaded_by == current_user.id).order_by(desc(Media.created_at)).all()
+    return media
+
 @router.put("/{media_id}")
-async def update_media(
+def update_media(
     media_id: UUID,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
     media = db.query(Media).filter(Media.id == media_id).first()
-
     if not media:
-        raise HTTPException(404, detail="Media not found")
+        raise HTTPException(status_code=404, detail="Media not found")
 
     if media.uploaded_by != current_user.id:
-        raise HTTPException(403, detail="Not allowed")
+        raise HTTPException(status_code=403, detail="Not allowed")
     
-    post=media.post
-    if post.status != "draft":
+    # Safe check for post status assuming relationship exists
+    post = db.query(Post).filter(Post.id == media.post_id).first()
+    if post and post.status != "draft":
         raise HTTPException(
             status_code=400,
             detail=f"Post is '{post.status}'. Change it to 'draft' to update media."
         )
-    
 
-    #  Upload new file
+    # Upload new file
     url = upload_file(file, user_id=str(current_user.id))
 
-    #  Update DB
+    # Update DB
     media.file_url = url
     media.file_type = file.content_type
 
@@ -113,7 +116,6 @@ async def update_media(
         "url": media.file_url
     }
 
-
 @router.delete("/{media_id}")
 def delete_media(
     media_id: UUID,
@@ -121,12 +123,11 @@ def delete_media(
     current_user = Depends(get_current_user)
 ):
     media = db.query(Media).filter(Media.id == media_id).first()
-
     if not media:
-        raise HTTPException(404, detail="Media not found")
+        raise HTTPException(status_code=404, detail="Media not found")
 
     if media.uploaded_by != current_user.id:
-        raise HTTPException(403, detail="Not allowed")
+        raise HTTPException(status_code=403, detail="Not allowed")
 
     db.delete(media)
     db.commit()
