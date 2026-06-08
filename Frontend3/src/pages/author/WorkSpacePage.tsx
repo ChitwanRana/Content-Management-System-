@@ -1,68 +1,32 @@
-import {
-  Box,
-  Paper,
-  Typography,
-  Button,
-  Stack,
-} from "@mui/material";
+import { Box, Paper, Typography, Button, Stack } from "@mui/material";
 
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
-import {
-  useNavigate,
-} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import TemplateSelectionDialog from "../../components/cms/template/TemplateSelectionDialog";
 
-import type {
-  Template,
-} from "../../types/cms.types";
+import type { Template } from "../../types/cms.types";
 
 export default function WorkspacePage() {
-  const navigate =
-    useNavigate();
+  const navigate = useNavigate();
 
-  const [
-    openTemplateDialog,
-    setOpenTemplateDialog,
-  ] = useState(false);
+  const [openTemplateDialog, setOpenTemplateDialog] = useState(false);
 
-  const handleTemplateSelect =
-    (
-      template: Template
-    ) => {
-      sessionStorage.setItem(
-        "selectedTemplate",
-        JSON.stringify(
-          template
-        )
-      );
+  const handleTemplateSelect = (template: Template) => {
+    sessionStorage.setItem("selectedTemplate", JSON.stringify(template));
 
-      setOpenTemplateDialog(
-        false
-      );
+    setOpenTemplateDialog(false);
 
-      navigate(
-        "/app/workspace/editor"
-      );
-    };
+    navigate("/app/workspace/editor");
+  };
 
   return (
     <>
       <TemplateSelectionDialog
-        open={
-          openTemplateDialog
-        }
-        onClose={() =>
-          setOpenTemplateDialog(
-            false
-          )
-        }
-        onSelect={
-          handleTemplateSelect
-        }
+        open={openTemplateDialog}
+        onClose={() => setOpenTemplateDialog(false)}
+        onSelect={handleTemplateSelect}
       />
 
       <Box p={4}>
@@ -72,29 +36,16 @@ export default function WorkspacePage() {
           }}
         >
           <Stack spacing={3}>
-            <Typography
-              variant="h4"
-            >
-              Workspace
-            </Typography>
+            <Typography variant="h4">Workspace</Typography>
 
-            <Typography
-              color="text.secondary"
-            >
-              Create, edit and
-              publish content
-              using CMS
-              templates.
+            <Typography color="text.secondary">
+              Create, edit and publish content using CMS templates.
             </Typography>
 
             <Button
               variant="contained"
               size="large"
-              onClick={() =>
-                setOpenTemplateDialog(
-                  true
-                )
-              }
+              onClick={() => setOpenTemplateDialog(true)}
             >
               Create New Post
             </Button>

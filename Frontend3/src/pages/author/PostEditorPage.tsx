@@ -8,15 +8,24 @@ import {
   Autocomplete,
   Chip,
 } from "@mui/material";
+
 import { useEffect, useState } from "react";
+
 import { useNavigate, useParams } from "react-router-dom";
+
 import toast from "react-hot-toast";
+
 import BuilderCanvas from "../../components/cms/builder/BuilderCanvas";
+
 import { cmsService } from "../../services/cmsService";
+
 import type { Category, Tag, Section, Template } from "../../types/cms.types";
+
+const LOCAL_STORAGE_KEY = "cms-unsaved-post";
 
 export default function PostEditorPage() {
   const navigate = useNavigate();
+
   const { postId } = useParams<{
     postId: string;
   }>();
@@ -38,7 +47,8 @@ export default function PostEditorPage() {
   );
 
   const [categories, setCategories] = useState<Category[]>([]);
-  const [tags, setTags] = useState<Category[]>([]);
+
+  const [tags, setTags] = useState<Tag[]>([]);
 
   useEffect(() => {
     const loadTaxonomy = async () => {
@@ -49,6 +59,7 @@ export default function PostEditorPage() {
         ]);
 
         setCategories(categories);
+
         setTags(tags);
       } catch {
         toast.error("Failed to load taxonomy");
@@ -59,8 +70,38 @@ export default function PostEditorPage() {
   }, []);
 
   useEffect(() => {
-    sessionStorage.setItem(
-      "draft-builder-state",
+    if (postId) {
+      return;
+    }
+
+    const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
+
+    if (!cached) {
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(cached);
+
+      setTitle(parsed.title ?? "");
+
+      setSections(parsed.sections ?? []);
+
+      setCategoryIds(parsed.categoryIds ?? []);
+
+      setTagNames(parsed.tagNames ?? []);
+    } catch {
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+    }
+  }, [postId]);
+
+  useEffect(() => {
+    if (postId) {
+      return;
+    }
+
+    localStorage.setItem(
+      LOCAL_STORAGE_KEY,
       JSON.stringify({
         title,
         sections,
@@ -68,7 +109,7 @@ export default function PostEditorPage() {
         tagNames,
       }),
     );
-  }, [title, sections, categoryIds, tagNames]);
+  }, [title, sections, categoryIds, tagNames, postId]);
 
   useEffect(() => {
     if (!postId) {
@@ -77,33 +118,17 @@ export default function PostEditorPage() {
 
     const loadDraft = async () => {
       try {
-        const draftState = sessionStorage.getItem("draft-builder-state");
-
-        if (draftState) {
-          const parsed = JSON.parse(draftState);
-
-          setTitle(parsed.title ?? "");
-
-          setSections(parsed.sections ?? []);
-
-          setCategoryIds(parsed.categoryIds ?? []);
-
-          setTagNames(parsed.tagNames ?? []);
-        }
-
         const post = await cmsService.getPost(postId);
 
-        if (!draftState) {
-          setTitle(post.title);
+        setTitle(post.title);
 
-          setSections(post.content ?? []);
+        setSections(post.content ?? []);
 
-          setCategoryIds(post.categories?.map((category) => category.id) ?? []);
+        setCategoryIds(post.categories?.map((category) => category.id) ?? []);
 
-          setTagNames(post.tags?.map((tag) => tag.name) ?? []);
-        }
+        setTagNames(post.tags?.map((tag) => tag.name) ?? []);
 
-        if (post.template_id && !selectedTemplate) {
+        if (post.template_id) {
           const template = await cmsService.getTemplate(post.template_id);
 
           setSelectedTemplate(template);
@@ -142,6 +167,8 @@ export default function PostEditorPage() {
     try {
       if (!postId) {
         const post = await cmsService.createPost(payload);
+
+        localStorage.removeItem(LOCAL_STORAGE_KEY);
 
         toast.success("Draft created");
 
@@ -182,9 +209,11 @@ export default function PostEditorPage() {
     try {
       await cmsService.publishPost(postId);
 
-      sessionStorage.removeItem("draft-builder-state");
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
 
       sessionStorage.removeItem("selectedTemplate");
+
+      toast.success("Post published");
 
       navigate("/app/my-content");
     } catch (error: any) {
@@ -203,15 +232,18 @@ export default function PostEditorPage() {
   }
 
   return (
-    <Box sx={{maxWidth:1400,max:"auto",}}>
+    <Box
+      sx={{
+        maxWidth: 1400,
+        mx: "auto",
+        p: 4,
+      }}
+    >
       <Paper
-       elevation={4}
+        elevation={4}
         sx={{
-          position:"sticky",
-          bottom:16,
-          p:2,
-          borderRadius:3,
-          zIndex:100
+          p: 4,
+          borderRadius: 3,
         }}
       >
         <Stack spacing={3}>
@@ -258,6 +290,7 @@ export default function PostEditorPage() {
             renderTags={(value, getTagProps) =>
               value.map((option, index) => (
                 <Chip
+                  key={option}
                   label={option}
                   {...getTagProps({
                     index,

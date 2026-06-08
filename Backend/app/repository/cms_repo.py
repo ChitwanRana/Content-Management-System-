@@ -90,6 +90,11 @@ class CMSRepo:
         db.commit()
         return post
 
+    def hard_delete_post(self,db: Session,post: Post) -> bool:
+        db.delete(post)
+        db.commit()
+        return True
+    
     def list_posts(
         self,
         db: Session,
@@ -124,13 +129,17 @@ class CMSRepo:
         status: str,
         publish: bool = False
     ) -> Post:
-        from datetime import datetime, timezone
 
         post.status = status
 
         if publish:
-            post.published_at = datetime.now(timezone.utc)
+            post.published_at = datetime.now(
+                timezone.utc
+            )
+        else:
+            post.published_at = None
 
         db.commit()
         db.refresh(post)
+
         return post

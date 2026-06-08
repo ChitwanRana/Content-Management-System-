@@ -1,21 +1,10 @@
 import { Stack, Button } from "@mui/material";
-
 import { DndContext, closestCenter } from "@dnd-kit/core";
-
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-  arrayMove,
-} from "@dnd-kit/sortable";
-
+import {SortableContext,verticalListSortingStrategy,arrayMove,} from "@dnd-kit/sortable";
 import { v4 as uuid } from "uuid";
-
 import toast from "react-hot-toast";
-
 import SectionCard from "./SectionCard";
-
 import SortableSection from "../dnd/SortableSection";
-
 import type { Section, Template } from "../../../types/cms.types";
 
 interface Props {
@@ -25,21 +14,13 @@ interface Props {
   onChange: (sections: Section[]) => void;
 }
 
-export default function BuilderCanvas({
-  sections,
-  template,
-  postId,
-  onChange,
-}: Props) {
+export default function BuilderCanvas({sections,template,postId,onChange,}: Props) {
   const addSection = () => {
     const maxSections = template.schema.limits.max_sections;
-
     if (sections.length >= maxSections) {
       toast.error(`Maximum ${maxSections} sections allowed`);
-
       return;
     }
-
     const newSection: Section = {
       id: uuid(),
       type: "section",
