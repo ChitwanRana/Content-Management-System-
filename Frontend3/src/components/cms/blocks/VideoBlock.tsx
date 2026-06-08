@@ -27,6 +27,7 @@ export default function VideoBlock({ url, postId, mediaId, onChange }: Props) {
             controls
             style={{
               width: "100%",
+              borderRadius:10,
             }}
           >
             <source src={url} />

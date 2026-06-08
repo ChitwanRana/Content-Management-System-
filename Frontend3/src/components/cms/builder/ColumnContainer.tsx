@@ -1,12 +1,22 @@
-import { Paper, Stack, Typography, Button, IconButton } from "@mui/material";
+import {
+  Paper,
+  Stack,
+  Typography,
+  Button,
+  IconButton,
+  Box,
+} from "@mui/material";
 
 import DeleteIcon from "@mui/icons-material/Delete";
+import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 
 import toast from "react-hot-toast";
 
 import TextBlock from "../blocks/TextBlock";
 import ImageBlock from "../blocks/ImageBlock";
 import VideoBlock from "../blocks/VideoBlock";
+
+import SortableBlock from "../dnd/SortableBlock";
 
 import { mediaService } from "../../../services/mediaService";
 
@@ -67,16 +77,16 @@ export default function ColumnContainer({
       if (block.data?.media_id) {
         await mediaService.deleteMedia(block.data.media_id);
       }
-
-      onChange({
-        ...column,
-        blocks: column.blocks.filter((current) => current.id !== block.id),
-      });
-
-      toast.success("Block removed");
     } catch {
-      toast.error("Failed to delete media");
+      console.error("Media cleanup failed");
     }
+
+    onChange({
+      ...column,
+      blocks: column.blocks.filter((current) => current.id !== block.id),
+    });
+
+    toast.success("Block removed");
   };
 
   const renderBlock = (block: Block) => {
@@ -97,7 +107,6 @@ export default function ColumnContainer({
         return (
           <ImageBlock
             url={block.data.url ?? ""}
-            mediaId={block.data.media_id}
             postId={postId}
             onChange={(media) =>
               updateBlock(block.id, {
@@ -112,7 +121,6 @@ export default function ColumnContainer({
         return (
           <VideoBlock
             url={block.data.url ?? ""}
-            mediaId={block.data.media_id}
             postId={postId}
             onChange={(media) =>
               updateBlock(block.id, {
@@ -130,9 +138,14 @@ export default function ColumnContainer({
 
   return (
     <Paper
-      variant="outlined"
+      elevation={1}
       sx={{
         p: 2,
+        borderRadius:3,
+        flex:1,
+        // minWidth: 350,
+        // maxWidth: 500,
+        minHeight: 150,
       }}
     >
       <Stack spacing={2}>
@@ -169,27 +182,36 @@ export default function ColumnContainer({
         </Stack>
 
         {column.blocks.map((block) => (
-          <Paper
-            key={block.id}
-            sx={{
-              p: 2,
-              position: "relative",
-            }}
-          >
-            <IconButton
-              color="error"
+          <SortableBlock key={block.id} id={block.id}>
+            <Paper
+            elevation={0}
               sx={{
-                position: "absolute",
-                top: 8,
-                right: 8,
+                p: 2,
+                borderRadius:2,
+                border:"1px solid",
+                borderColor: "divider",
+                transition: "all .2s ease",
+                "&:hover":{
+                  boxShadow:2
+                },
               }}
-              onClick={() => deleteBlock(block)}
             >
-              <DeleteIcon />
-            </IconButton>
+              <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+                mb={2}
+              >
+                <DragIndicatorIcon />
 
-            {renderBlock(block)}
-          </Paper>
+                <IconButton color="error" onClick={() => deleteBlock(block)}>
+                  <DeleteIcon />
+                </IconButton>
+              </Stack>
+
+              <Box>{renderBlock(block)}</Box>
+            </Paper>
+          </SortableBlock>
         ))}
       </Stack>
     </Paper>

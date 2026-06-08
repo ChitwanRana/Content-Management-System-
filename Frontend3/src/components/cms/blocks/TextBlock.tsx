@@ -1,13 +1,6 @@
-import {
-  Button,
-  Stack,
-  Paper,
-} from "@mui/material";
+import { Button, Stack, Paper } from "@mui/material";
 
-import {
-  EditorContent,
-  useEditor,
-} from "@tiptap/react";
+import { EditorContent, useEditor } from "@tiptap/react";
 
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -16,39 +9,26 @@ import TextAlign from "@tiptap/extension-text-align";
 
 interface Props {
   value: string;
-  onChange: (
-    value: string
-  ) => void;
+  onChange: (value: string) => void;
 }
 
-export default function TextBlock({
-  value,
-  onChange,
-}: Props) {
-  const editor =
-    useEditor({
-      extensions: [
-        StarterKit,
-        Underline,
-        Link,
-        TextAlign.configure({
-          types: [
-            "heading",
-            "paragraph",
-          ],
-        }),
-      ],
+export default function TextBlock({ value, onChange }: Props) {
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      Underline,
+      Link,
+      TextAlign.configure({
+        types: ["heading", "paragraph"],
+      }),
+    ],
 
-      content: value,
+    content: value,
 
-      onUpdate({
-        editor,
-      }) {
-        onChange(
-          editor.getHTML()
-        );
-      },
-    });
+    onUpdate({ editor }) {
+      onChange(editor.getHTML());
+    },
+  });
 
   if (!editor) {
     return null;
@@ -58,75 +38,42 @@ export default function TextBlock({
     <Paper
       sx={{
         p: 2,
+        minHeight: 100,
+        borderRadius: 2,
       }}
     >
-      <Stack
-        direction="row"
-        spacing={1}
-        mb={2}
-        flexWrap="wrap"
-      >
+      <Stack direction="row" spacing={1} mb={2} flexWrap="wrap">
         <Button
           size="small"
-          onClick={() =>
-            editor
-              .chain()
-              .focus()
-              .toggleBold()
-              .run()
-          }
+          onClick={() => editor.chain().focus().toggleBold().run()}
         >
           Bold
         </Button>
 
         <Button
           size="small"
-          onClick={() =>
-            editor
-              .chain()
-              .focus()
-              .toggleItalic()
-              .run()
-          }
+          onClick={() => editor.chain().focus().toggleItalic().run()}
         >
           Italic
         </Button>
 
         <Button
           size="small"
-          onClick={() =>
-            editor
-              .chain()
-              .focus()
-              .toggleUnderline()
-              .run()
-          }
+          onClick={() => editor.chain().focus().toggleUnderline().run()}
         >
           Underline
         </Button>
 
         <Button
           size="small"
-          onClick={() =>
-            editor
-              .chain()
-              .focus()
-              .toggleBulletList()
-              .run()
-          }
+          onClick={() => editor.chain().focus().toggleBulletList().run()}
         >
           Bullet
         </Button>
 
         <Button
           size="small"
-          onClick={() =>
-            editor
-              .chain()
-              .focus()
-              .toggleOrderedList()
-              .run()
-          }
+          onClick={() => editor.chain().focus().toggleOrderedList().run()}
         >
           Number
         </Button>
@@ -163,34 +110,20 @@ export default function TextBlock({
 
         <Button
           size="small"
-          onClick={() =>
-            editor
-              .chain()
-              .focus()
-              .undo()
-              .run()
-          }
+          onClick={() => editor.chain().focus().undo().run()}
         >
           Undo
         </Button>
 
         <Button
           size="small"
-          onClick={() =>
-            editor
-              .chain()
-              .focus()
-              .redo()
-              .run()
-          }
+          onClick={() => editor.chain().focus().redo().run()}
         >
           Redo
         </Button>
       </Stack>
 
-      <EditorContent
-        editor={editor}
-      />
+      <EditorContent editor={editor} />
     </Paper>
   );
 }

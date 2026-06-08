@@ -23,7 +23,9 @@ export default function ImageBlock({ url, postId,mediaId, onChange }: Props) {
             alt=""
             style={{
               width: "100%",
-              borderRadius: 8,
+              maxHeight: 350,
+              objectFit: "cover",
+              borderRadius: 10,
             }}
           />
         )}

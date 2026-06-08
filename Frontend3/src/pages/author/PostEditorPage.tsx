@@ -186,8 +186,6 @@ export default function PostEditorPage() {
 
       sessionStorage.removeItem("selectedTemplate");
 
-      toast.success("Post published");
-
       navigate("/app/my-content");
     } catch (error: any) {
       const message = error?.response?.data?.detail?.error?.message;
@@ -205,10 +203,15 @@ export default function PostEditorPage() {
   }
 
   return (
-    <Box p={4}>
+    <Box sx={{maxWidth:1400,max:"auto",}}>
       <Paper
+       elevation={4}
         sx={{
-          p: 4,
+          position:"sticky",
+          bottom:16,
+          p:2,
+          borderRadius:3,
+          zIndex:100
         }}
       >
         <Stack spacing={3}>
