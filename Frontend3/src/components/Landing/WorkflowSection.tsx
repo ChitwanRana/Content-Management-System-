@@ -42,6 +42,7 @@ export default function WorkflowSection() {
 
   return (
     <Box
+      id="workflow"
       sx={{
         py: { xs: 8, md: 12 },
         position: "relative",

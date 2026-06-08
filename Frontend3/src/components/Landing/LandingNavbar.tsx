@@ -20,14 +20,19 @@ import ThemeToggle from "../../theme/ThemeToggle";
 
 const navLinks = [
   { label: "Features", href: "#features" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
+  { label: "Workflow", href: "#workflow" },
 ];
 
 export default function LandingNavbar() {
   const navigate = useNavigate();
   const theme = useTheme();
+
+  const handleScroll = (href: string) => {
+    const element = document.querySelector(href);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   return (
     <AppBar
@@ -70,9 +75,8 @@ export default function LandingNavbar() {
                 <Dashboard sx={{ color: "#fff", fontSize: 24 }} />
               </Box>
               <Typography
-                variant="h6"
-                fontWeight={800}
                 sx={{
+                  fontWeight: 800,
                   fontSize: "1.25rem",
                   background: theme.customGradients.primary,
                   backgroundClip: "text",
@@ -101,7 +105,7 @@ export default function LandingNavbar() {
                 transition={{ delay: 0.1 + i * 0.05 }}
               >
                 <Button
-                  href={link.href}
+                  onClick={() => handleScroll(link.href)}
                   sx={{
                     px: 2,
                     py: 1,

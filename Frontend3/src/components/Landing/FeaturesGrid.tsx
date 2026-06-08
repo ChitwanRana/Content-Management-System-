@@ -8,17 +8,7 @@ import {
   alpha,
 } from "@mui/material";
 
-import {
-  DashboardCustomize,
-  EditNote,
-  PermMedia,
-  Category,
-  Notifications,
-  Security,
-  Bolt,
-  AutoAwesome,
-  Insights,
-} from "@mui/icons-material";
+import { AutoAwesome } from "@mui/icons-material";
 
 import { motion } from "framer-motion";
 
@@ -26,65 +16,38 @@ const features = [
   {
     title: "Visual Content Builder",
     description: "Intuitive drag-and-drop editor with real-time preview and responsive layouts.",
-    icon: <DashboardCustomize />,
     gradient: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
     emoji: "🎨",
   },
   {
     title: "Smart Draft Workflow",
     description: "Auto-save drafts, version history, and seamless publishing workflow.",
-    icon: <EditNote />,
     gradient: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
     emoji: "📝",
   },
   {
     title: "Media Asset Manager",
     description: "Centralized cloud storage with CDN integration and auto-optimization.",
-    icon: <PermMedia />,
     gradient: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
     emoji: "🖼️",
   },
   {
     title: "Advanced Organization",
     description: "Flexible categories, tags, and custom taxonomies for content management.",
-    icon: <Category />,
     gradient: "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
     emoji: "📁",
   },
   {
     title: "Real-time Notifications",
     description: "Instant collaboration alerts and activity tracking for teams.",
-    icon: <Notifications />,
     gradient: "linear-gradient(135deg, #fa709a 0%, #fee140 100%)",
     emoji: "🔔",
   },
   {
     title: "Enterprise Security",
     description: "Role-based access control, audit logs, and secure authentication.",
-    icon: <Security />,
     gradient: "linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)",
     emoji: "🔐",
-  },
-  {
-    title: "Lightning Fast",
-    description: "Optimized performance with edge caching and lazy loading.",
-    icon: <Bolt />,
-    gradient: "linear-gradient(135deg, #f6d365 0%, #fda085 100%)",
-    emoji: "⚡",
-  },
-  {
-    title: "AI-Powered Writing",
-    description: "Content suggestions, auto-formatting, and SEO optimization helpers.",
-    icon: <AutoAwesome />,
-    gradient: "linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)",
-    emoji: "✨",
-  },
-  {
-    title: "Advanced Analytics",
-    description: "Deep insights into content performance with real-time dashboards.",
-    icon: <Insights />,
-    gradient: "linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)",
-    emoji: "📊",
   },
 ];
 
@@ -117,7 +80,7 @@ export default function FeaturesGrid() {
       />
 
       <Container maxWidth="xl" sx={{ position: "relative", zIndex: 1 }}>
-        <Stack spacing={2} alignItems="center" mb={8}>
+        <Box sx={{ mb: 8, textAlign: "center" }}>
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -139,7 +102,6 @@ export default function FeaturesGrid() {
             >
               <AutoAwesome sx={{ fontSize: 16, color: "primary.main" }} />
               <Typography
-                variant="overline"
                 sx={{
                   fontWeight: 700,
                   fontSize: "0.7rem",
@@ -148,6 +110,7 @@ export default function FeaturesGrid() {
                   backgroundClip: "text",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
+                  textTransform: "uppercase",
                 }}
               >
                 POWERFUL FEATURES
@@ -162,11 +125,10 @@ export default function FeaturesGrid() {
             viewport={{ once: true }}
           >
             <Typography
-              variant="h2"
-              fontWeight={800}
-              textAlign="center"
               sx={{
                 fontSize: { xs: "2rem", md: "3rem" },
+                fontWeight: 800,
+                textAlign: "center",
                 letterSpacing: "-0.02em",
                 background: theme.palette.mode === "dark"
                   ? "linear-gradient(135deg, #fff 0%, #a5b4fc 100%)"
@@ -187,20 +149,20 @@ export default function FeaturesGrid() {
             viewport={{ once: true }}
           >
             <Typography
-              variant="h6"
-              color="text.secondary"
-              textAlign="center"
-              sx={{
+              sx={(t) => ({
                 maxWidth: 600,
                 fontSize: { xs: "1rem", md: "1.125rem" },
                 lineHeight: 1.7,
-              }}
+                textAlign: "center",
+                color: t.palette.text.secondary,
+                margin: "0 auto",
+              })}
             >
               Powerful tools designed to streamline your content workflow
               and boost team productivity.
             </Typography>
           </motion.div>
-        </Stack>
+        </Box>
 
         <Grid container spacing={3}>
           {features.map((feature, index) => (

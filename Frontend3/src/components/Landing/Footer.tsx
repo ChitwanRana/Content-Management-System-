@@ -2,7 +2,6 @@ import {
   Box,
   Container,
   Grid,
-  Stack,
   Typography,
   Divider,
   useTheme,
@@ -51,7 +50,7 @@ export default function Footer() {
         >
           <Grid container spacing={4}>
             <Grid size={{ xs: 12, md: 4 }}>
-              <Stack spacing={2}>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}>
                   <Box
                     sx={{
@@ -68,34 +67,33 @@ export default function Footer() {
                     <Dashboard sx={{ color: "#fff", fontSize: 24 }} />
                   </Box>
                   <Typography
-                    variant="h6"
-                    fontWeight={800}
-                    sx={{
+                    sx={(t) => ({
+                      fontWeight: 800,
                       fontSize: "1.25rem",
                       background: theme.customGradients.primary,
                       backgroundClip: "text",
                       WebkitBackgroundClip: "text",
                       WebkitTextFillColor: "transparent",
                       letterSpacing: "-0.02em",
-                    }}
+                    })}
                   >
                     CMS Platform
                   </Typography>
                 </Box>
 
                 <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{
+                  sx={(t) => ({
+                    color: t.palette.text.secondary,
                     maxWidth: 300,
                     lineHeight: 1.7,
-                  }}
+                    fontSize: "0.875rem",
+                  })}
                 >
                   Empowering content creators with intuitive tools for building
                   remarkable digital experiences.
                 </Typography>
 
-                <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
+                <Box sx={{ mt: 2, display: "flex", flexDirection: "row", gap: 1 }}>
                   {socialLinks.map((social) => (
                     <Box
                       key={social.label}
@@ -122,26 +120,25 @@ export default function Footer() {
                       {social.icon}
                     </Box>
                   ))}
-                </Stack>
-              </Stack>
+                </Box>
+              </Box>
             </Grid>
 
             {Object.entries(footerLinks).map(([category, links]) => (
               <Grid key={category} size={{ xs: 6, md: 2 }}>
                 <Typography
-                  variant="subtitle2"
-                  fontWeight={700}
                   sx={{
                     mb: 2,
                     textTransform: "uppercase",
                     fontSize: "0.75rem",
+                    fontWeight: 700,
                     letterSpacing: 1,
                     color: "text.primary",
                   }}
                 >
                   {category}
                 </Typography>
-                <Stack spacing={1}>
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                   {links.map((link) => (
                     <Link
                       key={link}
@@ -160,7 +157,7 @@ export default function Footer() {
                       {link}
                     </Link>
                   ))}
-                </Stack>
+                </Box>
               </Grid>
             ))}
           </Grid>
@@ -174,21 +171,17 @@ export default function Footer() {
           transition={{ delay: 0.2 }}
           viewport={{ once: true }}
         >
-          <Stack
-            direction={{ xs: "column", md: "row" }}
-          alignItems="center"
-            justifyContent="space-between"
-            spacing={2}
-          >
+          <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: "center", justifyContent: "space-between", gap: 2 }}>
             <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{ fontSize: "0.875rem" }}
+              sx={(t) => ({
+                color: t.palette.text.secondary,
+                fontSize: "0.875rem",
+              })}
             >
               © 2026 CMS Platform. All rights reserved.
             </Typography>
 
-            <Stack direction="row" spacing={3}>
+            <Box sx={{ display: "flex", flexDirection: "row", gap: 3 }}>
               <Link
                 href="#"
                 underline="none"
@@ -231,8 +224,8 @@ export default function Footer() {
               >
                 Cookies
               </Link>
-            </Stack>
-          </Stack>
+            </Box>
+          </Box>
         </motion.div>
       </Container>
     </Box>
