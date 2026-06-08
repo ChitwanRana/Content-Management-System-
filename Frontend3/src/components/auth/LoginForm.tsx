@@ -7,12 +7,25 @@ import {
   Stack,
   TextField,
   Typography,
+  useTheme,
+  alpha,
+  InputAdornment,
+  IconButton,
 } from "@mui/material";
+
+import {
+  Visibility,
+  VisibilityOff,
+  Email,
+  Lock,
+} from "@mui/icons-material";
 
 import { Formik } from "formik";
 import * as Yup from "yup";
 
 import toast from "react-hot-toast";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
 
 import { useAuth } from "../../context/AuthContext";
 
@@ -23,59 +36,39 @@ interface LoginFormProps {
 }
 
 const validationSchema = Yup.object({
-  email: Yup.string().email("Invalid email").required("Email is required"),
-
+  email: Yup.string().email("Enter a valid email address").required("Email is required"),
   password: Yup.string().required("Password is required"),
 });
 
 export default function LoginForm({ adminOnly = false }: LoginFormProps) {
   const navigate = useNavigate();
-
+  const theme = useTheme();
   const { login } = useAuth();
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <Formik
-      initialValues={{
-        email: "",
-        password: "",
-      }}
+      initialValues={{ email: "", password: "" }}
       validationSchema={validationSchema}
       onSubmit={async (values, { setSubmitting }) => {
         try {
-          console.log("STEP 1");
-
           const currentUser = await login(values.email, values.password);
-
-          console.log("STEP 2", currentUser);
-
           const role = currentUser.role;
-
-          console.log("STEP 3 ROLE", role);
 
           if (adminOnly && role !== "admin") {
             toast.error("Admin access only");
-
             return;
           }
 
-          if (role === "admin") {
-            navigate("/admin/dashboard");
-          } else {
-            navigate("/app/workspace");
-          }
-
-          console.log("STEP 4");
-
-          toast.success("Login successful");
+          const redirectPath = role === "admin" ? "/admin/dashboard" : "/app/workspace";
+          navigate(redirectPath);
+          toast.success("Welcome back!");
         } catch (error: any) {
           console.error("LOGIN ERROR", error);
-
-          console.error("LOGIN RESPONSE ERROR", error?.response?.data);
-
           toast.error(
             error?.response?.data?.detail ||
               error?.response?.data?.error?.message ||
-              "Login failed",
+              "Login failed. Please try again."
           );
         } finally {
           setSubmitting(false);
@@ -92,54 +85,248 @@ export default function LoginForm({ adminOnly = false }: LoginFormProps) {
       }) => (
         <Box component="form" onSubmit={handleSubmit}>
           <Stack spacing={3}>
-            <Typography
-              variant="h4"
-              sx={{
-                textAlign: "center",
-              }}
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
             >
-              {adminOnly ? "Admin Login" : "Login"}
-            </Typography>
+              <Box sx={{ textAlign: "center", mb: 3 }}>
+                <Typography
+                  variant="h3"
+                  fontWeight={800}
+                  sx={{
+                    background: theme.customGradients.primary,
+                    backgroundClip: "text",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                    mb: 1,
+                  }}
+                >
+                  {adminOnly ? "Admin Portal" : "Welcome Back"}
+                </Typography>
+                <Typography
+                  variant="body1"
+                  color="text.secondary"
+                >
+                  {adminOnly
+                    ? "Sign in with administrative credentials"
+                    : "Continue your journey with us"}
+                </Typography>
+              </Box>
+            </motion.div>
 
-            <TextField
-              label="Email"
-              name="email"
-              fullWidth
-              value={values.email}
-              onChange={handleChange}
-              error={touched.email && Boolean(errors.email)}
-              helperText={touched.email ? errors.email : ""}
-            />
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.1, duration: 0.5 }}
+            >
+              <TextField
+                label="Email Address"
+                name="email"
+                type="email"
+                fullWidth
+                value={values.email}
+                onChange={handleChange}
+                error={touched.email && Boolean(errors.email)}
+                helperText={touched.email ? errors.email : ""}
+                placeholder="name@company.com"
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Email color="action" />
+                    </InputAdornment>
+                  ),
+                }}
+                sx={{
+                  "& .MuiOutlinedInput-root": {
+                    transition: "all 0.3s ease",
+                    "&:hover": {
+                      boxShadow: `0 4px 12px ${alpha(
+                        theme.palette.primary.main,
+                        0.15
+                      )}`,
+                    },
+                    "&.Mui-focused": {
+                      boxShadow: `0 4px 12px ${alpha(
+                        theme.palette.primary.main,
+                        0.2
+                      )}`,
+                    },
+                  },
+                }}
+              />
+            </motion.div>
 
-            <TextField
-              label="Password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              fullWidth
-              value={values.password}
-              onChange={handleChange}
-              error={touched.password && Boolean(errors.password)}
-              helperText={touched.password ? errors.password : ""}
-            />
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2, duration: 0.5 }}
+            >
+              <TextField
+                label="Password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                fullWidth
+                value={values.password}
+                onChange={handleChange}
+                error={touched.password && Boolean(errors.password)}
+                helperText={touched.password ? errors.password : ""}
+                placeholder="••••••••"
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Lock color="action" />
+                    </InputAdornment>
+                  ),
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowPassword(!showPassword)}
+                        edge="end"
+                        size="small"
+                      >
+                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+                sx={{
+                  "& .MuiOutlinedInput-root": {
+                    transition: "all 0.3s ease",
+                    "&:hover": {
+                      boxShadow: `0 4px 12px ${alpha(
+                        theme.palette.primary.main,
+                        0.15
+                      )}`,
+                    },
+                    "&.Mui-focused": {
+                      boxShadow: `0 4px 12px ${alpha(
+                        theme.palette.primary.main,
+                        0.2
+                      )}`,
+                    },
+                  },
+                }}
+              />
+            </motion.div>
 
-            <Button type="submit" variant="contained" disabled={isSubmitting}>
-              Login
-            </Button>
+            <AnimatePresence>
+              {!adminOnly && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+                    <Button
+                      onClick={() => navigate("/auth/forgot-password")}
+                      size="small"
+                      sx={{
+                        textTransform: "none",
+                        fontWeight: 500,
+                        fontSize: "0.875rem",
+                      }}
+                    >
+                      Forgot password?
+                    </Button>
+                  </Box>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4, duration: 0.5 }}
+            >
+              <Button
+                type="submit"
+                variant="contained"
+                size="large"
+                disabled={isSubmitting}
+                fullWidth
+                sx={{
+                  py: 1.5,
+                  fontSize: "1rem",
+                  fontWeight: 700,
+                  background: theme.customGradients.primary,
+                  backgroundSize: "200% 200%",
+                  transition: "all 0.3s ease",
+                  "&:hover": {
+                    transform: "translateY(-2px)",
+                    boxShadow: `0 8px 24px ${alpha(
+                      theme.palette.primary.main,
+                      0.4
+                    )}`,
+                    backgroundPosition: "100% 100%",
+                  },
+                  "&:active": {
+                    transform: "translateY(0)",
+                  },
+                }}
+              >
+                {isSubmitting ? "Signing in..." : "Sign In"}
+              </Button>
+            </motion.div>
 
             {!adminOnly && (
               <>
-                <Divider>OR</Divider>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5, duration: 0.5 }}
+                >
+                  <Divider sx={{ my: 1 }}>
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ px: 2 }}
+                    >
+                      or continue with
+                    </Typography>
+                  </Divider>
+                </motion.div>
 
-                <GoogleLoginButton />
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6, duration: 0.5 }}
+                >
+                  <GoogleLoginButton />
+                </motion.div>
 
-                <Button onClick={() => navigate("/auth/register")}>
-                  Create Account
-                </Button>
-
-                <Button onClick={() => navigate("/auth/forgot-password")}>
-                  Forgot Password
-                </Button>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.7, duration: 0.5 }}
+                >
+                  <Box sx={{ textAlign: "center", mt: 2 }}>
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      display="inline"
+                    >
+                      Don't have an account?{" "}
+                    </Typography>
+                    <Button
+                      onClick={() => navigate("/auth/register")}
+                      sx={{
+                        textTransform: "none",
+                        fontWeight: 600,
+                        fontSize: "0.875rem",
+                        p: 0,
+                        minWidth: "auto",
+                        "&:hover": {
+                          background: "transparent",
+                        },
+                      }}
+                    >
+                      Create account
+                    </Button>
+                  </Box>
+                </motion.div>
               </>
             )}
           </Stack>
