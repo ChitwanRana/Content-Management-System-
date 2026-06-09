@@ -1,8 +1,8 @@
 """Initialising tables
 
-Revision ID: 71a327e3ffa7
+Revision ID: b5fbfaa73cac
 Revises: 
-Create Date: 2026-05-29 16:07:31.193546
+Create Date: 2026-06-09 13:41:38.612740
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision: str = '71a327e3ffa7'
+revision: str = 'b5fbfaa73cac'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -118,6 +118,7 @@ def upgrade() -> None:
     sa.Column('id', sa.UUID(), nullable=False),
     sa.Column('user_id', sa.UUID(), nullable=False),
     sa.Column('name', sa.String(), nullable=False),
+    sa.Column('avatar_id', sa.String(), nullable=True),
     sa.Column('avatar_url', sa.String(), nullable=True),
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id'),

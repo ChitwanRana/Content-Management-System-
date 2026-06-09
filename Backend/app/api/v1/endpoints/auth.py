@@ -1,106 +1,3 @@
-# from fastapi import APIRouter, Depends, BackgroundTasks, Request, HTTPException
-# from sqlalchemy.orm import Session
-# from app.db.debs import get_db
-# from app.schemas.auth import AuthRegister, AuthLogin, VerifyOTP, Token
-# from app.repository.auth_repo import AuthRepository
-# from app.services.auth_service import AuthService
-# from app.core.security import decode_refresh_token, create_access_token
-# from app.utils.redis_client import redis_manager
-# from app.schemas.auth import ForgotPasswordRequest, ResetPasswordRequest, ResendOTPRequest
-# from app.core.config import settings
-# from app.schemas.auth import GoogleAuthRequest
-
-# router = APIRouter(prefix="/auth", tags=["Authentication"])
-
-# # Dependency Injection for the Service
-# def get_auth_service(db: Session = Depends(get_db)):
-#     repo = AuthRepository(db)
-#     return AuthService(repo)
-
-# @router.post("/register", status_code=201)
-# async def register(
-#     data: AuthRegister, 
-#     bg_tasks: BackgroundTasks,
-#     service: AuthService = Depends(get_auth_service)
-# ):
-#     return await service.register_user(data, bg_tasks)
-
-# @router.post("/verify-otp")
-# async def verify_otp(
-#     data: VerifyOTP, 
-#     service: AuthService = Depends(get_auth_service)
-# ):
-#     return await service.verify_otp(data)
-
-# @router.post("/resend-otp")
-# async def resend_otp(
-#     data: ResendOTPRequest,
-#     bg_tasks: BackgroundTasks,
-#     service: AuthService = Depends(get_auth_service)
-# ):
-#     return await service.resend_otp(data.email, bg_tasks)
-
-# @router.post("/login")
-# async def login(
-#     data: AuthLogin, 
-#     service: AuthService = Depends(get_auth_service)
-# ):
-#     return await service.login_user(data)
-
-# @router.post("/google")
-# async def google_auth(
-#     data: GoogleAuthRequest,  # Now matches standard body parsing
-#     service: AuthService = Depends(get_auth_service)
-# ):
-#     return await service.google_auth_callback(data.token_str)
-
-# @router.post("/refresh")
-# async def refresh_token(refresh_token: str):
-#     """Rotates access token using a valid refresh token."""
-#     payload = decode_refresh_token(refresh_token)
-    
-#     new_access_token = create_access_token(
-#         {"sub": payload["sub"], "role": payload["role"]}
-#     )
-    
-#     return {
-#         "success": True,
-#         "access_token": new_access_token
-#     }
-
-# @router.post("/logout")
-# async def logout(request: Request):
-#     """
-#     Optional: Implement JWT Blocklisting in Redis.
-#     Extracts token from header and stores it in Redis until expiry.
-#     """
-#     auth_header = request.headers.get("Authorization")
-#     if auth_header and auth_header.startswith("Bearer "):
-#         token = auth_header.split(" ")[1]
-    
-#     return {"success": True, "message": "Logged out successfully"}
-
-# @router.post("/forgot-password")
-# async def forgot_password(
-#     data: ForgotPasswordRequest,
-#     db: Session = Depends(get_db),
-#     service: AuthService = Depends(get_auth_service),
-# ):
-#     return service.send_forgot_password_otp(db, data.email)
-
-# @router.post("/reset-password")
-# async def reset_password(
-#     data: ResetPasswordRequest,
-#     db: Session = Depends(get_db),
-#     service: AuthService = Depends(get_auth_service),
-# ):
-#     return service.reset_password_with_otp(
-#         db,
-#         data.email,
-#         data.otp,
-#         data.new_password
-#     )
-
 from fastapi import APIRouter, Depends, BackgroundTasks, Request, Response, HTTPException
 from sqlalchemy.orm import Session
 
@@ -121,10 +18,12 @@ from app.utils.redis_client import redis_client
 from app.core.config import settings
 from app.dependencies.auth import get_current_user
 from app.schemas.auth import UserRead
+from app.schemas.auth import UpdateAvatarRequest
 from app.models.auth import User
 from fastapi.security import HTTPAuthorizationCredentials
 from fastapi.security import HTTPBearer
-
+from fastapi import UploadFile, File
+from app.services.blob_service import upload_profile_picture
 security = HTTPBearer()
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -327,3 +226,72 @@ async def reset_password(
         data.otp,
         data.new_password
     )
+
+# AVATAR SELECT
+@router.patch("/avatar")
+async def update_avatar(
+
+    payload: UpdateAvatarRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    repo = AuthRepository(db)
+
+    profile = repo.update_avatar(
+        user_id=current_user.id,
+        avatar_id=payload.avatar_id,
+        avatar_url=payload.avatar_url,
+    )
+
+    if not profile:
+        raise HTTPException(
+            status_code=404,
+            detail="Profile not found"
+        )
+
+    return {
+        "success": True,
+        "message": "Avatar updated"
+    }
+
+# UPLOAD PFP
+@router.post("/avatar/upload")
+async def upload_avatar(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    allowed_types = {
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+    }
+
+    if file.content_type not in allowed_types:
+        raise HTTPException(
+            status_code=400,
+            detail="Only JPG, PNG and WEBP allowed"
+        )
+
+    avatar_url = upload_profile_picture(
+        file,
+        str(current_user.id)
+    )
+
+    repo = AuthRepository(db)
+
+    profile = repo.update_avatar(
+        user_id=current_user.id,
+        avatar_url=avatar_url
+    )
+
+    if not profile:
+        raise HTTPException(
+            status_code=404,
+            detail="Profile not found"
+        )
+
+    return {
+        "success": True,
+        "avatar_url": avatar_url,
+    }

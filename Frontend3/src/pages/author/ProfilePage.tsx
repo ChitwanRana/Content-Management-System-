@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 
 import { useAuth } from "../../context/AuthContext";
+import { getAvatarUrl } from "../../utils/avatar";
 
 export default function ProfilePage() {
   const { user } = useAuth();
@@ -29,7 +30,7 @@ export default function ProfilePage() {
         <CardContent>
           <Stack spacing={4} alignItems="center">
             <Avatar
-              src={user.profile?.avatar_url ?? undefined}
+              src={getAvatarUrl(user.profile)}
               sx={{
                 width: 120,
                 height: 120,

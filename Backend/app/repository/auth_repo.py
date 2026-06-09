@@ -39,3 +39,38 @@ class AuthRepository:
             user.is_verified = True
             self.db.commit()
         return bool(user)
+    
+    def get_profile(self, user_id):
+        return (
+            self.db.query(Profile)
+            .filter(Profile.user_id == user_id)
+            .first()
+        )
+    
+    def update_avatar(
+        self,
+        user_id,
+        avatar_id=None,
+        avatar_url=None
+    ):
+        profile = (
+            self.db.query(Profile)
+            .filter(Profile.user_id == user_id)
+            .first()
+        )
+
+        if not profile:
+            return None
+
+        if avatar_id:
+            profile.avatar_id = avatar_id
+            profile.avatar_url = None
+
+        elif avatar_url:
+            profile.avatar_url = avatar_url
+            profile.avatar_id = None
+
+        self.db.commit()
+        self.db.refresh(profile)
+
+        return profile

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/AuthContext";
 import ConfirmDialog from "../common/ConfirmDialog";
+import { getAvatarUrl } from "../../utils/avatar";
 
 export default function ProfileMenu() {
   const navigate = useNavigate();
@@ -26,15 +27,13 @@ export default function ProfileMenu() {
   return (
     <>
       <IconButton onClick={handleOpen}>
-        <Avatar>
+        <Avatar src={getAvatarUrl(user?.profile)}>
           {user?.profile?.name?.charAt(0).toUpperCase() ?? "U"}
         </Avatar>
       </IconButton>
 
       <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
-        <MenuItem disabled>
-          {user?.profile?.name ?? "User"}
-        </MenuItem>
+        <MenuItem disabled>{user?.profile?.name ?? "User"}</MenuItem>
 
         <MenuItem
           onClick={() => {
