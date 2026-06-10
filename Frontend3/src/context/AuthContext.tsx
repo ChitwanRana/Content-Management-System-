@@ -39,17 +39,32 @@ export function AuthProvider({ children }: Props) {
     return currentUser;
   };
 
-  const logout = async () => {
-    await authService.logout();
+const logout = async () => {
+  await authService.logout();
+  tokenService.clearTokens?.();
+  setUser(null);
+};
 
-    setUser(null);
-  };
+const restoreSession = async () => {
+  try {
+    const accessToken = tokenService.getAccessToken();
+    const refreshToken = tokenService.getRefreshToken();
 
-  const restoreSession = async () => {
+    // ✅ FIX: prevent useless API calls
+    if (!accessToken && !refreshToken) {
+      console.log("No tokens → skip restoreSession");
+      return;
+    }
+
     const currentUser = await authService.restoreSession();
-
     setUser(currentUser);
-  };
+  } catch (error) {
+    console.log("Restore session failed → clearing auth");
+
+    tokenService.clearTokens?.();
+    setUser(null);
+  }
+};
 
   useEffect(() => {
     const initialize = async () => {
