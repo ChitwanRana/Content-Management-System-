@@ -2,7 +2,7 @@ import { Box, Button, Stack, TextField, Typography, useTheme, alpha, InputAdornm
 
 import { Email, Lock, Person } from "@mui/icons-material";
 
-import { Formik, FormikHelpers } from "formik";
+import type { Formik, FormikHelpers } from "formik";
 import * as Yup from "yup";
 
 import toast from "react-hot-toast";
