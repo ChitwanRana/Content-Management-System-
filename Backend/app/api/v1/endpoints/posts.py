@@ -136,7 +136,7 @@ async def update_post(
 
 # DELETE POST
 @router.delete("/{post_id}")
-async def delete_post(
+async def hard_delete_post(
     post_id: UUID,
     db: Session = Depends(get_db),
     user = Depends(get_current_user)
@@ -173,4 +173,36 @@ async def publish_post(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"success": False, "error": {"code": "POST_PUBLISH_FAILED", "message": str(e)}}
+        )
+
+# UNPUBLISH POST
+@router.patch("/{post_id}/unpublish")
+async def unpublish_post(
+    post_id: UUID,
+    db: Session = Depends(get_db),
+    user = Depends(get_current_user)
+):
+    try:
+        post = await service.unpublish_post(
+            db,
+            post_id,
+            user.id
+        )
+
+        return {
+            "success": True,
+            "data": post,
+            "message": "Post moved to draft"
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "success": False,
+                "error": {
+                    "code": "POST_UNPUBLISH_FAILED",
+                    "message": str(e)
+                }
+            }
         )

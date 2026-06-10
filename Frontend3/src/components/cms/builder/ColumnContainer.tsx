@@ -141,8 +141,8 @@ export default function ColumnContainer({
       elevation={1}
       sx={{
         p: 2,
-        borderRadius:3,
-        flex:1,
+        borderRadius: 3,
+        flex: 1,
         // minWidth: 350,
         // maxWidth: 500,
         minHeight: 150,
@@ -184,15 +184,15 @@ export default function ColumnContainer({
         {column.blocks.map((block) => (
           <SortableBlock key={block.id} id={block.id}>
             <Paper
-            elevation={0}
+              elevation={0}
               sx={{
                 p: 2,
-                borderRadius:2,
-                border:"1px solid",
+                borderRadius: 2,
+                border: "1px solid",
                 borderColor: "divider",
                 transition: "all .2s ease",
-                "&:hover":{
-                  boxShadow:2
+                "&:hover": {
+                  boxShadow: 2,
                 },
               }}
             >

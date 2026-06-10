@@ -11,10 +11,8 @@ export function handleNotificationNavigation(
       navigate("/app/workspace");
       break;
 
-    case "POST_CREATED":
-      navigate(
-        `/app/content/${notification.reference_id}`,
-      );
+    case "POST_PUBLISHED":
+      navigate("/app/my-content");
       break;
 
     case "POST_UPDATED":

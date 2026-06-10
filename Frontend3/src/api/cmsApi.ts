@@ -81,4 +81,16 @@ export const cmsApi = {
       ApiResponse<Post[]>
     >("/posts/published");
   },
+
+  deletePost(postId: string) {
+    return axiosInstance.delete<
+      ApiResponse<boolean>
+    >(`/posts/${postId}`);
+  },
+
+  unpublishPost( postId: string) {
+    return axiosInstance.patch<
+      ApiResponse<Post>
+    >( `/posts/${postId}/unpublish`);
+  },
 };

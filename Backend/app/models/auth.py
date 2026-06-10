@@ -39,6 +39,7 @@ class Profile(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
     name = Column(String, nullable=False)
+    avatar_id = Column(String, nullable=True)
     avatar_url = Column(String, nullable=True)
 
     user = relationship("User", back_populates="profile")

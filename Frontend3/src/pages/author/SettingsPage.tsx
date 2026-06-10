@@ -1,29 +1,68 @@
 import {
+  Avatar,
   Box,
+  Button,
   Card,
   CardContent,
+  Chip,
   Divider,
+  FormControlLabel,
   Grid,
   Stack,
+  Switch,
   TextField,
   Typography,
-  Button,
-  Chip,
-  Switch,
-  FormControlLabel,
 } from "@mui/material";
+
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import { useAuth } from "../../context/AuthContext";
 import { useThemeMode } from "../../context/ThemeContext";
-import { useNavigate } from "react-router-dom";
+
+import { profileApi } from "../../api/profileApi";
+import { AVATARS } from "../../types/avatar.types";
 
 export default function SettingsPage() {
   const { user } = useAuth();
 
   const { darkMode, toggleTheme } = useThemeMode();
 
-  const [name, setName] = useState(user?.profile?.name ?? "");
   const navigate = useNavigate();
+
+  const [name, setName] = useState(user?.profile?.name ?? "");
+
+  const [selectedAvatar, setSelectedAvatar] = useState(
+    user?.profile?.avatar_id ?? "",
+  );
+
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+  const [loading, setLoading] = useState(false);
+
+  const handleSave = async () => {
+    try {
+      setLoading(true);
+
+      if (selectedFile) {
+        const formData = new FormData();
+
+        formData.append("file", selectedFile);
+
+        await profileApi.uploadAvatar(formData);
+      } else if (selectedAvatar) {
+        await profileApi.updateAvatar({
+          avatar_id: selectedAvatar,
+        });
+      }
+
+      window.location.reload();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <Box>
@@ -51,17 +90,69 @@ export default function SettingsPage() {
               </Grid>
 
               <Grid size={{ xs: 12 }}>
-                <TextField
-                  label="Avatar URL"
-                  fullWidth
-                  disabled
-                  placeholder="Will be enabled when media uploads are implemented"
-                />
+                <Typography variant="subtitle1" gutterBottom>
+                  Choose Avatar
+                </Typography>
+
+                <Stack direction="row" spacing={2} flexWrap="wrap">
+                  {AVATARS.map((avatar) => (
+                    <Avatar
+                      key={avatar.id}
+                      src={avatar.src}
+                      sx={{
+                        width: 64,
+                        height: 64,
+                        cursor: "pointer",
+                        border:
+                          selectedAvatar === avatar.id
+                            ? "3px solid #1976d2"
+                            : "2px solid transparent",
+                      }}
+                      onClick={() => {
+                        setSelectedAvatar(avatar.id);
+
+                        setSelectedFile(null);
+                      }}
+                    />
+                  ))}
+                </Stack>
+              </Grid>
+
+              <Grid size={{ xs: 12 }}>
+                <Typography variant="subtitle1" gutterBottom>
+                  Or Upload Custom Picture
+                </Typography>
+
+                <Button component="label" variant="outlined">
+                  Select Image
+                  <input
+                    hidden
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+
+                      if (file) {
+                        setSelectedFile(file);
+
+                        setSelectedAvatar("");
+                      }
+                    }}
+                  />
+                </Button>
+
+                {selectedFile && (
+                  <Typography mt={1}>{selectedFile.name}</Typography>
+                )}
               </Grid>
             </Grid>
 
             <Box mt={3}>
-              <Button variant="contained" disabled>
+              <Button
+                variant="contained"
+                onClick={handleSave}
+                disabled={loading}
+              >
                 Save Changes
               </Button>
             </Box>
@@ -138,7 +229,6 @@ export default function SettingsPage() {
             </Typography>
           </CardContent>
         </Card>
-
       </Stack>
     </Box>
   );

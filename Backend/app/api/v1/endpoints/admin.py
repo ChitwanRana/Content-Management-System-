@@ -63,28 +63,28 @@ def get_all_posts(
 ):
     return db.query(Post).all()
 
-@router.get("/drafts")
-async def list_draft_posts(
-    skip: int = 0,
-    limit: int = 10,
-    db: Session = Depends(get_db),
-    user = Depends(get_current_user)
-):
-    # ✅ admin check
-    if user.role != UserRole.ADMIN:
-        raise HTTPException(status_code=403, detail="Admin only access")
+# @router.get("/drafts")
+# async def list_draft_posts(
+#     skip: int = 0,
+#     limit: int = 10,
+#     db: Session = Depends(get_db),
+#     user = Depends(get_current_user)
+# ):
+#     # ✅ admin check
+#     if user.role != UserRole.ADMIN:
+#         raise HTTPException(status_code=403, detail="Admin only access")
 
-    posts = db.query(Post)\
-        .filter(Post.status == "draft")\
-        .offset(skip)\
-        .limit(limit)\
-        .all()
+#     posts = db.query(Post)\
+#         .filter(Post.status == "draft")\
+#         .offset(skip)\
+#         .limit(limit)\
+#         .all()
 
-    return {
-        "success": True,
-        "data": posts,
-        "message": "Draft posts fetched (admin only)"
-    }
+#     return {
+#         "success": True,
+#         "data": posts,
+#         "message": "Draft posts fetched (admin only)"
+#     }
 
 # --- Compliance Trail Audit Logs ---
 
@@ -208,7 +208,7 @@ async def soft_delete_post(
             if report and report.status == ReportStatusEnum.PENDING:
                 report.status = ReportStatusEnum.RESOLVED
 
-        await cms_service.delete_post(db, post_id, admin)
+        await cms_service.soft_delete_post(db, post_id, admin)
 
         audit_log_service.log_admin_event(
             db=db,

@@ -3,30 +3,30 @@ import { tokenService } from "./tokenService";
 import { type User } from "../types/auth.types";
 
 export const authService = {
- async login(email: string, password: string): Promise<User> {
-  const response = await authApi.login({
-    email,
-    password,
-  });
+  async login(email: string, password: string): Promise<User> {
+    const response = await authApi.login({
+      email,
+      password,
+    });
 
-  console.log(
-    "LOGIN RESPONSE",
-    response.data
-  );
+    console.log(
+      "LOGIN RESPONSE",
+      response.data
+    );
 
-  tokenService.setAccessToken(
-    response.data.access_token
-  );
+    tokenService.setAccessToken(
+      response.data.access_token
+    );
 
-  const me = await authApi.getMe();
+    const me = await authApi.getMe();
 
-  console.log(
-    "ME RESPONSE",
-    me.data
-  );
+    console.log(
+      "ME RESPONSE",
+      me.data
+    );
 
-  return me.data;
-},
+    return me.data;
+  },
 
   async loginWithGoogle(
     token: string

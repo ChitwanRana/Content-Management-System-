@@ -19,7 +19,7 @@ export const mediaService = {
 
   async deleteMedia(
     mediaId: string
-  ){
+  ) {
     await mediaApi.deleteMedia(
       mediaId
     );
@@ -28,12 +28,12 @@ export const mediaService = {
   async updateMedia(
     mediaId: string,
     file: File
-  ){
-    const formData=new FormData();
-    formData.append("file",file);
+  ) {
+    const formData = new FormData();
+    formData.append("file", file);
 
-    const response=await mediaApi.updateMedia(
-      mediaId,formData
+    const response = await mediaApi.updateMedia(
+      mediaId, formData
     );
 
     return response.data;

@@ -11,6 +11,7 @@ class UserRole(str, Enum):
 
 class ProfileRead(BaseModel):
     name: str
+    avatar_id: Optional[str] = None
     avatar_url: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
 
@@ -72,8 +73,8 @@ class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 class UserUpdate(BaseModel):
-    """Schema for profile/user updates"""
     name: Optional[str] = Field(None, min_length=2)
+    avatar_id: Optional[str] = None
     avatar_url: Optional[str] = None
 
 
@@ -101,3 +102,7 @@ class GoogleAuthRequest(BaseModel):
 class LoginResponse(BaseModel):
     access_token: str
     user: UserRead
+
+class UpdateAvatarRequest(BaseModel):
+    avatar_id: Optional[str] = None
+    avatar_url: Optional[str] = None

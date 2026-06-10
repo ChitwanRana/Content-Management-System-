@@ -63,6 +63,8 @@ export interface Post {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  is_deleted: boolean;
+
 }
 
 export interface CreatePostPayload {
@@ -86,3 +88,4 @@ export interface ApiResponse<T> {
   data: T;
   message: string;
 }
+

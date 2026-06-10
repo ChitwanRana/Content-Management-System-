@@ -62,6 +62,7 @@ class CMSService:
 
         return tag_ids
 
+    #create_post
     async def create_post(
         self,
         db: Session,
@@ -94,7 +95,7 @@ class CMSService:
 
         return post
 
-    # GET POST (This post is supposed to be fetched from Redis(cache) instead if of the postgres db)
+    # get_post (This post is supposed to be fetched from Redis(cache) instead if of the postgres db)
     async def get_post(self, db: Session, post_id: UUID):
 
         cache_key = f"post:{post_id}"
@@ -130,7 +131,7 @@ class CMSService:
         # Return SAME shape as cache (avoid inconsistency)
         return cache_data
 
-
+    # update_post
     async def update_post(
         self,
         db: Session,
@@ -199,7 +200,7 @@ class CMSService:
 
         return updated_post
 
-
+    # publish_post
     async def publish_post(
         self,
         db: Session,
@@ -246,8 +247,8 @@ class CMSService:
         
         return updated
 
-
-    async def delete_post(
+    # soft_delete_post
+    async def soft_delete_post(
         self,
         db: Session,
         post_id: UUID,
@@ -285,6 +286,50 @@ class CMSService:
             print(f"Admin post deletion notification error: {e}")
                   
         return deleted
+    
+    # hard_delete_post
+    async def hard_delete_post(
+            self,
+            db: Session,
+            post_id: UUID,
+            current_user: Any
+        ):
+            post = self.repo.get_post_by_id(
+                db,
+                post_id
+            )
+
+            if not post:
+                raise Exception(
+                    "Post not found"
+                )
+
+            if post.author_id != current_user.id:
+                raise Exception( "Not allowed")
+
+            db.delete(post)
+            db.commit()
+
+            await redis_client.client.delete(f"post:{post_id}")
+
+            return True
+
+    # unpublish_post    
+    async def unpublish_post(
+    self,
+    db: Session,
+    post_id: UUID,
+    author_id: UUID
+    ):
+        post = ( db.query(Post).filter(Post.id == post_id,Post.author_id == author_id).first())
+
+        if not post:
+            raise Exception("Post not found")
+        post.status = "draft"
+        post.published_at = None
+        db.commit()
+        db.refresh(post)
+        return post
 
     # List posts (from database not cache)
     async def list_posts(
