@@ -326,59 +326,7 @@ export default function DashboardMockup() {
         transition={{ delay: 1, duration: 0.5 }}
         style={{ marginTop: -60, marginLeft: -20 }}
       >
-        <Paper
-          elevation={theme.palette.mode === "dark" ? 20 : 12}
-          sx={{
-            p: 2,
-            borderRadius: 3,
-            background: theme.palette.mode === "dark"
-              ? alpha("#111827", 0.95)
-              : alpha("#fff", 0.98),
-            border: `1px solid ${alpha(
-              theme.palette.mode === "dark" ? "#fff" : "#000",
-              0.08
-            )}`,
-            maxWidth: 220,
-          }}
-        >
-          <Box sx={{ display: "flex", flexDirection: "row", gap: 1.5 }}>
-            <Box
-              sx={{
-                width: 40,
-                height: 40,
-                borderRadius: 2,
-                background: alpha(theme.palette.success.main, 0.1),
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <TrendingUp sx={{ color: "success.main" }} fontSize="medium" />
-            </Box>
-            <Box>
-              <Typography
-                sx={(t) => ({
-                  fontSize: "0.75rem",
-                  color: t.palette.text.secondary,
-                })}
-              >
-                Weekly Growth
-              </Typography>
-              <Typography
-                sx={{
-                  fontSize: "1.25rem",
-                  fontWeight: 700,
-                  background: "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
-                  backgroundClip: "text",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
-                +156%
-              </Typography>
-            </Box>
-          </Box>
-        </Paper>
+
       </motion.div>
     </motion.div>
   );
