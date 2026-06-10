@@ -3,15 +3,15 @@ import {
   Box,
   Button,
   Card,
-  CardContent,
   Chip,
   Divider,
-  FormControlLabel,
   Grid,
   Stack,
   Switch,
   TextField,
   Typography,
+  useTheme,
+  alpha,
 } from "@mui/material";
 
 import { useState } from "react";
@@ -19,122 +19,122 @@ import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/AuthContext";
 import { useThemeMode } from "../../context/ThemeContext";
-
 import { profileApi } from "../../api/profileApi";
 import { AVATARS } from "../../types/avatar.types";
 
 export default function SettingsPage() {
   const { user } = useAuth();
-
   const { darkMode, toggleTheme } = useThemeMode();
-
+  const theme = useTheme();
   const navigate = useNavigate();
 
   const [name, setName] = useState(user?.profile?.name ?? "");
-
-  const [selectedAvatar, setSelectedAvatar] = useState(
-    user?.profile?.avatar_id ?? "",
-  );
-
+  const [selectedAvatar, setSelectedAvatar] = useState(user?.profile?.avatar_id ?? "");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-
   const [loading, setLoading] = useState(false);
 
   const handleSave = async () => {
-    try {
-      setLoading(true);
+    setLoading(true);
 
-      if (selectedFile) {
-        const formData = new FormData();
-
-        formData.append("file", selectedFile);
-
-        await profileApi.uploadAvatar(formData);
-      } else if (selectedAvatar) {
-        await profileApi.updateAvatar({
-          avatar_id: selectedAvatar,
-        });
-      }
-
-      window.location.reload();
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
+    if (selectedFile) {
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      await profileApi.uploadAvatar(formData);
+    } else if (selectedAvatar) {
+      await profileApi.updateAvatar({ avatar_id: selectedAvatar });
     }
+
+    window.location.reload();
+    setLoading(false);
   };
 
   return (
-    <Box>
-      <Typography variant="h4" gutterBottom>
+    <Box sx={{ p: { xs: 2, md: 4 } }}>
+
+      {/* HEADER */}
+      <Typography
+        variant="h4"
+        sx={{
+          fontWeight: 800,
+          mb: 4,
+          background: theme.customGradients.primary,
+          WebkitBackgroundClip: "text",
+          WebkitTextFillColor: "transparent",
+        }}
+      >
         Settings
       </Typography>
 
-      <Stack spacing={3}>
-        <Card>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              Profile Settings
-            </Typography>
+      <Grid container spacing={4}>
 
-            <Divider sx={{ mb: 3 }} />
+        {/* LEFT SIDE */}
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card sx={cardStyle(theme)}>
+            <Stack spacing={3}>
 
-            <Grid container spacing={3}>
-              <Grid size={{ xs: 12 }}>
+              {/* PROFILE */}
+              <Stack spacing={2} alignItems="center">
+                <Avatar
+                  src={user?.profile?.avatar_url}
+                  sx={{ width: 90, height: 90 }}
+                />
+
                 <TextField
-                  label="Full Name"
                   fullWidth
+                  label="Full Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
-              </Grid>
+              </Stack>
 
-              <Grid size={{ xs: 12 }}>
-                <Typography variant="subtitle1" gutterBottom>
+              <Divider />
+
+              {/* AVATAR GRID */}
+              <Box>
+                <Typography fontWeight={600} mb={1}>
                   Choose Avatar
                 </Typography>
 
-                <Stack direction="row" spacing={2} flexWrap="wrap">
+                <Grid container spacing={2}>
                   {AVATARS.map((avatar) => (
-                    <Avatar
-                      key={avatar.id}
-                      src={avatar.src}
-                      sx={{
-                        width: 64,
-                        height: 64,
-                        cursor: "pointer",
-                        border:
-                          selectedAvatar === avatar.id
-                            ? "3px solid #1976d2"
-                            : "2px solid transparent",
-                      }}
-                      onClick={() => {
-                        setSelectedAvatar(avatar.id);
-
-                        setSelectedFile(null);
-                      }}
-                    />
+                    <Grid key={avatar.id}>
+                      <Avatar
+                        src={avatar.src}
+                        sx={{
+                          width: 56,
+                          height: 56,
+                          cursor: "pointer",
+                          transition: "0.2s",
+                          border:
+                            selectedAvatar === avatar.id
+                              ? "3px solid"
+                              : "2px solid transparent",
+                          borderColor: "primary.main",
+                          "&:hover": {
+                            transform: "scale(1.1)",
+                          },
+                        }}
+                        onClick={() => {
+                          setSelectedAvatar(avatar.id);
+                          setSelectedFile(null);
+                        }}
+                      />
+                    </Grid>
                   ))}
-                </Stack>
-              </Grid>
+                </Grid>
+              </Box>
 
-              <Grid size={{ xs: 12 }}>
-                <Typography variant="subtitle1" gutterBottom>
-                  Or Upload Custom Picture
-                </Typography>
-
+              {/* UPLOAD */}
+              <Box>
                 <Button component="label" variant="outlined">
-                  Select Image
+                  Upload Image
                   <input
                     hidden
                     type="file"
-                    accept="image/*"
                     onChange={(e) => {
                       const file = e.target.files?.[0];
-
                       if (file) {
                         setSelectedFile(file);
-
                         setSelectedAvatar("");
                       }
                     }}
@@ -144,92 +144,89 @@ export default function SettingsPage() {
                 {selectedFile && (
                   <Typography mt={1}>{selectedFile.name}</Typography>
                 )}
-              </Grid>
-            </Grid>
+              </Box>
 
-            <Box mt={3}>
-              <Button
-                variant="contained"
-                onClick={handleSave}
-                disabled={loading}
-              >
+              <Button variant="contained" onClick={handleSave} disabled={loading}>
                 Save Changes
               </Button>
-            </Box>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              Appearance
-            </Typography>
-
-            <Divider sx={{ mb: 3 }} />
-
-            <FormControlLabel
-              control={<Switch checked={darkMode} onChange={toggleTheme} />}
-              label={darkMode ? "Dark Mode" : "Light Mode"}
-            />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              Account Information
-            </Typography>
-
-            <Divider sx={{ mb: 3 }} />
-
-            <Stack spacing={2}>
-              <Box>
-                <Typography color="text.secondary">Email</Typography>
-
-                <Typography>{user?.email}</Typography>
-              </Box>
-
-              <Box>
-                <Typography color="text.secondary">Role</Typography>
-
-                <Chip label={user?.role} color="primary" />
-              </Box>
-
-              <Box>
-                <Typography color="text.secondary">
-                  Verification Status
-                </Typography>
-
-                <Chip
-                  label={user?.is_verified ? "Verified" : "Unverified"}
-                  color={user?.is_verified ? "success" : "warning"}
-                />
-              </Box>
             </Stack>
-          </CardContent>
-        </Card>
+          </Card>
+        </Grid>
 
-        <Card>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              Security
-            </Typography>
+        {/* RIGHT SIDE */}
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Stack spacing={4}>
 
-            <Divider sx={{ mb: 3 }} />
+            {/* ACCOUNT */}
+            <Card sx={cardStyle(theme)}>
+              <Stack spacing={2}>
+                <Typography fontWeight={700}>Account Info</Typography>
 
-            <Button
-              variant="outlined"
-              onClick={() => navigate("/auth/change-password")}
-            >
-              Change Password
-            </Button>
+                <Box>
+                  <Typography color="text.secondary">Email</Typography>
+                  <Typography>{user?.email}</Typography>
+                </Box>
 
-            <Typography mt={2} color="text.secondary">
-              Change your account password using email-based OTP verification.
-            </Typography>
-          </CardContent>
-        </Card>
-      </Stack>
+                <Box>
+                  <Typography color="text.secondary">Role</Typography>
+                  <Chip label={user?.role} />
+                </Box>
+
+                <Box>
+                  <Typography color="text.secondary">Verification</Typography>
+                  <Chip
+                    label={user?.is_verified ? "Verified" : "Unverified"}
+                    color={user?.is_verified ? "success" : "warning"}
+                  />
+                </Box>
+              </Stack>
+            </Card>
+
+            {/* APPEARANCE */}
+            <Card sx={cardStyle(theme)}>
+              <Stack direction="row" justifyContent="space-between">
+                <Box>
+                  <Typography fontWeight={700}>Dark Mode</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Toggle theme
+                  </Typography>
+                </Box>
+
+                <Switch checked={darkMode} onChange={toggleTheme} />
+              </Stack>
+            </Card>
+
+            {/* SECURITY */}
+            <Card sx={cardStyle(theme)}>
+              <Stack spacing={2}>
+                <Typography fontWeight={700}>Security</Typography>
+
+                <Button
+                  variant="outlined"
+                  onClick={() => navigate("/auth/change-password")}
+                >
+                  Change Password
+                </Button>
+
+                <Typography variant="body2" color="text.secondary">
+                  Update password via OTP
+                </Typography>
+              </Stack>
+            </Card>
+
+          </Stack>
+        </Grid>
+      </Grid>
     </Box>
   );
 }
+
+/* ✅ REUSABLE STYLE */
+const cardStyle = (theme: any) => ({
+  p: 3,
+  borderRadius: 4,
+  backdropFilter: "blur(20px)",
+  background: alpha(theme.palette.background.paper, 0.9),
+  border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
+  boxShadow: `0 10px 30px ${alpha(theme.palette.primary.main, 0.08)}`,
+});
