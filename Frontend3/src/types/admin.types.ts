@@ -118,6 +118,28 @@ export interface DashboardStats {
   totalAuditLogs: number;
 }
 
+export interface Template {
+  id: string;
+  name: string;
+  schema: Record<string, unknown>;
+}
+
+export interface TemplateLimits {
+  max_sections: number;
+  max_columns_per_section: number;
+  max_blocks_per_column: number;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+}
+
+export interface Tag {
+  id: string;
+  name: string;
+}
+
 export const VIOLATION_TYPE_OPTIONS: Array<{
   value: ViolationType;
   label: string;

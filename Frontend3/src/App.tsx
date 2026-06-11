@@ -30,11 +30,13 @@ import PostEditorPage from "./pages/author/PostEditorPage";
 
 import AdminLayout from "./layouts/AdminLayout";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
-import AuthorsPage from "./pages/admin/AuthorsPage";
-import PostsPage from "./pages/admin/PostsPage";
-import ReportsPage from "./pages/admin/ReportsPage";
-import AuditLogsPage from "./pages/admin/AuditLogsPage";
-import UserManagementPage from "./pages/admin/UserManagementPage";
+import AdminAuthorsPage from "./pages/admin/AuthorsPage";
+import AdminPostsPage from "./pages/admin/PostsPage";
+import AdminReportsPage from "./pages/admin/ReportsPage";
+import AdminAuditLogsPage from "./pages/admin/AuditLogsPage";
+import AdminTemplatesPage from "./pages/admin/TemplatesPage";
+import AdminCategoriesPage from "./pages/admin/CategoriesPage";
+import AdminUserManagementPage from "./pages/admin/UserManagementPage";
 
 export default function App() {
   return (
@@ -111,11 +113,13 @@ export default function App() {
         >
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboardPage />} />
-          <Route path="authors" element={<AuthorsPage />} />
-          <Route path="posts" element={<PostsPage />} />
-          <Route path="reports" element={<ReportsPage />} />
-          <Route path="audit-logs" element={<AuditLogsPage />} />
-          <Route path="users" element={<UserManagementPage />} />
+          <Route path="authors" element={<AdminAuthorsPage />} />
+          <Route path="posts" element={<AdminPostsPage />} />
+          <Route path="reports" element={<AdminReportsPage />} />
+          <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+          <Route path="templates" element={<AdminTemplatesPage />} />
+          <Route path="categories" element={<AdminCategoriesPage />} />
+          <Route path="users" element={<AdminUserManagementPage />} />
         </Route>
 
         {/* FALLBACK */}

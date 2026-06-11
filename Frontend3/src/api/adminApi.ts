@@ -11,6 +11,8 @@ import type {
   DeleteCommentPayload,
   DismissReportPayload,
   ResolveReportPayload,
+  Template,
+  Category,
 } from "../types/admin.types";
 
 const BASE_PATH = "/admin";
@@ -76,4 +78,22 @@ export const adminApi = {
     axiosInstance.delete<{ message: string }>(`${BASE_PATH}/users/${userId}`, {
       params: payload,
     }),
+
+  // Templates (not under /admin base path)
+  getTemplates: () => axiosInstance.get<Template[]>("/templates"),
+
+  createTemplate: (payload: { name: string; schema: Record<string, unknown> }) =>
+    axiosInstance.post<Template>("/templates", payload),
+
+  deleteTemplate: (templateId: string) =>
+    axiosInstance.delete<{ message: string }>(`/templates/${templateId}`),
+
+  // Categories (under /taxonomy, not /admin)
+  getCategories: () => axiosInstance.get<Category[]>("/taxonomy/categories"),
+
+  createCategory: (payload: { name: string }) =>
+    axiosInstance.post<Category>("/taxonomy/categories", payload),
+
+  deleteCategory: (categoryId: string) =>
+    axiosInstance.delete<{ message: string }>(`/taxonomy/categories/${categoryId}`),
 };

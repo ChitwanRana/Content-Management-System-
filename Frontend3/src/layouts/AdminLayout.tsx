@@ -13,9 +13,14 @@ import {
   Logout,
   AdminPanelSettings,
   ManageAccounts,
+  Category,
+  Style,
+  LightMode,
+  DarkMode,
 } from "@mui/icons-material";
 
 import { useAuth } from "../context/AuthContext";
+import { useThemeMode } from "../context/ThemeContext";
 
 const DRAWER_WIDTH = 280;
 const DRAWER_WIDTH_COLLAPSED = 80;
@@ -32,6 +37,8 @@ const menuItems: MenuItem[] = [
   { label: "Posts", icon: Article, path: "/admin/posts" },
   { label: "Reports", icon: Flag, path: "/admin/reports" },
   { label: "Audit Logs", icon: History, path: "/admin/audit-logs" },
+  { label: "Templates", icon: Style, path: "/admin/templates" },
+  { label: "Categories", icon: Category, path: "/admin/categories" },
   { label: "Users", icon: ManageAccounts, path: "/admin/users" },
 ];
 
@@ -40,6 +47,7 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+  const { darkMode, toggleTheme } = useThemeMode();
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
@@ -250,6 +258,38 @@ export default function AdminLayout() {
                 >
                   {user?.role || "admin"}
                 </Box>
+              </Box>
+            )}
+          </Box>
+
+          <Box
+            onClick={toggleTheme}
+            sx={{
+              mt: 1.5,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: sidebarOpen ? "flex-start" : "center",
+              gap: sidebarOpen ? 1.5 : 0,
+              px: sidebarOpen ? 2 : 1,
+              py: 1.25,
+              borderRadius: 2,
+              cursor: "pointer",
+              color: "text.secondary",
+              transition: "all 0.2s",
+              "&:hover": {
+                bgcolor: alpha(theme.palette.divider, 0.5),
+                color: "text.primary",
+              },
+            }}
+          >
+            {darkMode ? (
+              <LightMode sx={{ fontSize: 20, flexShrink: 0 }} />
+            ) : (
+              <DarkMode sx={{ fontSize: 20, flexShrink: 0 }} />
+            )}
+            {sidebarOpen && (
+              <Box sx={{ fontWeight: 600, fontSize: "0.85rem" }}>
+                {darkMode ? "Light Mode" : "Dark Mode"}
               </Box>
             )}
           </Box>
