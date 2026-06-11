@@ -58,10 +58,43 @@ def get_all_authors(
 
 @router.get("/posts")
 def get_all_posts(
+    status: str | None = None,
+    is_deleted: bool | None = None,
     db: Session = Depends(get_db),
     admin = Depends(admin_only)
 ):
-    return db.query(Post).all()
+    """Fetch all posts with optional filters."""
+    query = db.query(Post)
+    
+    if status:
+        query = query.filter(Post.status == status)
+    if is_deleted is not None:
+        query = query.filter(Post.is_deleted == is_deleted)
+    
+    posts = query.order_by(Post.created_at.desc()).all()
+    
+    return [
+        {
+            "id": str(post.id),
+            "title": post.title,
+            "content": post.content,
+            "status": post.status,
+            "author_id": str(post.author_id),
+            "author": {
+                "id": str(post.author.id),
+                "email": post.author.email,
+                "profile": {"name": post.author.profile.name} if post.author.profile else None
+            } if post.author else None,
+            "template_id": str(post.template_id),
+            "categories": [{"id": str(cat.id), "name": cat.name} for cat in post.categories],
+            "tags": [{"id": str(tag.id), "name": tag.name} for tag in post.tags],
+            "published_at": post.published_at.isoformat() if post.published_at else None,
+            "created_at": post.created_at.isoformat(),
+            "updated_at": post.updated_at.isoformat(),
+            "is_deleted": post.is_deleted,
+        }
+        for post in posts
+    ]
 
 # @router.get("/drafts")
 # async def list_draft_posts(
@@ -356,4 +389,34 @@ def delete_user(
         meta_data={"deleted_user_email": user.email, "reason_text": reason}
     )
     return {"message": "User deleted successfully"}
+
+@router.patch("/posts/{post_id}/restore")
+async def restore_post(
+    post_id: UUID,
+    db: Session = Depends(get_db),
+    admin = Depends(admin_only)
+):
+    """Restore a soft-deleted post."""
+    post = db.query(Post).filter(Post.id == post_id).first()
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    
+    if not post.is_deleted:
+        raise HTTPException(status_code=400, detail="Post is not deleted")
+    
+    post.is_deleted = False
+    db.commit()
+    
+    audit_log_service.log_admin_event(
+        db=db,
+        admin_id=admin.id,
+        action="POST_RESTORED",
+        violation_type="NONE",
+        target_type="Post",
+        target_id=post_id,
+        target_author_id=post.author_id,
+        meta_data={"post_title": post.title}
+    )
+    
+    return {"message": "Post restored successfully"}
 

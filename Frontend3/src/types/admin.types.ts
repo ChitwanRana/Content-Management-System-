@@ -35,7 +35,7 @@ export interface AdminPost {
     profile: {
       name: string;
     } | null;
-  };
+  } | null;
   template_id: string;
   categories: Array<{
     id: string;

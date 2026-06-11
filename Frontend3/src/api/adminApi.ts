@@ -22,7 +22,8 @@ export const adminApi = {
   getAuthors: () => axiosInstance.get<AdminAuthor[]>(`${BASE_PATH}/authors`),
 
   // Posts
-  getPosts: () => axiosInstance.get<AdminPost[]>(`${BASE_PATH}/posts`),
+  getPosts: (params?: { status?: string; is_deleted?: boolean }) =>
+    axiosInstance.get<AdminPost[]>(`${BASE_PATH}/posts`, { params }),
 
   softDeletePost: (postId: string, payload: SoftDeletePostPayload) =>
     axiosInstance.patch<{ message: string }>(
@@ -35,6 +36,9 @@ export const adminApi = {
     axiosInstance.delete<{ message: string }>(`${BASE_PATH}/posts/${postId}/hard-delete`, {
       params: payload,
     }),
+
+  restorePost: (postId: string) =>
+    axiosInstance.patch<{ message: string }>(`${BASE_PATH}/posts/${postId}/restore`),
 
   // Audit Logs
   getAuditLogs: (params?: {

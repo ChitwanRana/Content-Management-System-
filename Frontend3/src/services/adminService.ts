@@ -32,8 +32,8 @@ export const adminService = {
     return unwrapResponse(response);
   },
 
-  async getPosts(): Promise<AdminPost[]> {
-    const response = await adminApi.getPosts();
+  async getPosts(params?: { status?: string; is_deleted?: boolean }): Promise<AdminPost[]> {
+    const response = await adminApi.getPosts(params);
     return unwrapResponse(response);
   },
 
@@ -45,6 +45,11 @@ export const adminService = {
   async hardDeletePost(postId: string, payload: HardDeletePostPayload): Promise<string> {
     const response = await adminApi.hardDeletePost(postId, payload);
     return unwrapResponse(response)?.message || "Done";
+  },
+
+  async restorePost(postId: string): Promise<string> {
+    const response = await adminApi.restorePost(postId);
+    return unwrapResponse(response)?.message || "Restored";
   },
 
   async getAuditLogs(params?: {
