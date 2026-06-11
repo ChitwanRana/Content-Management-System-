@@ -1,6 +1,6 @@
-import { Box, Button, Stack, TextField, Typography, useTheme, alpha, InputAdornment } from "@mui/material";
+import { Box, Button, Stack, TextField, Typography, useTheme, alpha, InputAdornment, IconButton } from "@mui/material";
 
-import { Email, Lock, Person } from "@mui/icons-material";
+import { Email, Lock, Person, Visibility, VisibilityOff } from "@mui/icons-material";
 
 import { Formik } from "formik";
 import type { FormikHelpers } from "formik";
@@ -9,6 +9,7 @@ import * as Yup from "yup";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useState } from "react";
 
 import { authApi } from "../../api/authApi";
 
@@ -16,6 +17,7 @@ interface RegisterValues {
   name: string;
   email: string;
   password: string;
+  confirmPassword: string;
 }
 
 const validationSchema = Yup.object({
@@ -28,12 +30,20 @@ const validationSchema = Yup.object({
     .required("Email is required"),
   password: Yup.string()
     .min(8, "Password must be at least 8 characters")
+    .matches(/[a-z]/, "Password must contain at least one lowercase letter")
+    .matches(/[A-Z]/, "Password must contain at least one uppercase letter")
+    .matches(/[0-9]/, "Password must contain at least one number")
     .required("Password is required"),
+  confirmPassword: Yup.string()
+    .oneOf([Yup.ref("password")], "Passwords must match")
+    .required("Please confirm your password"),
 });
 
 export default function RegisterForm() {
   const navigate = useNavigate();
   const theme = useTheme();
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   return (
     <Formik<RegisterValues>
@@ -41,8 +51,11 @@ export default function RegisterForm() {
         name: "",
         email: "",
         password: "",
+        confirmPassword: "",
       }}
       validationSchema={validationSchema}
+      validateOnChange={true}
+      validateOnBlur={true}
       onSubmit={async (values: RegisterValues, { setSubmitting }: FormikHelpers<RegisterValues>) => {
         try {
           await authApi.register({
@@ -114,8 +127,8 @@ export default function RegisterForm() {
                 fullWidth
                 value={values.name}
                 onChange={handleChange}
-                error={touched.name && Boolean(errors.name)}
-                helperText={touched.name ? errors.name : ""}
+                error={Boolean(errors.name)}
+                helperText={errors.name}
                 placeholder="John Doe"
                 InputProps={{
                   startAdornment: (
@@ -150,8 +163,8 @@ export default function RegisterForm() {
                 fullWidth
                 value={values.email}
                 onChange={handleChange}
-                error={touched.email && Boolean(errors.email)}
-                helperText={touched.email ? errors.email : ""}
+                error={Boolean(errors.email)}
+                helperText={errors.email}
                 placeholder="name@company.com"
                 InputProps={{
                   startAdornment: (
@@ -182,17 +195,75 @@ export default function RegisterForm() {
               <TextField
                 label="Password"
                 name="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 fullWidth
                 value={values.password}
                 onChange={handleChange}
-                error={touched.password && Boolean(errors.password)}
-                helperText={touched.password ? errors.password : ""}
+                error={Boolean(errors.password)}
+                helperText={errors.password}
                 placeholder="••••••••"
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
                       <Lock color="action" />
+                    </InputAdornment>
+                  ),
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowPassword(!showPassword)}
+                        edge="end"
+                        size="small"
+                      >
+                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+                sx={{
+                  "& .MuiOutlinedInput-root": {
+                    transition: "all 0.3s ease",
+                    "&:hover": {
+                      boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.15)}`,
+                    },
+                    "&.Mui-focused": {
+                      boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.2)}`,
+                    },
+                  },
+                }}
+              />
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.35, duration: 0.5 }}
+            >
+              <TextField
+                label="Confirm Password"
+                name="confirmPassword"
+                type={showConfirmPassword ? "text" : "password"}
+                fullWidth
+                value={values.confirmPassword}
+                onChange={handleChange}
+                error={Boolean(errors.confirmPassword)}
+                helperText={errors.confirmPassword}
+                placeholder="••••••••"
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Lock color="action" />
+                    </InputAdornment>
+                  ),
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        edge="end"
+                        size="small"
+                      >
+                        {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                      </IconButton>
                     </InputAdornment>
                   ),
                 }}
