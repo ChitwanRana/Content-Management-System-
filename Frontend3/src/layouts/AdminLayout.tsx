@@ -1,50 +1,51 @@
-import { Box, Toolbar } from "@mui/material";
+import { Box, useTheme } from "@mui/material";
 
 import { Outlet } from "react-router-dom";
 
-import Navbar from "../components/navigation/Navbar";
-import Sidebar from "../components/navigation/Sidebar";
+import { useState } from "react";
 
-const adminItems = [
-  {
-    label: "Dashboard",
-    path: "/admin/dashboard",
-  },
-  {
-    label: "Users",
-    path: "/admin/users",
-  },
-  {
-    label: "Posts",
-    path: "/admin/posts",
-  },
-  {
-    label: "Media",
-    path: "/admin/media",
-  },
-  {
-    label: "Settings",
-    path: "/admin/settings",
-  },
-];
+import AdminSidebar from "../components/navigation/AdminSidebar";
+import AdminNavbar from "../components/navigation/AdminNavbar";
 
 export default function AdminLayout() {
-  return (
-    <Box sx={{ display: "flex" }}>
-      <Navbar />
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const theme = useTheme();
 
-      <Sidebar items={adminItems} />
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        minHeight: "100vh",
+        background: theme.palette.background.default,
+      }}
+    >
+      <AdminSidebar
+        open={sidebarOpen}
+        onToggle={() => setSidebarOpen(!sidebarOpen)}
+      />
 
       <Box
-        component="main"
         sx={{
           flexGrow: 1,
-          p: 3,
+          display: "flex",
+          flexDirection: "column",
+          marginLeft: sidebarOpen ? "280px" : "80px",
+          transition: "margin-left 0.3s ease",
         }}
       >
-        <Toolbar />
+        <AdminNavbar />
 
-        <Outlet />
+        <Box
+          sx={{
+            flexGrow: 1,
+            p: 3,
+            maxWidth: "1600px",
+            mx: "auto",
+            width: "100%",
+          }}
+        >
+          <Outlet />
+        </Box>
       </Box>
     </Box>
   );

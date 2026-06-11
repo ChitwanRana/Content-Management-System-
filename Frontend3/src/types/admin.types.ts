@@ -1,0 +1,149 @@
+export type ViolationType =
+  | "NONE"
+  | "ADULT_CONTENT"
+  | "ABUSIVE_LANGUAGE"
+  | "SPAM"
+  | "MULTIPLE_VIOLATIONS"
+  | "HATE_SPEECH"
+  | "OTHER";
+
+export type ReportStatus = "PENDING" | "RESOLVED" | "DISMISSED";
+
+export type TargetType = "POST" | "COMMENT" | "USER";
+
+export interface AdminAuthor {
+  id: string;
+  name: string | null;
+  email: string;
+  role: "admin" | "author";
+  is_active: boolean;
+  is_suspended: boolean;
+  suspended_until: string | null;
+  created_at: string;
+}
+
+export interface AdminPost {
+  id: string;
+  title: string;
+  content: Record<string, unknown>[];
+  status: "draft" | "published";
+  author_id: string;
+  author: {
+    id: string;
+    email: string;
+    profile: {
+      name: string;
+    } | null;
+  };
+  template_id: string;
+  categories: Array<{
+    id: string;
+    name: string;
+  }>;
+  tags: Array<{
+    id: string;
+    name: string;
+  }>;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+  is_deleted: boolean;
+}
+
+export interface AuditLog {
+  id: string;
+  action: string;
+  violation_type: ViolationType | null;
+  target_type: TargetType;
+  target_id: string | null;
+  meta_data: Record<string, unknown> | null;
+  created_at: string;
+  user_id: string | null;
+  target_author_id: string | null;
+}
+
+export interface AdminReport {
+  id: string;
+  reporter_id: string;
+  reported_user_id: string;
+  target_type: TargetType;
+  target_id: string;
+  violation_type: ViolationType;
+  details: string | null;
+  status: ReportStatus;
+  created_at: string;
+}
+
+export interface SoftDeletePostPayload {
+  reason: string;
+  violation_type: ViolationType;
+  report_id?: string;
+}
+
+export interface HardDeletePostPayload {
+  reason: string;
+  violation_type: ViolationType;
+}
+
+export interface SuspendUserPayload {
+  reason: string;
+  violation_type: ViolationType;
+  hours?: number;
+}
+
+export interface DeleteUserPayload {
+  reason: string;
+  violation_type: ViolationType;
+}
+
+export interface DeleteCommentPayload {
+  reason: string;
+  violation_type: ViolationType;
+  report_id?: string;
+}
+
+export interface DismissReportPayload {
+  reason: string;
+}
+
+export interface ResolveReportPayload {
+  reason: string;
+}
+
+export interface DashboardStats {
+  totalAuthors: number;
+  totalPosts: number;
+  pendingReports: number;
+  auditLogs: number;
+}
+
+export const VIOLATION_TYPE_OPTIONS: Array<{
+  value: ViolationType;
+  label: string;
+}> = [
+  { value: "NONE", label: "None" },
+  { value: "ADULT_CONTENT", label: "Adult Content" },
+  { value: "ABUSIVE_LANGUAGE", label: "Abusive Language" },
+  { value: "SPAM", label: "Spam" },
+  { value: "MULTIPLE_VIOLATIONS", label: "Multiple Violations" },
+  { value: "HATE_SPEECH", label: "Hate Speech" },
+  { value: "OTHER", label: "Other" },
+];
+
+export const REPORT_STATUS_OPTIONS: Array<{
+  value: ReportStatus;
+  label: string;
+}> = [
+  { value: "PENDING", label: "Pending" },
+  { value: "RESOLVED", label: "Resolved" },
+  { value: "DISMISSED", label: "Dismissed" },
+];
+
+export const TARGET_TYPE_OPTIONS: Array<{
+  value: TargetType;
+  label: string;
+}> = [
+  { value: "POST", label: "Post" },
+  { value: "COMMENT", label: "Comment" },
+  { value: "USER", label: "User" },
+];

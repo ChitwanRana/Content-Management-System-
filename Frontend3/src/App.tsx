@@ -27,7 +27,14 @@ import NotificationsPage from "./pages/author/NotificationsPage";
 import ProfilePage from "./pages/author/ProfilePage";
 import SettingsPage from "./pages/author/SettingsPage";
 import PostEditorPage from "./pages/author/PostEditorPage";
+
+import AdminLayout from "./layouts/AdminLayout";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import AuthorsPage from "./pages/admin/AuthorsPage";
+import PostsPage from "./pages/admin/PostsPage";
+import ReportsPage from "./pages/admin/ReportsPage";
+import AuditLogsPage from "./pages/admin/AuditLogsPage";
+import UserManagementPage from "./pages/admin/UserManagementPage";
 
 export default function App() {
   return (
@@ -95,13 +102,21 @@ export default function App() {
         {/* ADMIN */}
 
         <Route
-          path="/admin/dashboard"
+          path="/admin"
           element={
             <ProtectedRoute requiredRole="admin">
-              <AdminDashboardPage />
+              <AdminLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboardPage />} />
+          <Route path="authors" element={<AuthorsPage />} />
+          <Route path="posts" element={<PostsPage />} />
+          <Route path="reports" element={<ReportsPage />} />
+          <Route path="audit-logs" element={<AuditLogsPage />} />
+          <Route path="users" element={<UserManagementPage />} />
+        </Route>
 
         {/* FALLBACK */}
 
