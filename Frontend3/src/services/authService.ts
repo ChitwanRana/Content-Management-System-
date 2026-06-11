@@ -57,7 +57,7 @@ export const authService = {
 
       return me.data;
     } catch {
-      tokenService.clearAccessToken();
+      tokenService.clearTokens();
 
       return null;
     }
@@ -67,7 +67,7 @@ export const authService = {
     try {
       await authApi.logout();
     } finally {
-      tokenService.clearAccessToken();
+      tokenService.clearTokens();
     }
   },
 };

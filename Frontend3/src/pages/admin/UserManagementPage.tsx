@@ -2,50 +2,54 @@ import {
   Box,
   Typography,
   Card,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
+  CardContent,
+  Avatar,
   Chip,
   IconButton,
-  Tooltip,
   useTheme,
-  TablePagination,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
   TextField,
+  InputAdornment,
+  Grid,
+  Menu,
   MenuItem,
-  Select,
-  InputLabel,
-  FormControl,
+  ListItemIcon,
+  ListItemText,
+  alpha,
+  Stack,
+  Tabs,
+  Tab,
 } from "@mui/material";
 
-import { Person, Email, Schedule, Block, Delete } from "@mui/icons-material";
+import {
+  Person,
+  Email,
+  Schedule,
+  MoreVert,
+  Search,
+  Block,
+  Delete,
+  CheckCircle,
+  Warning,
+} from "@mui/icons-material";
 
 import { useEffect, useState, useCallback } from "react";
 
 import { adminService } from "../../services/adminService";
-import type { AdminAuthor, ViolationType } from "../../types/admin.types";
-import { VIOLATION_TYPE_OPTIONS } from "../../types/admin.types";
+import type { AdminAuthor } from "../../types/admin.types";
+import SuspendUserDialog from "../../components/admin/SuspendUserDialog";
+import DeleteUserDialog from "../../components/admin/DeleteUserDialog";
 
 export default function UserManagementPage() {
   const theme = useTheme();
   const [users, setUsers] = useState<AdminAuthor[]>([]);
+  const [filteredUsers, setFilteredUsers] = useState<AdminAuthor[]>([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState(0);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [selectedUser, setSelectedUser] = useState<AdminAuthor | null>(null);
   const [suspendDialogOpen, setSuspendDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<AdminAuthor | null>(null);
-  const [reason, setReason] = useState("");
-  const [violationType, setViolationType] = useState<ViolationType>("NONE");
-  const [suspendHours, setSuspendHours] = useState(24);
-  const [actionLoading, setActionLoading] = useState(false);
 
   const loadUsers = useCallback(async () => {
     try {
@@ -62,79 +66,60 @@ export default function UserManagementPage() {
     loadUsers();
   }, [loadUsers]);
 
-  const handleChangePage = (_event: unknown, newPage: number) => {
-    setPage(newPage);
-  };
+  useEffect(() => {
+    let filtered = users;
 
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0);
-  };
+    if (activeTab === 1) {
+      filtered = users.filter(u => u.is_active && !u.is_suspended);
+    } else if (activeTab === 2) {
+      filtered = users.filter(u => u.is_suspended);
+    } else if (activeTab === 3) {
+      filtered = users.filter(u => !u.is_active && !u.is_suspended);
+    }
 
-  const handleSuspendClick = (user: AdminAuthor) => {
+    if (searchQuery) {
+      filtered = filtered.filter(
+        (user) =>
+          user.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          user.email.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    setFilteredUsers(filtered);
+  }, [searchQuery, users, activeTab]);
+
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, user: AdminAuthor) => {
+    setAnchorEl(event.currentTarget);
     setSelectedUser(user);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+    setSelectedUser(null);
+  };
+
+  const handleSuspendClick = () => {
+    handleMenuClose();
     setSuspendDialogOpen(true);
   };
 
-  const handleDeleteClick = (user: AdminAuthor) => {
-    setSelectedUser(user);
+  const handleDeleteClick = () => {
+    handleMenuClose();
     setDeleteDialogOpen(true);
   };
 
-  const handleSuspendConfirm = async () => {
-    if (!selectedUser) return;
-
-    setActionLoading(true);
-    try {
-      await adminService.suspendUser(selectedUser.id, {
-        reason,
-        violation_type: violationType,
-        hours: suspendHours,
-      });
-      setSuspendDialogOpen(false);
-      setReason("");
-      setViolationType("NONE");
-      setSuspendHours(24);
-      loadUsers();
-    } catch (error) {
-      console.error("Failed to suspend user:", error);
-    } finally {
-      setActionLoading(false);
-    }
+  const handleActionComplete = () => {
+    loadUsers();
   };
 
-  const handleDeleteConfirm = async () => {
-    if (!selectedUser) return;
-
-    setActionLoading(true);
-    try {
-      await adminService.deleteUser(selectedUser.id, {
-        reason,
-        violation_type: violationType,
-      });
-      setDeleteDialogOpen(false);
-      setReason("");
-      setViolationType("NONE");
-      loadUsers();
-    } catch (error) {
-      console.error("Failed to delete user:", error);
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <Box>
-        <Typography>Loading...</Typography>
-      </Box>
-    );
-  }
+  const activeCount = users.filter(u => u.is_active && !u.is_suspended).length;
+  const suspendedCount = users.filter(u => u.is_suspended).length;
+  const inactiveCount = users.filter(u => !u.is_active && !u.is_suspended).length;
 
   return (
-    <Box>
+    <Box sx={{ maxWidth: "1400px", mx: "auto" }}>
       <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
+        <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
           User Management
         </Typography>
         <Typography variant="body1" color="text.secondary">
@@ -142,213 +127,174 @@ export default function UserManagementPage() {
         </Typography>
       </Box>
 
-      <Card sx={{ borderRadius: 3, border: `1px solid ${theme.palette.divider}` }}>
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell sx={{ fontWeight: 600 }}>User</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Email</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Suspension</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Created At</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {users
-                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                .map((user) => (
-                  <TableRow key={user.id} hover>
-                    <TableCell>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                        <Person sx={{ color: theme.palette.primary.main }} />
-                        <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                          {user.name || "Unknown"}
-                        </Typography>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                        <Email sx={{ fontSize: 18, color: "text.secondary" }} />
-                        <Typography variant="body2">{user.email}</Typography>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      {user.is_suspended ? (
-                        <Chip
-                          label="Suspended"
-                          size="small"
-                          color="error"
-                          sx={{ fontWeight: 500 }}
-                        />
-                      ) : user.is_active ? (
-                        <Chip
-                          label="Active"
-                          size="small"
-                          color="success"
-                          sx={{ fontWeight: 500 }}
-                        />
-                      ) : (
-                        <Chip
-                          label="Inactive"
-                          size="small"
-                          color="default"
-                          sx={{ fontWeight: 500 }}
-                        />
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {user.suspended_until ? (
-                        <Typography variant="body2" color="error">
-                          Until {new Date(user.suspended_until).toLocaleDateString()}
-                        </Typography>
-                      ) : (
-                        <Typography variant="body2" color="text.secondary">
-                          Not suspended
-                        </Typography>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                        <Schedule sx={{ fontSize: 16, color: "text.secondary" }} />
-                        <Typography variant="body2" color="text.secondary">
-                          {new Date(user.created_at).toLocaleDateString()}
-                        </Typography>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Box sx={{ display: "flex", gap: 1 }}>
-                        <Tooltip title="Suspend User">
-                          <IconButton
-                            size="small"
-                            color="warning"
-                            onClick={() => handleSuspendClick(user)}
-                          >
-                            <Block />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Delete User">
-                          <IconButton
-                            size="small"
-                            color="error"
-                            onClick={() => handleDeleteClick(user)}
-                          >
-                            <Delete />
-                          </IconButton>
-                        </Tooltip>
-                      </Box>
-                    </TableCell>
-                  </TableRow>
-                ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        <TablePagination
-          rowsPerPageOptions={[5, 10, 25]}
-          component="div"
-          count={users.length}
-          rowsPerPage={rowsPerPage}
-          page={page}
-          onPageChange={handleChangePage}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-        />
+      <Card sx={{ mb: 3, borderRadius: 3 }}>
+        <CardContent sx={{ p: 2 }}>
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 2 }}>
+            <Tabs
+              value={activeTab}
+              onChange={(_e, newValue) => setActiveTab(newValue)}
+              sx={{ borderBottom: 1, borderColor: "divider" }}
+            >
+              <Tab label={`All (${users.length})`} />
+              <Tab label={`Active (${activeCount})`} />
+              <Tab label={`Suspended (${suspendedCount})`} />
+              <Tab label={`Inactive (${inactiveCount})`} />
+            </Tabs>
+
+            <TextField
+              placeholder="Search users..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              size="small"
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Search />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+              sx={{ minWidth: 300 }}
+            />
+          </Box>
+        </CardContent>
       </Card>
 
-      <Dialog open={suspendDialogOpen} onClose={() => setSuspendDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Suspend User</DialogTitle>
-        <DialogContent>
-          <Box sx={{ pt: 2, display: "flex", flexDirection: "column", gap: 2 }}>
-            <TextField
-              label="Reason"
-              multiline
-              rows={3}
-              fullWidth
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder="Please provide a reason for suspension..."
-            />
-            <FormControl fullWidth>
-              <InputLabel>Violation Type</InputLabel>
-              <Select
-                value={violationType}
-                label="Violation Type"
-                onChange={(e) => setViolationType(e.target.value as ViolationType)}
+      {loading ? (
+        <Typography>Loading...</Typography>
+      ) : (
+        <Grid container spacing={3}>
+          {filteredUsers.map((user) => (
+            <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={user.id}>
+              <Card
+                sx={{
+                  borderRadius: 3,
+                  border: `1px solid ${theme.palette.divider}`,
+                  transition: "all 0.3s",
+                  height: "100%",
+                  opacity: user.is_suspended ? 0.7 : 1,
+                  "&:hover": {
+                    borderColor: theme.palette.primary.main,
+                    boxShadow: `0 8px 24px ${alpha(theme.palette.primary.main, 0.15)}`,
+                  },
+                }}
               >
-                {VIOLATION_TYPE_OPTIONS.map((option) => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <TextField
-              label="Suspension Duration (Hours)"
-              type="number"
-              fullWidth
-              value={suspendHours}
-              onChange={(e) => setSuspendHours(parseInt(e.target.value, 10))}
-              slotProps={{ htmlInput: { min: 1 } }}
-            />
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setSuspendDialogOpen(false)}>Cancel</Button>
-          <Button
-            variant="contained"
-            color="warning"
-            onClick={handleSuspendConfirm}
-            disabled={!reason || actionLoading}
-          >
-            Suspend
-          </Button>
-        </DialogActions>
-      </Dialog>
+                <CardContent sx={{ p: 3 }}>
+                  <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", mb: 2 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                      <Avatar
+                        sx={{
+                          width: 56,
+                          height: 56,
+                          bgcolor: alpha(theme.palette.secondary.main, 0.1),
+                          color: theme.palette.secondary.main,
+                          fontSize: "1.5rem",
+                          fontWeight: 700,
+                        }}
+                      >
+                        {user.name?.charAt(0).toUpperCase() || user.email.charAt(0).toUpperCase()}
+                      </Avatar>
+                      <Box>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                          {user.name || "Unknown"}
+                        </Typography>
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                          <Email sx={{ fontSize: 14, color: "text.secondary" }} />
+                          <Typography variant="caption" color="text.secondary">
+                            {user.email}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    </Box>
+                    <IconButton size="small" onClick={(e) => handleMenuOpen(e, user)}>
+                      <MoreVert />
+                    </IconButton>
+                  </Box>
 
-      <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Delete User Permanently</DialogTitle>
-        <DialogContent>
-          <Box sx={{ pt: 2, display: "flex", flexDirection: "column", gap: 2 }}>
-            <Typography variant="body2" color="error">
-              Warning: This action cannot be undone. All user data will be permanently deleted.
-            </Typography>
-            <TextField
-              label="Reason"
-              multiline
-              rows={3}
-              fullWidth
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder="Please provide a reason for deletion..."
-            />
-            <FormControl fullWidth>
-              <InputLabel>Violation Type</InputLabel>
-              <Select
-                value={violationType}
-                label="Violation Type"
-                onChange={(e) => setViolationType(e.target.value as ViolationType)}
-              >
-                {VIOLATION_TYPE_OPTIONS.map((option) => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeleteDialogOpen(false)}>Cancel</Button>
-          <Button
-            variant="contained"
-            color="error"
-            onClick={handleDeleteConfirm}
-            disabled={!reason || actionLoading}
-          >
-            Delete Permanently
-          </Button>
-        </DialogActions>
-      </Dialog>
+                  <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+                    <Chip
+                      label="Author"
+                      size="small"
+                      icon={<Person />}
+                      sx={{ fontWeight: 600 }}
+                    />
+                    <Chip
+                      label={user.is_suspended ? "Suspended" : user.is_active ? "Active" : "Inactive"}
+                      size="small"
+                      color={user.is_suspended ? "error" : user.is_active ? "success" : "default"}
+                      icon={user.is_suspended ? <Warning /> : <CheckCircle />}
+                      sx={{ fontWeight: 600 }}
+                    />
+                  </Stack>
+
+                  {user.is_suspended && user.suspended_until && (
+                    <Box
+                      sx={{
+                        p: 1.5,
+                        borderRadius: 2,
+                        background: alpha(theme.palette.error.main, 0.1),
+                        mb: 2,
+                      }}
+                    >
+                      <Typography variant="caption" color="error.main" sx={{ fontWeight: 600 }}>
+                        Suspended until {new Date(user.suspended_until).toLocaleDateString()}
+                      </Typography>
+                    </Box>
+                  )}
+
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "text.secondary" }}>
+                    <Schedule sx={{ fontSize: 16 }} />
+                    <Typography variant="caption">
+                      Joined {new Date(user.created_at).toLocaleDateString()}
+                    </Typography>
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+      )}
+
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleMenuClose}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
+      >
+        <MenuItem onClick={handleSuspendClick}>
+          <ListItemIcon>
+            <Block color="warning" />
+          </ListItemIcon>
+          <ListItemText>Suspend User</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={handleDeleteClick} sx={{ color: "error.main" }}>
+          <ListItemIcon>
+            <Delete color="error" />
+          </ListItemIcon>
+          <ListItemText>Delete User</ListItemText>
+        </MenuItem>
+      </Menu>
+
+      {selectedUser && (
+        <>
+          <SuspendUserDialog
+            open={suspendDialogOpen}
+            onClose={() => setSuspendDialogOpen(false)}
+            userId={selectedUser.id}
+            userName={selectedUser.name || selectedUser.email}
+            onComplete={handleActionComplete}
+          />
+          <DeleteUserDialog
+            open={deleteDialogOpen}
+            onClose={() => setDeleteDialogOpen(false)}
+            userId={selectedUser.id}
+            userName={selectedUser.name || selectedUser.email}
+            onComplete={handleActionComplete}
+          />
+        </>
+      )}
     </Box>
   );
 }

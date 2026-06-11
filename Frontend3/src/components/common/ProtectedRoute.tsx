@@ -28,7 +28,7 @@ export default function ProtectedRoute({
         to={
           requiredRole === "admin"
             ? "/admin/login"
-            : "/auth/workspace"
+            : "/auth/login"
         }
         replace
       />
@@ -41,7 +41,11 @@ export default function ProtectedRoute({
   ) {
     return (
       <Navigate
-        to="/auth/login"
+        to={
+          user?.role === "admin"
+            ? "/admin/dashboard"
+            : "/app/workspace"
+        }
         replace
       />
     );
