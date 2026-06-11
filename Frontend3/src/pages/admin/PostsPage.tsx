@@ -190,7 +190,7 @@ export default function PostsPage() {
                             sx={{ fontWeight: 600 }}
                           />
                         )}
-                        {post.categories.map((cat) => (
+                        {post.categories?.map((cat) => (
                           <Chip
                             key={cat.id}
                             size="small"
