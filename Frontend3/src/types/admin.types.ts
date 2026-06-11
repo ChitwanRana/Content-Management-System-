@@ -19,6 +19,7 @@ export interface AdminAuthor {
   is_active: boolean;
   is_suspended: boolean;
   suspended_until: string | null;
+  suspension_reason: string | null;
   created_at: string;
 }
 
@@ -114,7 +115,7 @@ export interface DashboardStats {
   totalAuthors: number;
   totalPosts: number;
   pendingReports: number;
-  auditLogs: number;
+  totalAuditLogs: number;
 }
 
 export const VIOLATION_TYPE_OPTIONS: Array<{
@@ -146,4 +147,17 @@ export const TARGET_TYPE_OPTIONS: Array<{
   { value: "POST", label: "Post" },
   { value: "COMMENT", label: "Comment" },
   { value: "USER", label: "User" },
+];
+
+export const ACTION_TYPE_OPTIONS: Array<{
+  value: string;
+  label: string;
+}> = [
+  { value: "POST_SOFT_DELETED", label: "Soft Delete Post" },
+  { value: "POST_HARD_DELETED", label: "Hard Delete Post" },
+  { value: "COMMENT_DELETED", label: "Delete Comment" },
+  { value: "USER_SUSPENDED", label: "Suspend User" },
+  { value: "USER_DELETED", label: "Delete User" },
+  { value: "REPORT_DISMISSED", label: "Dismiss Report" },
+  { value: "REPORT_RESOLVED", label: "Resolve Report" },
 ];

@@ -1,3 +1,4 @@
+import { useEffect, useState, useCallback } from "react";
 import {
   Box,
   Typography,
@@ -5,45 +6,33 @@ import {
   CardContent,
   Avatar,
   Chip,
-  useTheme,
-  TextField,
-  InputAdornment,
-  Grid,
-  alpha,
-  Stack,
   Button,
-  Tabs,
-  Tab,
+  useTheme,
+  alpha,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
+  TextField,
+  Skeleton,
 } from "@mui/material";
-
 import {
   Flag,
-  Schedule,
-  Search,
+  Article,
+  Comment,
+  Person,
   CheckCircle,
   Cancel,
   Warning,
-  Article,
-  Person,
-  Comment,
+  Schedule,
 } from "@mui/icons-material";
-
-import { useEffect, useState, useCallback } from "react";
-
 import { adminService } from "../../services/adminService";
 import type { AdminReport } from "../../types/admin.types";
 
 export default function ReportsPage() {
   const theme = useTheme();
   const [reports, setReports] = useState<AdminReport[]>([]);
-  const [filteredReports, setFilteredReports] = useState<AdminReport[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState(0);
   const [actionDialogOpen, setActionDialogOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState<AdminReport | null>(null);
   const [actionType, setActionType] = useState<"dismiss" | "resolve">("dismiss");
@@ -52,7 +41,6 @@ export default function ReportsPage() {
 
   const loadReports = useCallback(async () => {
     try {
-      setLoading(true);
       const data = await adminService.getReports();
       setReports(data);
     } catch (error) {
@@ -66,29 +54,6 @@ export default function ReportsPage() {
     loadReports();
   }, [loadReports]);
 
-  useEffect(() => {
-    let filtered = reports;
-
-    if (activeTab === 1) {
-      filtered = reports.filter(r => r.status === "PENDING");
-    } else if (activeTab === 2) {
-      filtered = reports.filter(r => r.status === "RESOLVED");
-    } else if (activeTab === 3) {
-      filtered = reports.filter(r => r.status === "DISMISSED");
-    }
-
-    if (searchQuery) {
-      filtered = filtered.filter(
-        (report) =>
-          report.target_type.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          report.violation_type.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          report.details?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-
-    setFilteredReports(filtered);
-  }, [searchQuery, reports, activeTab]);
-
   const handleActionClick = (report: AdminReport, type: "dismiss" | "resolve") => {
     setSelectedReport(report);
     setActionType(type);
@@ -97,7 +62,6 @@ export default function ReportsPage() {
 
   const handleActionConfirm = async () => {
     if (!selectedReport) return;
-
     setActionLoading(true);
     try {
       if (actionType === "dismiss") {
@@ -131,22 +95,18 @@ export default function ReportsPage() {
   const getTargetIcon = (type: string) => {
     switch (type) {
       case "POST":
-        return <Article />;
+        return Article;
       case "COMMENT":
-        return <Comment />;
+        return Comment;
       case "USER":
-        return <Person />;
+        return Person;
       default:
-        return <Flag />;
+        return Flag;
     }
   };
 
-  const pendingCount = reports.filter(r => r.status === "PENDING").length;
-  const resolvedCount = reports.filter(r => r.status === "RESOLVED").length;
-  const dismissedCount = reports.filter(r => r.status === "DISMISSED").length;
-
   return (
-    <Box sx={{ maxWidth: "1400px", mx: "auto" }}>
+    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
       <Box sx={{ mb: 4 }}>
         <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
           Reports Management
@@ -156,180 +116,109 @@ export default function ReportsPage() {
         </Typography>
       </Box>
 
-      <Card sx={{ mb: 3, borderRadius: 3 }}>
-        <CardContent sx={{ p: 2 }}>
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 2 }}>
-            <Tabs
-              value={activeTab}
-              onChange={(_e, newValue) => setActiveTab(newValue)}
-              sx={{ borderBottom: 1, borderColor: "divider" }}
-            >
-              <Tab label={`All (${reports.length})`} />
-              <Tab label={`Pending (${pendingCount})`} />
-              <Tab label={`Resolved (${resolvedCount})`} />
-              <Tab label={`Dismissed (${dismissedCount})`} />
-            </Tabs>
-
-            <TextField
-              placeholder="Search reports..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              size="small"
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Search />
-                    </InputAdornment>
-                  ),
-                },
-              }}
-              sx={{ minWidth: 300 }}
-            />
-          </Box>
-        </CardContent>
-      </Card>
-
       {loading ? (
-        <Typography>Loading...</Typography>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} variant="rounded" height={140} sx={{ borderRadius: 3 }} />
+          ))}
+        </Box>
       ) : (
-        <Grid container spacing={3}>
-          {filteredReports.map((report) => (
-            <Grid size={{ xs: 12, md: 6, lg: 4 }} key={report.id}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          {reports.map((report) => {
+            const TargetIcon = getTargetIcon(report.target_type);
+            return (
               <Card
+                key={report.id}
                 sx={{
                   borderRadius: 3,
-                  border: `1px solid ${theme.palette.divider}`,
-                  transition: "all 0.3s",
-                  height: "100%",
+                  border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+                  transition: "all 0.3s ease",
                   "&:hover": {
                     borderColor: theme.palette.primary.main,
-                    boxShadow: `0 8px 24px ${alpha(theme.palette.primary.main, 0.15)}`,
+                    boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.1)}`,
                   },
                 }}
               >
                 <CardContent sx={{ p: 3 }}>
-                  <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 2 }}>
-                    <Avatar
-                      sx={{
-                        bgcolor: alpha(
-                          report.status === "PENDING"
-                            ? theme.palette.warning.main
-                            : report.status === "RESOLVED"
-                            ? theme.palette.success.main
-                            : theme.palette.grey[500],
-                          0.1
-                        ),
-                        color:
-                          report.status === "PENDING"
-                            ? theme.palette.warning.main
-                            : report.status === "RESOLVED"
-                            ? theme.palette.success.main
-                            : theme.palette.grey[500],
-                      }}
-                    >
-                      {getTargetIcon(report.target_type)}
-                    </Avatar>
-                    <Chip
-                      label={report.status}
-                      size="small"
-                      color={getStatusColor(report.status)}
-                      sx={{ fontWeight: 600 }}
-                    />
-                  </Box>
-
-                  <Box sx={{ mb: 2 }}>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                        {report.target_type}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        reported
-                      </Typography>
-                    </Box>
-                    <Chip
-                      label={report.violation_type.replace(/_/g, " ")}
-                      size="small"
-                      variant="outlined"
-                      color="error"
-                      icon={<Warning />}
-                      sx={{ fontWeight: 600 }}
-                    />
-                  </Box>
-
-                  {report.details && (
-                    <Box
-                      sx={{
-                        p: 1.5,
-                        bgcolor: theme.palette.background.default,
-                        borderRadius: 2,
-                        mb: 2,
-                      }}
-                    >
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
+                  <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                    <Box sx={{ display: "flex", gap: 2, flex: 1 }}>
+                      <Avatar
                         sx={{
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          display: "-webkit-box",
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: "vertical",
+                          width: 48,
+                          height: 48,
+                          bgcolor: alpha(theme.palette.warning.main, 0.1),
+                          color: theme.palette.warning.main,
                         }}
                       >
-                        {report.details}
-                      </Typography>
+                        <TargetIcon />
+                      </Avatar>
+                      <Box sx={{ flex: 1 }}>
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
+                          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                            {report.target_type}
+                          </Typography>
+                          <Chip
+                            size="small"
+                            label={report.status}
+                            color={getStatusColor(report.status)}
+                            sx={{ fontWeight: 600 }}
+                          />
+                        </Box>
+                        <Chip
+                          size="small"
+                          icon={<Warning />}
+                          label={report.violation_type.replace(/_/g, " ")}
+                          color="error"
+                          variant="outlined"
+                          sx={{ fontWeight: 600, mb: 1 }}
+                        />
+                        {report.details && (
+                          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                            {report.details}
+                          </Typography>
+                        )}
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                          <Schedule sx={{ fontSize: 16, color: "text.secondary" }} />
+                          <Typography variant="caption" color="text.secondary">
+                            {new Date(report.created_at).toLocaleDateString()}
+                          </Typography>
+                        </Box>
+                      </Box>
                     </Box>
-                  )}
-
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "text.secondary", mb: 2 }}>
-                    <Schedule sx={{ fontSize: 16 }} />
-                    <Typography variant="caption">
-                      {new Date(report.created_at).toLocaleDateString()}
-                    </Typography>
+                    {report.status === "PENDING" && (
+                      <Box sx={{ display: "flex", gap: 1 }}>
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          color="primary"
+                          startIcon={<Cancel />}
+                          onClick={() => handleActionClick(report, "dismiss")}
+                        >
+                          Dismiss
+                        </Button>
+                        <Button
+                          size="small"
+                          variant="contained"
+                          color="success"
+                          startIcon={<CheckCircle />}
+                          onClick={() => handleActionClick(report, "resolve")}
+                        >
+                          Resolve
+                        </Button>
+                      </Box>
+                    )}
                   </Box>
-
-                  {report.status === "PENDING" && (
-                    <Stack direction="row" spacing={1}>
-                      <Button
-                        fullWidth
-                        size="small"
-                        variant="outlined"
-                        color="primary"
-                        onClick={() => handleActionClick(report, "dismiss")}
-                        startIcon={<Cancel />}
-                      >
-                        Dismiss
-                      </Button>
-                      <Button
-                        fullWidth
-                        size="small"
-                        variant="contained"
-                        color="success"
-                        onClick={() => handleActionClick(report, "resolve")}
-                        startIcon={<CheckCircle />}
-                      >
-                        Resolve
-                      </Button>
-                    </Stack>
-                  )}
                 </CardContent>
               </Card>
-            </Grid>
-          ))}
-        </Grid>
+            );
+          })}
+        </Box>
       )}
 
-      <Dialog open={actionDialogOpen} onClose={() => setActionDialogOpen(false)} maxWidth="sm" fullWidth>
+      {/* Action Dialog */}
+      <Dialog open={actionDialogOpen} onClose={() => { setActionDialogOpen(false); setReason(""); }} maxWidth="sm" fullWidth>
         <DialogTitle>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <Avatar sx={{ bgcolor: actionType === "dismiss" ? theme.palette.grey[500] : theme.palette.success.main }}>
-              {actionType === "dismiss" ? <Cancel /> : <CheckCircle />}
-            </Avatar>
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>
-              {actionType === "dismiss" ? "Dismiss Report" : "Resolve Report"}
-            </Typography>
-          </Box>
+          {actionType === "dismiss" ? "Dismiss Report" : "Resolve Report"}
         </DialogTitle>
         <DialogContent>
           <Box sx={{ pt: 2 }}>
@@ -340,13 +229,12 @@ export default function ReportsPage() {
               fullWidth
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Please provide a reason for this action..."
-              required
+              placeholder="Enter reason for this action..."
             />
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setActionDialogOpen(false)}>Cancel</Button>
+        <DialogActions>
+          <Button onClick={() => { setActionDialogOpen(false); setReason(""); }}>Cancel</Button>
           <Button
             variant="contained"
             color={actionType === "dismiss" ? "primary" : "success"}

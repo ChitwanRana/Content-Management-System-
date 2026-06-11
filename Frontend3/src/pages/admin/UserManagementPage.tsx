@@ -15,9 +15,9 @@ import {
   ListItemIcon,
   ListItemText,
   alpha,
-  Stack,
   Tabs,
   Tab,
+  Skeleton,
 } from "@mui/material";
 
 import {
@@ -35,9 +35,19 @@ import {
 import { useEffect, useState, useCallback } from "react";
 
 import { adminService } from "../../services/adminService";
-import type { AdminAuthor } from "../../types/admin.types";
-import SuspendUserDialog from "../../components/admin/SuspendUserDialog";
-import DeleteUserDialog from "../../components/admin/DeleteUserDialog";
+import type { AdminAuthor, ViolationType } from "../../types/admin.types";
+import { VIOLATION_TYPE_OPTIONS } from "../../types/admin.types";
+
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  FormControl,
+  InputLabel,
+  Select,
+} from "@mui/material";
 
 export default function UserManagementPage() {
   const theme = useTheme();
@@ -50,6 +60,10 @@ export default function UserManagementPage() {
   const [selectedUser, setSelectedUser] = useState<AdminAuthor | null>(null);
   const [suspendDialogOpen, setSuspendDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [violationType, setViolationType] = useState<ViolationType>("NONE");
+  const [suspendHours, setSuspendHours] = useState(24);
+  const [actionLoading, setActionLoading] = useState(false);
 
   const loadUsers = useCallback(async () => {
     try {
@@ -70,11 +84,11 @@ export default function UserManagementPage() {
     let filtered = users;
 
     if (activeTab === 1) {
-      filtered = users.filter(u => u.is_active && !u.is_suspended);
+      filtered = users.filter((u) => u.is_active && !u.is_suspended);
     } else if (activeTab === 2) {
-      filtered = users.filter(u => u.is_suspended);
+      filtered = users.filter((u) => u.is_suspended);
     } else if (activeTab === 3) {
-      filtered = users.filter(u => !u.is_active && !u.is_suspended);
+      filtered = users.filter((u) => !u.is_active && !u.is_suspended);
     }
 
     if (searchQuery) {
@@ -98,23 +112,53 @@ export default function UserManagementPage() {
     setSelectedUser(null);
   };
 
-  const handleSuspendClick = () => {
-    handleMenuClose();
-    setSuspendDialogOpen(true);
+  const handleSuspend = async () => {
+    if (!selectedUser) return;
+    setActionLoading(true);
+    try {
+      await adminService.suspendUser(selectedUser.id, {
+        reason,
+        violation_type: violationType,
+        hours: suspendHours,
+      });
+      setSuspendDialogOpen(false);
+      resetDialog();
+      loadUsers();
+    } catch (error) {
+      console.error("Failed to suspend user:", error);
+    } finally {
+      setActionLoading(false);
+    }
   };
 
-  const handleDeleteClick = () => {
-    handleMenuClose();
-    setDeleteDialogOpen(true);
+  const handleDelete = async () => {
+    if (!selectedUser) return;
+    setActionLoading(true);
+    try {
+      await adminService.deleteUser(selectedUser.id, {
+        reason,
+        violation_type: violationType,
+      });
+      setDeleteDialogOpen(false);
+      resetDialog();
+      loadUsers();
+    } catch (error) {
+      console.error("Failed to delete user:", error);
+    } finally {
+      setActionLoading(false);
+    }
   };
 
-  const handleActionComplete = () => {
-    loadUsers();
+  const resetDialog = () => {
+    setReason("");
+    setViolationType("NONE");
+    setSuspendHours(24);
+    setSelectedUser(null);
   };
 
-  const activeCount = users.filter(u => u.is_active && !u.is_suspended).length;
-  const suspendedCount = users.filter(u => u.is_suspended).length;
-  const inactiveCount = users.filter(u => !u.is_active && !u.is_suspended).length;
+  const activeCount = users.filter((u) => u.is_active && !u.is_suspended).length;
+  const suspendedCount = users.filter((u) => u.is_suspended).length;
+  const inactiveCount = users.filter((u) => !u.is_active && !u.is_suspended).length;
 
   return (
     <Box sx={{ maxWidth: "1400px", mx: "auto" }}>
@@ -162,7 +206,13 @@ export default function UserManagementPage() {
       </Card>
 
       {loading ? (
-        <Typography>Loading...</Typography>
+        <Grid container spacing={3}>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
+              <Skeleton variant="rounded" height={200} sx={{ borderRadius: 3 }} />
+            </Grid>
+          ))}
+        </Grid>
       ) : (
         <Grid container spacing={3}>
           {filteredUsers.map((user) => (
@@ -212,7 +262,7 @@ export default function UserManagementPage() {
                     </IconButton>
                   </Box>
 
-                  <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+                  <Box sx={{ display: "flex", gap: 1, mb: 2 }}>
                     <Chip
                       label="Author"
                       size="small"
@@ -226,7 +276,7 @@ export default function UserManagementPage() {
                       icon={user.is_suspended ? <Warning /> : <CheckCircle />}
                       sx={{ fontWeight: 600 }}
                     />
-                  </Stack>
+                  </Box>
 
                   {user.is_suspended && user.suspended_until && (
                     <Box
@@ -263,13 +313,13 @@ export default function UserManagementPage() {
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
       >
-        <MenuItem onClick={handleSuspendClick}>
+        <MenuItem onClick={() => { handleMenuClose(); setSuspendDialogOpen(true); }}>
           <ListItemIcon>
             <Block color="warning" />
           </ListItemIcon>
           <ListItemText>Suspend User</ListItemText>
         </MenuItem>
-        <MenuItem onClick={handleDeleteClick} sx={{ color: "error.main" }}>
+        <MenuItem onClick={() => { handleMenuClose(); setDeleteDialogOpen(true); }} sx={{ color: "error.main" }}>
           <ListItemIcon>
             <Delete color="error" />
           </ListItemIcon>
@@ -277,24 +327,102 @@ export default function UserManagementPage() {
         </MenuItem>
       </Menu>
 
-      {selectedUser && (
-        <>
-          <SuspendUserDialog
-            open={suspendDialogOpen}
-            onClose={() => setSuspendDialogOpen(false)}
-            userId={selectedUser.id}
-            userName={selectedUser.name || selectedUser.email}
-            onComplete={handleActionComplete}
-          />
-          <DeleteUserDialog
-            open={deleteDialogOpen}
-            onClose={() => setDeleteDialogOpen(false)}
-            userId={selectedUser.id}
-            userName={selectedUser.name || selectedUser.email}
-            onComplete={handleActionComplete}
-          />
-        </>
-      )}
+      {/* Suspend Dialog */}
+      <Dialog open={suspendDialogOpen} onClose={() => { setSuspendDialogOpen(false); resetDialog(); }} maxWidth="sm" fullWidth>
+        <DialogTitle>Suspend User</DialogTitle>
+        <DialogContent>
+          <Box sx={{ pt: 2, display: "flex", flexDirection: "column", gap: 2 }}>
+            <TextField
+              label="Reason"
+              multiline
+              rows={3}
+              fullWidth
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Enter reason for suspension..."
+            />
+            <FormControl fullWidth>
+              <InputLabel>Violation Type</InputLabel>
+              <Select
+                value={violationType}
+                label="Violation Type"
+                onChange={(e) => setViolationType(e.target.value as ViolationType)}
+              >
+                {VIOLATION_TYPE_OPTIONS.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <TextField
+              label="Duration (Hours)"
+              type="number"
+              fullWidth
+              value={suspendHours}
+              onChange={(e) => setSuspendHours(parseInt(e.target.value, 10))}
+              slotProps={{ htmlInput: { min: 1 } }}
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => { setSuspendDialogOpen(false); resetDialog(); }}>Cancel</Button>
+          <Button
+            variant="contained"
+            color="warning"
+            onClick={handleSuspend}
+            disabled={!reason || actionLoading}
+          >
+            Suspend
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete Dialog */}
+      <Dialog open={deleteDialogOpen} onClose={() => { setDeleteDialogOpen(false); resetDialog(); }} maxWidth="sm" fullWidth>
+        <DialogTitle>Delete User Permanently</DialogTitle>
+        <DialogContent>
+          <Box sx={{ pt: 2, display: "flex", flexDirection: "column", gap: 2 }}>
+            <Typography color="error" sx={{ mb: 1 }}>
+              Warning: This action cannot be undone. All user data will be permanently deleted.
+            </Typography>
+            <TextField
+              label="Reason"
+              multiline
+              rows={3}
+              fullWidth
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Enter reason for deletion..."
+            />
+            <FormControl fullWidth>
+              <InputLabel>Violation Type</InputLabel>
+              <Select
+                value={violationType}
+                label="Violation Type"
+                onChange={(e) => setViolationType(e.target.value as ViolationType)}
+              >
+                {VIOLATION_TYPE_OPTIONS.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => { setDeleteDialogOpen(false); resetDialog(); }}>Cancel</Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleDelete}
+            disabled={!reason || actionLoading}
+          >
+            Delete Permanently
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

@@ -16,8 +16,10 @@ import type {
 const BASE_PATH = "/admin";
 
 export const adminApi = {
+  // Authors
   getAuthors: () => axiosInstance.get<AdminAuthor[]>(`${BASE_PATH}/authors`),
 
+  // Posts
   getPosts: () => axiosInstance.get<AdminPost[]>(`${BASE_PATH}/posts`),
 
   softDeletePost: (postId: string, payload: SoftDeletePostPayload) =>
@@ -32,6 +34,7 @@ export const adminApi = {
       params: payload,
     }),
 
+  // Audit Logs
   getAuditLogs: (params?: {
     action_filter?: string;
     violation_filter?: string;
@@ -39,6 +42,7 @@ export const adminApi = {
     skip?: number;
   }) => axiosInstance.get<AuditLog[]>(`${BASE_PATH}/audit-logs`, { params }),
 
+  // Reports
   getReports: (params?: { status?: string }) =>
     axiosInstance.get<AdminReport[]>(`${BASE_PATH}/reports`, { params }),
 
@@ -54,11 +58,13 @@ export const adminApi = {
       payload
     ),
 
+  // Comments
   deleteComment: (commentId: string, payload: DeleteCommentPayload) =>
-    axiosInstance.delete<{ message: string}>(`${BASE_PATH}/comments/${commentId}`, {
+    axiosInstance.delete<{ message: string }>(`${BASE_PATH}/comments/${commentId}`, {
       params: payload,
     }),
 
+  // Users
   suspendUser: (userId: string, payload: SuspendUserPayload) =>
     axiosInstance.post<{ message: string }>(
       `${BASE_PATH}/users/${userId}/suspend`,

@@ -80,14 +80,14 @@ export const adminService = {
       this.getAuthors(),
       this.getPosts(),
       this.getReports({ status: "PENDING" }),
-      this.getAuditLogs({ limit: 100 }),
+      this.getAuditLogs({ limit: 1 }),
     ]);
 
     return {
       totalAuthors: authors.length,
       totalPosts: posts.filter((p) => !p.is_deleted).length,
       pendingReports: reports.length,
-      auditLogs: auditLogs.length,
+      totalAuditLogs: auditLogs.length,
     };
   },
 };

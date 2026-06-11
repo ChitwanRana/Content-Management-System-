@@ -1,3 +1,4 @@
+import { useEffect, useState, useCallback } from "react";
 import {
   Box,
   Typography,
@@ -7,53 +8,54 @@ import {
   Chip,
   IconButton,
   useTheme,
-  TextField,
-  InputAdornment,
-  Grid,
+  alpha,
   Menu,
   MenuItem,
   ListItemIcon,
   ListItemText,
-  alpha,
-  Stack,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  Grid,
+  Skeleton,
 } from "@mui/material";
-
 import {
   Person,
-  Email,
-  Schedule,
   MoreVert,
-  Search,
-  AdminPanelSettings,
   Block,
   Delete,
-  CheckCircle,
+  Email,
+  Schedule,
   Warning,
+  CheckCircle,
 } from "@mui/icons-material";
-
-import { useEffect, useState, useCallback } from "react";
-
 import { adminService } from "../../services/adminService";
-import type { AdminAuthor } from "../../types/admin.types";
-import SuspendUserDialog from "../../components/admin/SuspendUserDialog";
-import DeleteUserDialog from "../../components/admin/DeleteUserDialog";
+import type { AdminAuthor, ViolationType } from "../../types/admin.types";
+import { VIOLATION_TYPE_OPTIONS } from "../../types/admin.types";
 
 export default function AuthorsPage() {
   const theme = useTheme();
   const [authors, setAuthors] = useState<AdminAuthor[]>([]);
-  const [filteredAuthors, setFilteredAuthors] = useState<AdminAuthor[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedAuthor, setSelectedAuthor] = useState<AdminAuthor | null>(null);
   const [suspendDialogOpen, setSuspendDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [violationType, setViolationType] = useState<ViolationType>("NONE");
+  const [suspendHours, setSuspendHours] = useState(24);
+  const [actionLoading, setActionLoading] = useState(false);
 
   const loadAuthors = useCallback(async () => {
     try {
       const data = await adminService.getAuthors();
       setAuthors(data);
-      setFilteredAuthors(data);
     } catch (error) {
       console.error("Failed to load authors:", error);
     } finally {
@@ -65,15 +67,6 @@ export default function AuthorsPage() {
     loadAuthors();
   }, [loadAuthors]);
 
-  useEffect(() => {
-    const filtered = authors.filter(
-      (author) =>
-        author.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        author.email.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-    setFilteredAuthors(filtered);
-  }, [searchQuery, authors]);
-
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, author: AdminAuthor) => {
     setAnchorEl(event.currentTarget);
     setSelectedAuthor(author);
@@ -84,34 +77,84 @@ export default function AuthorsPage() {
     setSelectedAuthor(null);
   };
 
-  const handleSuspendClick = () => {
-    handleMenuClose();
-    setSuspendDialogOpen(true);
+  const handleSuspend = async () => {
+    if (!selectedAuthor) return;
+    setActionLoading(true);
+    try {
+      await adminService.suspendUser(selectedAuthor.id, {
+        reason,
+        violation_type: violationType,
+        hours: suspendHours,
+      });
+      setSuspendDialogOpen(false);
+      resetDialog();
+      loadAuthors();
+    } catch (error) {
+      console.error("Failed to suspend user:", error);
+    } finally {
+      setActionLoading(false);
+    }
   };
 
-  const handleDeleteClick = () => {
-    handleMenuClose();
-    setDeleteDialogOpen(true);
+  const handleDelete = async () => {
+    if (!selectedAuthor) return;
+    setActionLoading(true);
+    try {
+      await adminService.deleteUser(selectedAuthor.id, {
+        reason,
+        violation_type: violationType,
+      });
+      setDeleteDialogOpen(false);
+      resetDialog();
+      loadAuthors();
+    } catch (error) {
+      console.error("Failed to delete user:", error);
+    } finally {
+      setActionLoading(false);
+    }
   };
 
-  const handleActionComplete = () => {
-    loadAuthors();
+  const resetDialog = () => {
+    setReason("");
+    setViolationType("NONE");
+    setSuspendHours(24);
+    setSelectedAuthor(null);
   };
 
-  const getStatusColor = (author: AdminAuthor) => {
-    if (author.is_suspended) return "error";
-    if (author.is_active) return "success";
-    return "default";
-  };
-
-  const getStatusLabel = (author: AdminAuthor) => {
-    if (author.is_suspended) return "Suspended";
-    if (author.is_active) return "Active";
-    return "Inactive";
+  const getStatusChip = (author: AdminAuthor) => {
+    if (author.is_suspended) {
+      return (
+        <Chip
+          size="small"
+          icon={<Warning />}
+          label="Suspended"
+          color="error"
+          sx={{ fontWeight: 600 }}
+        />
+      );
+    }
+    if (author.is_active) {
+      return (
+        <Chip
+          size="small"
+          icon={<CheckCircle />}
+          label="Active"
+          color="success"
+          sx={{ fontWeight: 600 }}
+        />
+      );
+    }
+    return (
+      <Chip
+        size="small"
+        label="Inactive"
+        sx={{ fontWeight: 600 }}
+      />
+    );
   };
 
   return (
-    <Box sx={{ maxWidth: "1400px", mx: "auto" }}>
+    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
       <Box sx={{ mb: 4 }}>
         <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
           Authors Management
@@ -121,38 +164,23 @@ export default function AuthorsPage() {
         </Typography>
       </Box>
 
-      <Card sx={{ mb: 3, borderRadius: 3 }}>
-        <CardContent sx={{ p: 3 }}>
-          <TextField
-            placeholder="Search authors by name or email..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Search />
-                  </InputAdornment>
-                ),
-              },
-            }}
-            sx={{ maxWidth: 500 }}
-          />
-        </CardContent>
-      </Card>
-
       {loading ? (
-        <Typography>Loading...</Typography>
+        <Grid container spacing={3}>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
+              <Skeleton variant="rounded" height={200} sx={{ borderRadius: 3 }} />
+            </Grid>
+          ))}
+        </Grid>
       ) : (
         <Grid container spacing={3}>
-          {filteredAuthors.map((author) => (
+          {authors.map((author) => (
             <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={author.id}>
               <Card
                 sx={{
                   borderRadius: 3,
-                  border: `1px solid ${theme.palette.divider}`,
-                  transition: "all 0.3s",
-                  height: "100%",
+                  border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+                  transition: "all 0.3s ease",
                   "&:hover": {
                     borderColor: theme.palette.primary.main,
                     boxShadow: `0 8px 24px ${alpha(theme.palette.primary.main, 0.15)}`,
@@ -160,19 +188,14 @@ export default function AuthorsPage() {
                 }}
               >
                 <CardContent sx={{ p: 3 }}>
-                  <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", mb: 2 }}>
+                  <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 2 }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                       <Avatar
                         sx={{
-                          width: 56,
-                          height: 56,
-                          bgcolor: author.role === "admin" 
-                            ? alpha(theme.palette.primary.main, 0.1)
-                            : alpha(theme.palette.secondary.main, 0.1),
-                          color: author.role === "admin" 
-                            ? theme.palette.primary.main
-                            : theme.palette.secondary.main,
-                          fontSize: "1.5rem",
+                          width: 48,
+                          height: 48,
+                          bgcolor: alpha(theme.palette.primary.main, 0.1),
+                          color: theme.palette.primary.main,
                           fontWeight: 700,
                         }}
                       >
@@ -190,39 +213,31 @@ export default function AuthorsPage() {
                         </Box>
                       </Box>
                     </Box>
-                    {author.role === "author" && (
-                      <IconButton
-                        size="small"
-                        onClick={(e) => handleMenuOpen(e, author)}
-                      >
-                        <MoreVert />
-                      </IconButton>
-                    )}
+                    <IconButton
+                      size="small"
+                      onClick={(e) => handleMenuOpen(e, author)}
+                      sx={{ color: "text.secondary" }}
+                    >
+                      <MoreVert />
+                    </IconButton>
                   </Box>
 
-                  <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+                  <Box sx={{ display: "flex", gap: 1, mb: 2 }}>
+                    {getStatusChip(author)}
                     <Chip
+                      size="small"
+                      icon={<Person />}
                       label={author.role}
-                      size="small"
-                      color={author.role === "admin" ? "primary" : "default"}
-                      icon={author.role === "admin" ? <AdminPanelSettings /> : <Person />}
                       sx={{ fontWeight: 600 }}
                     />
-                    <Chip
-                      label={getStatusLabel(author)}
-                      size="small"
-                      color={getStatusColor(author)}
-                      icon={author.is_suspended ? <Warning /> : <CheckCircle />}
-                      sx={{ fontWeight: 600 }}
-                    />
-                  </Stack>
+                  </Box>
 
                   {author.is_suspended && author.suspended_until && (
                     <Box
                       sx={{
                         p: 1.5,
                         borderRadius: 2,
-                        background: alpha(theme.palette.error.main, 0.1),
+                        bgcolor: alpha(theme.palette.error.main, 0.1),
                         mb: 2,
                       }}
                     >
@@ -232,7 +247,7 @@ export default function AuthorsPage() {
                     </Box>
                   )}
 
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "text.secondary" }}>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "text.secondary" }}>
                     <Schedule sx={{ fontSize: 16 }} />
                     <Typography variant="caption">
                       Joined {new Date(author.created_at).toLocaleDateString()}
@@ -252,13 +267,13 @@ export default function AuthorsPage() {
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
       >
-        <MenuItem onClick={handleSuspendClick}>
+        <MenuItem onClick={() => { setSuspendDialogOpen(true); handleMenuClose(); }}>
           <ListItemIcon>
             <Block color="warning" />
           </ListItemIcon>
           <ListItemText>Suspend User</ListItemText>
         </MenuItem>
-        <MenuItem onClick={handleDeleteClick} sx={{ color: "error.main" }}>
+        <MenuItem onClick={() => { setDeleteDialogOpen(true); handleMenuClose(); }} sx={{ color: "error.main" }}>
           <ListItemIcon>
             <Delete color="error" />
           </ListItemIcon>
@@ -266,24 +281,102 @@ export default function AuthorsPage() {
         </MenuItem>
       </Menu>
 
-      {selectedAuthor && (
-        <>
-          <SuspendUserDialog
-            open={suspendDialogOpen}
-            onClose={() => setSuspendDialogOpen(false)}
-            userId={selectedAuthor.id}
-            userName={selectedAuthor.name || selectedAuthor.email}
-            onComplete={handleActionComplete}
-          />
-          <DeleteUserDialog
-            open={deleteDialogOpen}
-            onClose={() => setDeleteDialogOpen(false)}
-            userId={selectedAuthor.id}
-            userName={selectedAuthor.name || selectedAuthor.email}
-            onComplete={handleActionComplete}
-          />
-        </>
-      )}
+      {/* Suspend Dialog */}
+      <Dialog open={suspendDialogOpen} onClose={() => { setSuspendDialogOpen(false); resetDialog(); }} maxWidth="sm" fullWidth>
+        <DialogTitle>Suspend User</DialogTitle>
+        <DialogContent>
+          <Box sx={{ pt: 2, display: "flex", flexDirection: "column", gap: 2 }}>
+            <TextField
+              label="Reason"
+              multiline
+              rows={3}
+              fullWidth
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Enter reason for suspension..."
+            />
+            <FormControl fullWidth>
+              <InputLabel>Violation Type</InputLabel>
+              <Select
+                value={violationType}
+                label="Violation Type"
+                onChange={(e) => setViolationType(e.target.value as ViolationType)}
+              >
+                {VIOLATION_TYPE_OPTIONS.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <TextField
+              label="Duration (Hours)"
+              type="number"
+              fullWidth
+              value={suspendHours}
+              onChange={(e) => setSuspendHours(parseInt(e.target.value, 10))}
+              slotProps={{ htmlInput: { min: 1 } }}
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => { setSuspendDialogOpen(false); resetDialog(); }}>Cancel</Button>
+          <Button
+            variant="contained"
+            color="warning"
+            onClick={handleSuspend}
+            disabled={!reason || actionLoading}
+          >
+            Suspend
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete Dialog */}
+      <Dialog open={deleteDialogOpen} onClose={() => { setDeleteDialogOpen(false); resetDialog(); }} maxWidth="sm" fullWidth>
+        <DialogTitle>Delete User Permanently</DialogTitle>
+        <DialogContent>
+          <Box sx={{ pt: 2, display: "flex", flexDirection: "column", gap: 2 }}>
+            <Typography color="error" sx={{ mb: 1 }}>
+              Warning: This action cannot be undone. All user data will be permanently deleted.
+            </Typography>
+            <TextField
+              label="Reason"
+              multiline
+              rows={3}
+              fullWidth
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Enter reason for deletion..."
+            />
+            <FormControl fullWidth>
+              <InputLabel>Violation Type</InputLabel>
+              <Select
+                value={violationType}
+                label="Violation Type"
+                onChange={(e) => setViolationType(e.target.value as ViolationType)}
+              >
+                {VIOLATION_TYPE_OPTIONS.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => { setDeleteDialogOpen(false); resetDialog(); }}>Cancel</Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleDelete}
+            disabled={!reason || actionLoading}
+          >
+            Delete Permanently
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
