@@ -1,10 +1,11 @@
 from typing import List, Optional
 from uuid import UUID
 from datetime import datetime, timezone
+from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 from app.models.cms import Post, Category, Tag
 from app.models.auth import User
-
+from app.models.interaction import (Comment, PostLike)
 
 class CMSRepo:
 
@@ -45,7 +46,7 @@ class CMSRepo:
             .options(
                 joinedload(Post.categories),
                 joinedload(Post.tags),
-                joinedload(Post.author)
+                joinedload(Post.author).joinedload(User.profile)
             )
             .filter(Post.id == post_id, Post.is_deleted == False)
             .first()
@@ -115,7 +116,9 @@ class CMSRepo:
             query
             .options(
                 joinedload(Post.categories),
-                joinedload(Post.tags)
+                joinedload(Post.tags),
+                joinedload(Post.author).joinedload(User.profile)
+
             )
             .offset(skip)
             .limit(limit)
@@ -143,3 +146,105 @@ class CMSRepo:
         db.refresh(post)
 
         return post
+    
+    def list_posts_with_stats(
+    self,
+    db: Session,
+    skip: int = 0,
+    limit: int = 10,
+    author_id: Optional[UUID] = None,
+    status: Optional[str] = None,
+    sort: str = "latest"
+):
+        query = (
+        db.query( Post, func.count(func.distinct(PostLike.user_id)).label("like_count"),
+                        func.count(func.distinct(Comment.id)).label("comment_count"),
+        )
+        .outerjoin(
+            PostLike,
+            PostLike.post_id == Post.id,
+        )
+        .outerjoin(
+            Comment,
+            Comment.post_id == Post.id,
+        )
+        .filter(
+            Post.is_deleted == False
+        )
+    )
+
+        if author_id:
+            query = query.filter(
+            Post.author_id == author_id
+        )
+
+        if status:
+            query = query.filter(
+            Post.status == status
+        )
+        
+        query = query.group_by(
+            Post.id
+        )
+
+        if sort == "likes":
+            query = query.order_by(
+                func.count(
+                    func.distinct(
+                        PostLike.user_id
+                    )
+                ).desc()
+            )
+
+        elif sort=="comments":
+            query=query.order_by(
+                func.count(
+                    func.distinct(
+                        Comment.id
+                    )
+                ).desc()
+            )    
+
+        elif sort=="popular":
+            query=query.order_by(
+                (
+                func.count(
+                    func.distinct(
+                        PostLike.user_id
+                    )
+                )*2
+                +
+                func.count(
+                    func.distinct(
+                        Comment.id
+                    )
+                )*4
+            ).desc()
+        )
+        
+        else:
+            query = query.order_by(
+                Post.published_at.desc()
+            )
+        
+        return (
+            query
+            .options(
+                joinedload(
+                    Post.categories
+                ),
+
+                joinedload(
+                    Post.tags
+                ),
+
+                joinedload(
+                    Post.author
+                ).joinedload(
+                    User.profile
+                ),
+            )        
+            .offset(skip)
+            .limit(limit)    
+            .all()    
+    )

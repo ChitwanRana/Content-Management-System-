@@ -1,5 +1,3 @@
-// src/App.tsx
-
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import AuthLayout from "./layouts/AuthLayout";
@@ -28,6 +26,7 @@ import ProfilePage from "./pages/author/ProfilePage";
 import SettingsPage from "./pages/author/SettingsPage";
 import PostEditorPage from "./pages/author/PostEditorPage";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import PostDetailPage from "./components/cms/feed/PostDetailPage";
 
 export default function App() {
   return (
@@ -36,7 +35,6 @@ export default function App() {
         {/* PUBLIC */}
         <Route path="/" element={<LandingPage />} />
 
-        {/* AUTH */}
         {/* AUTH (Restricted to non-logged in users only) */}
         <Route
           element={
@@ -71,25 +69,18 @@ export default function App() {
           }
         >
           <Route index element={<Navigate to="workspace" replace />} />
-
           <Route path="workspace" element={<WorkspacePage />} />
           <Route path="workspace/editor" element={<PostEditorPage />} />
           <Route path="workspace/editor/:postId" element={<PostEditorPage />} />
           <Route path="my-content" element={<MyContentPage />} />
-
           <Route path="drafts" element={<DraftsPage />} />
-
-          <Route path="feed" element={<FeedPage />} />
-
           <Route path="categories" element={<CategoriesPage />} />
-
           <Route path="media" element={<MediaLibraryPage />} />
-
           <Route path="notifications" element={<NotificationsPage />} />
-
           <Route path="profile" element={<ProfilePage />} />
-
           <Route path="settings" element={<SettingsPage />} />
+          <Route path="feed" element={<FeedPage/>}/>
+          <Route path="posts/:postId" element={<PostDetailPage/>}/>
         </Route>
 
         {/* ADMIN */}

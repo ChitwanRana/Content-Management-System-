@@ -65,6 +65,12 @@ export interface Post {
   updated_at: string;
   is_deleted: boolean;
 
+  author_name: string;
+  author_avatar?: string|null;
+  like_count?:number;
+  comment_count?:number;
+  is_liked_by_me?:boolean
+
 }
 
 export interface CreatePostPayload {

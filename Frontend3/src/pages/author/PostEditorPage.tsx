@@ -7,21 +7,22 @@ import {
   Typography,
   Autocomplete,
   Chip,
+  Tabs,
+  Tab,
 } from "@mui/material";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { useNavigate, useParams } from "react-router-dom";
 
 import toast from "react-hot-toast";
 
 import BuilderCanvas from "../../components/cms/builder/BuilderCanvas";
+import PreviewPanel from "../../components/cms/render/PreviewPanel";
 
 import { cmsService } from "../../services/cmsService";
 
 import type { Category, Tag, Section, Template } from "../../types/cms.types";
-
-const LOCAL_STORAGE_KEY = "cms-unsaved-post";
 
 export default function PostEditorPage() {
   const navigate = useNavigate();
@@ -29,6 +30,11 @@ export default function PostEditorPage() {
   const { postId } = useParams<{
     postId: string;
   }>();
+
+  const storageKey = useMemo(
+    () => (postId ? `cms-post-${postId}` : "cms-unsaved-post"),
+    [postId],
+  );
 
   const [title, setTitle] = useState("");
 
@@ -50,6 +56,10 @@ export default function PostEditorPage() {
 
   const [tags, setTags] = useState<Tag[]>([]);
 
+  const [activeTab, setActiveTab] = useState(0);
+
+  const [initialized, setInitialized] = useState(false);
+
   useEffect(() => {
     const loadTaxonomy = async () => {
       try {
@@ -70,78 +80,89 @@ export default function PostEditorPage() {
   }, []);
 
   useEffect(() => {
-    if (postId) {
-      return;
-    }
+    const loadEditor = async () => {
+      try {
+        const localData = localStorage.getItem(storageKey);
 
-    const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (localData) {
+          const parsed = JSON.parse(localData);
 
-    if (!cached) {
-      return;
-    }
+          setTitle(parsed.title ?? "");
 
-    try {
-      const parsed = JSON.parse(cached);
+          setSections(parsed.sections ?? []);
 
-      setTitle(parsed.title ?? "");
+          setCategoryIds(parsed.categoryIds ?? []);
 
-      setSections(parsed.sections ?? []);
+          setTagNames(parsed.tagNames ?? []);
 
-      setCategoryIds(parsed.categoryIds ?? []);
+          if (parsed.template) {
+            setSelectedTemplate(parsed.template);
+          }
 
-      setTagNames(parsed.tagNames ?? []);
-    } catch {
-      localStorage.removeItem(LOCAL_STORAGE_KEY);
-    }
-  }, [postId]);
+          setInitialized(true);
+
+          return;
+        }
+
+        if (postId) {
+          const post = await cmsService.getPost(postId);
+
+          setTitle(post.title);
+
+          setSections(post.content ?? []);
+
+          setCategoryIds(post.categories?.map((category) => category.id) ?? []);
+
+          setTagNames(post.tags?.map((tag) => tag.name) ?? []);
+
+          if (post.template_id) {
+            const template = await cmsService.getTemplate(post.template_id);
+
+            setSelectedTemplate(template);
+
+            sessionStorage.setItem(
+              "selectedTemplate",
+              JSON.stringify(template),
+            );
+          }
+        }
+
+        setInitialized(true);
+      } catch {
+        toast.error("Failed to load draft");
+
+        setInitialized(true);
+      }
+    };
+
+    void loadEditor();
+  }, [postId, storageKey]);
 
   useEffect(() => {
-    if (postId) {
+    if (!initialized) {
       return;
     }
 
     localStorage.setItem(
-      LOCAL_STORAGE_KEY,
+      storageKey,
       JSON.stringify({
         title,
         sections,
         categoryIds,
         tagNames,
+        template: selectedTemplate,
+        updatedAt: Date.now(),
       }),
     );
-  }, [title, sections, categoryIds, tagNames, postId]);
-
-  useEffect(() => {
-    if (!postId) {
-      return;
-    }
-
-    const loadDraft = async () => {
-      try {
-        const post = await cmsService.getPost(postId);
-
-        setTitle(post.title);
-
-        setSections(post.content ?? []);
-
-        setCategoryIds(post.categories?.map((category) => category.id) ?? []);
-
-        setTagNames(post.tags?.map((tag) => tag.name) ?? []);
-
-        if (post.template_id) {
-          const template = await cmsService.getTemplate(post.template_id);
-
-          setSelectedTemplate(template);
-
-          sessionStorage.setItem("selectedTemplate", JSON.stringify(template));
-        }
-      } catch {
-        toast.error("Failed to load draft");
-      }
-    };
-
-    void loadDraft();
-  }, [postId]);
+  }, [
+    initialized,
+    storageKey,
+    title,
+    sections,
+    categoryIds,
+    tagNames,
+    selectedTemplate,
+  ]);
 
   const handleSaveDraft = async (): Promise<boolean> => {
     if (title.trim().length < 5) {
@@ -168,7 +189,13 @@ export default function PostEditorPage() {
       if (!postId) {
         const post = await cmsService.createPost(payload);
 
-        localStorage.removeItem(LOCAL_STORAGE_KEY);
+        const existing = localStorage.getItem(storageKey);
+
+        if (existing) {
+          localStorage.setItem(`cms-post-${post.id}`, existing);
+
+          localStorage.removeItem("cms-unsaved-post");
+        }
 
         toast.success("Draft created");
 
@@ -209,7 +236,7 @@ export default function PostEditorPage() {
     try {
       await cmsService.publishPost(postId);
 
-      localStorage.removeItem(LOCAL_STORAGE_KEY);
+      localStorage.removeItem(storageKey);
 
       sessionStorage.removeItem("selectedTemplate");
 
@@ -223,7 +250,7 @@ export default function PostEditorPage() {
     }
   };
 
-  if (!selectedTemplate && !postId) {
+  if (!selectedTemplate && !postId && initialized) {
     return (
       <Box p={4}>
         <Typography>No template selected.</Typography>
@@ -252,6 +279,11 @@ export default function PostEditorPage() {
           {postId && (
             <Typography color="text.secondary">Draft ID: {postId}</Typography>
           )}
+
+          <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)}>
+            <Tab label="Editor" />
+            <Tab label="Preview" />
+          </Tabs>
 
           <TextField
             fullWidth
@@ -286,11 +318,11 @@ export default function PostEditorPage() {
             freeSolo
             options={tags.map((tag) => tag.name)}
             value={tagNames}
-            onChange={(_, value) => setTagNames(value)}
+            onChange={(_, value) => setTagNames(value as string[])}
             renderTags={(value, getTagProps) =>
               value.map((option, index) => (
                 <Chip
-                  key={option}
+                  key={`${option}-${index}`}
                   label={option}
                   {...getTagProps({
                     index,
@@ -301,13 +333,17 @@ export default function PostEditorPage() {
             renderInput={(params) => <TextField {...params} label="Tags" />}
           />
 
-          {selectedTemplate && (
+          {activeTab === 0 && selectedTemplate && (
             <BuilderCanvas
               sections={sections}
               template={selectedTemplate}
               postId={postId ?? null}
               onChange={setSections}
             />
+          )}
+
+          {activeTab === 1 && (
+            <PreviewPanel title={title} sections={sections} />
           )}
 
           <Stack direction="row" spacing={2}>

@@ -1,0 +1,219 @@
+import {
+  Avatar,
+  Box,
+  Button,
+  CircularProgress,
+  Paper,
+  Stack,
+  Typography,
+} from "@mui/material";
+
+import FavoriteIcon from "@mui/icons-material/Favorite";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import ChatBubbleOutline from "@mui/icons-material/ChatBubbleOutlineOutlined";
+import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
+
+import { useEffect, useState } from "react";
+
+import { useParams } from "react-router-dom";
+import toast from "react-hot-toast";
+import PostRenderer from "../render/PostRenderer";
+import CommentSection from "./CommentSection";
+import ReportDialog from "./ReportDialog";
+import { cmsService } from "../../../services/cmsService";
+import { interactionService } from "../../../services/interactionService";
+import type { Comment } from "../../../types/interaction.types";
+import type { Post } from "../../../types/cms.types";
+
+export default function PostDetailPage() {
+  const { postId } = useParams<{
+    postId: string;
+  }>();
+
+  const [loading, setLoading] = useState(true);
+
+  const [post, setPost] = useState<Post | null>(null);
+
+  const [reportOpen, setReportOpen] = useState(false);
+
+  const [reportTarget, setReportTarget] = useState<{
+    targetType: "POST" | "COMMENT";
+
+    targetId: string;
+
+    reportedUserId: string;
+  } | null>(null);
+
+  const loadPost = async () => {
+    if (!postId) {
+      return;
+    }
+
+    try {
+      const data = await cmsService.getPost(postId);
+
+      setPost(data);
+    } catch {
+      toast.error("Failed to load post");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadPost();
+  }, [postId]);
+
+  const handleLike = async () => {
+    if (!post || !postId) {
+      return;
+    }
+
+    try {
+      const result = await interactionService.toggleLike(postId);
+
+      setPost({
+        ...post,
+        like_count: result.total_likes,
+        is_liked_by_me: result.is_liked_by_me,
+      });
+    } catch {
+      toast.error("Failed to update like");
+    }
+  };
+
+  const reportPost = () => {
+    if (!post) {
+      return;
+    }
+
+    setReportTarget({
+      targetType: "POST",
+
+      targetId: post.id,
+
+      reportedUserId: post.author_id,
+    });
+
+    setReportOpen(true);
+  };
+
+  const reportComment = (comment: Comment) => {
+    setReportTarget({
+      targetType: "COMMENT",
+
+      targetId: comment.id,
+
+      reportedUserId: comment.user_id,
+    });
+
+    setReportOpen(true);
+  };
+
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" p={8}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (!post) {
+    return (
+      <Box p={4}>
+        <Typography>Post not found</Typography>
+      </Box>
+    );
+  }
+
+  return (
+    <>
+      {reportTarget && (
+        <ReportDialog
+          open={reportOpen}
+          onClose={() => setReportOpen(false)}
+          targetType={reportTarget.targetType}
+          targetId={reportTarget.targetId}
+          reportedUserId={reportTarget.reportedUserId}
+        />
+      )}
+
+      <Box maxWidth={1000} mx="auto" p={4}>
+        <Stack spacing={4}>
+          <Paper
+            sx={{
+              p: 4,
+            }}
+          >
+            <Stack spacing={4}>
+              <Stack direction="row" spacing={2} alignItems="center">
+                <Avatar
+                  src={post.author_avatar ?? undefined}
+                  sx={{
+                    width: 56,
+                    height: 56,
+                  }}
+                >
+                  {post.author_name?.[0]}
+                </Avatar>
+
+                <Stack>
+                  <Typography fontWeight={600} variant="h6">
+                    {post.author_name ?? "Author"}
+                  </Typography>
+
+                  <Typography variant="body2" color="text.secondary">
+                    {new Date(post.created_at).toLocaleString()}
+                  </Typography>
+                </Stack>
+              </Stack>
+
+              <Typography variant="h3">{post.title}</Typography>
+
+              <PostRenderer sections={post.content} />
+
+              <Stack direction="row" spacing={2}>
+                <Button
+                  startIcon={
+                    post.is_liked_by_me ? (
+                      <FavoriteIcon />
+                    ) : (
+                      <FavoriteBorderIcon />
+                    )
+                  }
+                  onClick={handleLike}
+                >
+                  {post.like_count ?? 0}
+                </Button>
+
+                <Button startIcon={<ChatBubbleOutline />}>
+                  {post.comment_count ?? 0}
+                </Button>
+
+                <Button
+                  color="error"
+                  startIcon={<FlagOutlinedIcon />}
+                  onClick={reportPost}
+                >
+                  Report
+                </Button>
+              </Stack>
+            </Stack>
+          </Paper>
+
+          <Paper
+            sx={{
+              p: 4,
+            }}
+          >
+            <Stack spacing={3}>
+              <Typography variant="h5">Comments</Typography>
+
+              <CommentSection postId={post.id} onReport={reportComment} onCommentCreated={loadPost} />
+            </Stack>
+          </Paper>
+        </Stack>
+      </Box>
+    </>
+  );
+}

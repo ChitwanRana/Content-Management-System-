@@ -59,7 +59,7 @@ const menuItems = [
     path: "/app/feed",
   },
   {
-    label: "Categories",
+    label: "Discover",
     icon: <Category />,
     path: "/app/categories",
   },

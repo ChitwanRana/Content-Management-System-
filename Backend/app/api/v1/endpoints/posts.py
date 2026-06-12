@@ -39,14 +39,12 @@ async def get_my_published_posts(
     db: Session = Depends(get_db),
     user = Depends(get_current_user)
 ):
-    posts = db.query(Post)\
-        .filter(
-            Post.author_id == user.id,
-            Post.status == "published"
-        )\
-        .offset(skip)\
-        .limit(limit)\
-        .all()
+    posts = await service.get_my_published(
+        db,
+        user.id,
+        skip,
+        limit
+    )
  
     return {
         "success": True,
@@ -61,14 +59,12 @@ async def get_my_draft_posts(
     db: Session = Depends(get_db),
     user = Depends(get_current_user)
 ):
-    posts = db.query(Post)\
-        .filter(
-            Post.author_id == user.id,
-            Post.status == "draft"
-        )\
-        .offset(skip)\
-        .limit(limit)\
-        .all()
+    posts= await service.get_my_drafts(
+        db,
+        user.id,
+        skip,
+        limit
+    )
  
     return {
         "success": True,
@@ -81,25 +77,27 @@ async def get_my_draft_posts(
 async def list_published_posts(
     skip: int = 0,
     limit: int = 10,
-    db: Session = Depends(get_db)
+    sort: str="latest",
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user)
 ):
-    posts = db.query(Post)\
-        .filter(Post.status == "published")\
-        .offset(skip)\
-        .limit(limit)\
-        .all()
-
+    posts = await service.get_published_posts(
+        db,
+        user.id,
+        skip=skip,
+        limit=limit,
+        sort=sort
+    )
     return {
         "success": True,
         "data": posts,
         "message": "Published posts fetched successfully"
     }
 
-
 @router.get("/{post_id}")
 async def get_post_by_id(
     post_id: UUID,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
     try:
         post = await service.get_post(db, post_id)
@@ -142,7 +140,7 @@ async def hard_delete_post(
     user = Depends(get_current_user)
 ):
     try:
-        await service.delete_post(db, post_id, user)
+        await service.hard_delete_post(db, post_id, user)
         return {
             "success": True,
             "data": {},
@@ -153,7 +151,6 @@ async def hard_delete_post(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"success": False, "error": {"code": "POST_DELETE_FAILED", "message": str(e)}}
         )
-
 
 # PUBLISH POST
 @router.post("/{post_id}/publish")

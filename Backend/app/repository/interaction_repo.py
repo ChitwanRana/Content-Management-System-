@@ -45,5 +45,35 @@ class InteractionRepo:
         db.delete(like)
         db.commit()
 
+    # This is for PostDetailPage (will cause N+1 performance error for FeedPage)
     def count_post_likes(self, db: Session, post_id: UUID) -> int:
         return db.query(PostLike).filter(PostLike.post_id == post_id).count()
+    
+    # This is for PostDetailPage (will cause N+1 performance error for FeedPage)
+    def is_post_liked_by_user(self,db: Session, post_id: UUID, user_id: UUID)-> bool:
+        return (db.query(PostLike).filter(
+            PostLike.post_id==post_id,
+            PostLike.user_id==user_id
+        ).first()
+        is not None)
+    
+    # This is for PostDetailPage (will cause N+1 performance error for FeedPage)
+    def count_post_comments(self,db:Session,post_id: UUID)-> int:
+        return (db.query(Comment).filter(
+            Comment.post_id==post_id
+        ).count()
+        )
+    
+    # This function solves N+1 performance error for FeedPage
+    def get_liked_post_ids(self,db:Session,user_id: UUID)-> set[UUID]:
+        rows = (db.query(
+            PostLike.post_id
+        ).filter(
+            PostLike.user_id == user_id
+        ).all()
+        )
+        return {
+            row.post_id
+            for row in rows
+        }
+

@@ -107,6 +107,11 @@ class PostUpdate(BaseModel):
     tag_names: Optional[List[str]] = None
 
 
+class AuthorSummary(BaseModel):
+    id: UUID
+    name: str
+    avatar_url: str| None=None
+    
 class PostRead(BaseModel):
     id: UUID
     title: str
@@ -120,5 +125,11 @@ class PostRead(BaseModel):
     created_at: datetime
     updated_at: datetime
     is_deleted: bool
+    author_name: str
+    author_avatar: str | None=None
+    like_count: int=0
+    comment_count: int=0
+    is_liked_by_me: bool = False
 
     model_config = ConfigDict(from_attributes=True)
+

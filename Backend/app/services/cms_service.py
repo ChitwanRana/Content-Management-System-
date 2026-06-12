@@ -13,7 +13,7 @@ from app.utils.content_cleaner import clean_content
 from app.services.validators.content_validator import validate_content
 from app.services.validators.template_validator import validate_template_schema
 from app.utils.redis_client import redis_client
-
+from app.repository.interaction_repo import InteractionRepo
 from app.services.notification_service import create_and_send_notification
 from app.utils.websocket_manager import notification_manager
 
@@ -24,6 +24,7 @@ class CMSService:
 
     def __init__(self):
         self.repo = CMSRepo()
+        self.interaction_repo = InteractionRepo()
 
     def _process_dynamic_tags(self, db: Session, tag_names: list[str]) -> list[UUID]:
         if not tag_names:
@@ -61,8 +62,149 @@ class CMSService:
                 tag_ids.append(tag.id)
 
         return tag_ids
+ 
+    # helper for cache_data
+    def _serialize_post(
+        self,
+        db: Session,
+        post: Post,
+        current_user_id: UUID | None = None
+    ) -> dict:
+        profile = None
 
-    #create_post
+        if post.author and hasattr(post.author, "profile"):
+            profile = post.author.profile
+
+        return {
+            "id": str(post.id),
+            "title": post.title,
+            "content": post.content,
+            "status": post.status,
+            "author_id": str(post.author_id),
+            "author_name": profile.name if profile else None,
+            "author_avatar": profile.avatar_url if profile else None,
+            "template_id": str(post.template_id) if post.template_id else None,
+            "categories": [
+                {
+                    "id": str(c.id),
+                    "name": c.name,
+                }
+                for c in post.categories
+            ],
+            "tags": [
+                {
+                    "id": str(t.id),
+                    "name": t.name,
+                }
+                for t in post.tags
+            ],
+            "like_count": self.interaction_repo.count_post_likes(
+                db, 
+                post.id
+            ),
+            "comment_count": self.interaction_repo.count_post_comments(
+                db, 
+                post.id
+            ),
+            "is_liked_by_me": self.interaction_repo.is_post_liked_by_user(
+                db,
+                post.id,
+                current_user_id
+            ) if current_user_id else False,
+            "published_at": post.published_at.isoformat() if post.published_at else None,
+            "created_at": post.created_at.isoformat(),
+            "updated_at": post.updated_at.isoformat(),
+            "is_deleted": getattr(post, "is_deleted", False),
+        }
+
+    #helper for optimization of FeedPage to solve N+1 query problem 
+    def _serialize_post_with_stats(
+        self,
+        post: Post,
+        like_count: int,
+        comment_count: int,
+        liked_post_ids: set[UUID]
+    ):
+        profile = None
+
+        if (
+            post.author and
+            hasattr(
+                post.author,
+                "profile"
+            )
+        ):
+            profile = (
+                post.author.profile
+            )
+
+        return {
+            "id": str(post.id),
+
+            "title": post.title,
+
+            "content": post.content,
+
+            "status": post.status,
+
+            "author_id": str(
+                post.author_id
+            ),
+
+            "template_id": str(
+                post.template_id
+            ),
+
+            "author_name":
+                profile.name
+                if profile
+                else None,
+
+            "author_avatar":
+                profile.avatar_url
+                if profile
+                else None,
+
+            "categories": [
+                {
+                    "id": str(c.id),
+                    "name": c.name,
+                }
+                for c in post.categories
+            ],
+
+            "tags": [
+                {
+                    "id": str(t.id),
+                    "name": t.name,
+                }
+                for t in post.tags
+            ],
+
+            "like_count":
+                like_count,
+
+            "comment_count":
+                comment_count,
+
+            "is_liked_by_me":
+                post.id
+                in liked_post_ids,
+
+            "published_at":
+                post.published_at,
+
+            "created_at":
+                post.created_at,
+
+            "updated_at":
+                post.updated_at,
+
+            "is_deleted":
+                post.is_deleted,
+        }
+
+    # create_post
     async def create_post(
         self,
         db: Session,
@@ -111,15 +253,10 @@ class CMSService:
             raise Exception("Post not found")
 
         # 3. Normalize response (IMPORTANT - Serializes Category & Tag entities)
-        cache_data = {
-            "id": str(post.id),
-            "title": post.title,
-            "content": post.content,
-            "status": post.status,
-            "categories": [{"id": str(c.id), "name": c.name} for c in post.categories],
-            "tags": [{"id": str(t.id), "name": t.name} for t in post.tags],
-            "template_id":str(post.template_id)
-        }
+        cache_data = self._serialize_post(
+            db,
+            post
+        )
 
         # 4. Cache
         await redis_client.client.setex(
@@ -347,3 +484,130 @@ class CMSService:
             author_id=author_id,
             status=status
         )
+    
+    async def get_published_posts(
+        self,
+        db: Session,
+        current_user_id: UUID,
+        skip: int = 0,
+        limit: int = 10,
+        sort: str="latest"
+    ):
+        rows = (
+            self.repo
+            .list_posts_with_stats(
+                db,
+                skip=skip,
+                limit=limit,
+                status="published",
+                sort=sort
+            )
+        )
+
+        liked_post_ids = (
+            self.interaction_repo
+            .get_liked_post_ids(
+                db,
+                current_user_id
+            )
+        )
+
+        result = []
+
+        for (
+            post,
+            like_count,
+            comment_count,
+        ) in rows:
+
+            result.append(
+                self
+                ._serialize_post_with_stats(
+                    post,
+                    like_count,
+                    comment_count,
+                    liked_post_ids,
+                )
+            )
+
+        return result
+    
+    async def get_my_drafts(
+        self,
+        db: Session,
+        current_user_id: UUID,
+        skip: int = 0,
+        limit: int = 10
+    ):
+        rows = (
+            self.repo
+            .list_posts_with_stats(
+                db,
+                skip=skip,
+                limit=limit,
+                author_id=current_user_id,
+                status="draft",
+            )
+        )
+
+        liked_post_ids = (
+            self.interaction_repo
+            .get_liked_post_ids(
+                db,
+                current_user_id
+            )
+        )
+
+        return [
+            self._serialize_post_with_stats(
+                post,
+                like_count,
+                comment_count,
+                liked_post_ids,
+            )
+            for (
+                post,
+                like_count,
+                comment_count,
+            ) in rows
+        ]
+
+    async def get_my_published(
+        self,
+        db: Session,
+        current_user_id: UUID,
+        skip: int = 0,
+        limit: int = 10
+    ):
+        rows = (
+            self.repo
+            .list_posts_with_stats(
+                db,
+                skip=skip,
+                limit=limit,
+                author_id=current_user_id,
+                status="published",
+            )
+        )
+
+        liked_post_ids = (
+            self.interaction_repo
+            .get_liked_post_ids(
+                db,
+                current_user_id
+            )
+        )
+
+        return [
+            self._serialize_post_with_stats(
+                post,
+                like_count,
+                comment_count,
+                liked_post_ids,
+            )
+            for (
+                post,
+                like_count,
+                comment_count,
+            ) in rows
+        ]

@@ -13,7 +13,7 @@ export default function DraftsPage() {
   const loadDrafts = async () => {
     try {
       const data = await cmsService.getMyDrafts();
-
+      console.log("DRAFTS API RESPONSE",data)
       setDrafts(data);
     } catch {
       toast.error("Failed to load drafts");
