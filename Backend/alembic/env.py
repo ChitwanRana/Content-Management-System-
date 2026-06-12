@@ -17,18 +17,15 @@ import app.db.base  # ensures all models are loaded
 config = context.config
 
 # Read DB values from .env
-DB_USER = os.getenv("DB_USER")
-DB_PASSWORD = os.getenv("DB_PASSWORD")
-DB_HOST = os.getenv("DB_HOST")
-DB_PORT = os.getenv("DB_PORT")
-DB_NAME = os.getenv("DB_NAME")
+
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 # 1. Safe encoding for the password (handles @, #, etc.)
 # HarEvs@2k26## becomes HarEvs%402k26%23%23
-safe_password = urllib.parse.quote_plus(DB_PASSWORD) if DB_PASSWORD else ""
+
 
 # 2. Build the SQLAlchemy URL
-DATABASE_URL = f"postgresql://{DB_USER}:{safe_password}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+DATABASE_URL = DATABASE_URL
 
 # 3. Escape '%' for Alembic's internal ConfigParser
 # HarEvs%402k26%23%23 becomes HarEvs%%402k26%%23%%23

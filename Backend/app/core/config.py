@@ -3,12 +3,8 @@ from pydantic import EmailStr
 from typing import Optional
 
 class Settings(BaseSettings):
-    # DB Components
-    DB_USER: str
-    DB_PASSWORD: str
-    DB_HOST: str
-    DB_PORT: int
-    DB_NAME: str
+   
+    DATABASE_URL: str
 
     # SMTP (Gmail)
     SMTP_SERVER: str

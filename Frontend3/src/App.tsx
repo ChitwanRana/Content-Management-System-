@@ -25,8 +25,19 @@ import NotificationsPage from "./pages/author/NotificationsPage";
 import ProfilePage from "./pages/author/ProfilePage";
 import SettingsPage from "./pages/author/SettingsPage";
 import PostEditorPage from "./pages/author/PostEditorPage";
+
+import AdminLayout from "./layouts/AdminLayout";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+
 import PostDetailPage from "./components/cms/feed/PostDetailPage";
+
+import AdminAuthorsPage from "./pages/admin/AuthorsPage";
+import AdminPostsPage from "./pages/admin/PostsPage";
+import AdminReportsPage from "./pages/admin/ReportsPage";
+import AdminAuditLogsPage from "./pages/admin/AuditLogsPage";
+import AdminTemplatesPage from "./pages/admin/TemplatesPage";
+import AdminCategoriesPage from "./pages/admin/CategoriesPage";
+import AdminUserManagementPage from "./pages/admin/UserManagementPage";
 
 export default function App() {
   return (
@@ -86,13 +97,23 @@ export default function App() {
         {/* ADMIN */}
 
         <Route
-          path="/admin/dashboard"
+          path="/admin"
           element={
             <ProtectedRoute requiredRole="admin">
-              <AdminDashboardPage />
+              <AdminLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboardPage />} />
+          <Route path="authors" element={<AdminAuthorsPage />} />
+          <Route path="posts" element={<AdminPostsPage />} />
+          <Route path="reports" element={<AdminReportsPage />} />
+          <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+          <Route path="templates" element={<AdminTemplatesPage />} />
+          <Route path="categories" element={<AdminCategoriesPage />} />
+          <Route path="users" element={<AdminUserManagementPage />} />
+        </Route>
 
         {/* FALLBACK */}
 

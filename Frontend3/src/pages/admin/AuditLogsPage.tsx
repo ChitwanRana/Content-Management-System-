@@ -1,0 +1,209 @@
+import { useEffect, useState, useCallback } from "react";
+import {
+  Box,
+  Typography,
+  Card,
+  Avatar,
+  Chip,
+  useTheme,
+  alpha,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TablePagination,
+  Skeleton,
+} from "@mui/material";
+import {
+  Delete,
+  Block,
+  CheckCircle,
+  Cancel,
+  AdminPanelSettings,
+  Schedule,
+} from "@mui/icons-material";
+import { adminService } from "../../services/adminService";
+import type { AuditLog } from "../../types/admin.types";
+
+export default function AuditLogsPage() {
+  const theme = useTheme();
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+
+  const loadAuditLogs = useCallback(async () => {
+    try {
+      const data = await adminService.getAuditLogs();
+      setAuditLogs(data);
+    } catch (error) {
+      console.error("Failed to load audit logs:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAuditLogs();
+  }, [loadAuditLogs]);
+
+  const handleChangePage = (_event: unknown, newPage: number) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0);
+  };
+
+  const getActionColor = (action: string) => {
+    if (action.includes("DELETE")) return "error";
+    if (action.includes("SUSPEND")) return "warning";
+    if (action.includes("RESOLVE") || action.includes("DISMISS")) return "success";
+    return "primary";
+  };
+
+  const getActionIcon = (action: string) => {
+    if (action.includes("DELETE")) return Delete;
+    if (action.includes("SUSPEND")) return Block;
+    if (action.includes("RESOLVE")) return CheckCircle;
+    if (action.includes("DISMISS")) return Cancel;
+    return AdminPanelSettings;
+  };
+
+  const getActionLabel = (action: string) => {
+    return action.replace(/_/g, " ");
+  };
+
+  return (
+    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
+          Audit Logs
+        </Typography>
+        <Typography variant="body1" color="text.secondary">
+          Track all administrative actions and compliance trail
+        </Typography>
+      </Box>
+
+      {loading ? (
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <Skeleton variant="rounded" height={400} sx={{ borderRadius: 3 }} />
+        </Box>
+      ) : (
+        <Card
+          sx={{
+            borderRadius: 3,
+            border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+          }}
+        >
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell sx={{ fontWeight: 700 }}>Action</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Target</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Violation Type</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Target ID</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Timestamp</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {auditLogs
+                  .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                  .map((log) => {
+                    const ActionIcon = getActionIcon(log.action);
+                    const actionColor = getActionColor(log.action);
+                    const actionBgColor =
+                      actionColor === "error"
+                        ? theme.palette.error.main
+                        : actionColor === "warning"
+                        ? theme.palette.warning.main
+                        : actionColor === "success"
+                        ? theme.palette.success.main
+                        : theme.palette.primary.main;
+                    const actionTextColor =
+                      actionColor === "error"
+                        ? theme.palette.error.main
+                        : actionColor === "warning"
+                        ? theme.palette.warning.main
+                        : actionColor === "success"
+                        ? theme.palette.success.main
+                        : theme.palette.primary.main;
+
+                    return (
+                      <TableRow key={log.id} hover>
+                        <TableCell>
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                            <Avatar
+                              sx={{
+                                width: 36,
+                                height: 36,
+                                bgcolor: alpha(actionBgColor, 0.1),
+                                color: actionTextColor,
+                              }}
+                            >
+                              <ActionIcon fontSize="small" />
+                            </Avatar>
+                            <Chip
+                              label={getActionLabel(log.action)}
+                              size="small"
+                              color={actionColor as "error" | "warning" | "success" | "primary"}
+                              sx={{ fontWeight: 600 }}
+                            />
+                          </Box>
+                        </TableCell>
+                        <TableCell>
+                          <Chip
+                            label={log.target_type}
+                            size="small"
+                            variant="outlined"
+                            sx={{ fontWeight: 600 }}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          {log.violation_type ? (
+                            <Typography variant="body2">
+                              {log.violation_type.replace(/_/g, " ")}
+                            </Typography>
+                          ) : (
+                            <Typography variant="body2" color="text.secondary">
+                              N/A
+                            </Typography>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="body2" sx={{ fontFamily: "monospace" }}>
+                            {log.target_id ? log.target_id.substring(0, 8) + "..." : "N/A"}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                            <Schedule sx={{ fontSize: 16, color: "text.secondary" }} />
+                            <Typography variant="body2" color="text.secondary">
+                              {new Date(log.created_at).toLocaleString()}
+                            </Typography>
+                          </Box>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+              </TableBody>
+            </Table>
+          </TableContainer>
+          <TablePagination
+            rowsPerPageOptions={[5, 10, 25, 50]}
+            component="div"
+            count={auditLogs.length}
+            rowsPerPage={rowsPerPage}
+            page={page}
+            onPageChange={handleChangePage}
+            onRowsPerPageChange={handleChangeRowsPerPage}
+          />
+        </Card>
+      )}
+    </Box>
+  );
+}

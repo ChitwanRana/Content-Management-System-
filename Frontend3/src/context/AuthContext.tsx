@@ -40,9 +40,12 @@ export function AuthProvider({ children }: Props) {
   };
 
 const logout = async () => {
-  await authService.logout();
-  tokenService.clearTokens?.();
-  setUser(null);
+  try {
+    await authService.logout();
+  } finally {
+    tokenService.clearTokens();
+    setUser(null);
+  }
 };
 
 const restoreSession = async () => {
@@ -50,7 +53,6 @@ const restoreSession = async () => {
     const accessToken = tokenService.getAccessToken();
     const refreshToken = tokenService.getRefreshToken();
 
-    // ✅ FIX: prevent useless API calls
     if (!accessToken && !refreshToken) {
       console.log("No tokens → skip restoreSession");
       return;
@@ -61,7 +63,7 @@ const restoreSession = async () => {
   } catch (error) {
     console.log("Restore session failed → clearing auth");
 
-    tokenService.clearTokens?.();
+    tokenService.clearTokens();
     setUser(null);
   }
 };
