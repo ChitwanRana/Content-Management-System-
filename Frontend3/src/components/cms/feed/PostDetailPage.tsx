@@ -6,12 +6,15 @@ import {
   Paper,
   Stack,
   Typography,
+  Divider,
 } from "@mui/material";
 
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import ChatBubbleOutline from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import QuestionAnswerIcon from "@mui/icons-material/QuestionAnswer";
 
 import { useEffect, useState } from "react";
 
@@ -20,6 +23,8 @@ import toast from "react-hot-toast";
 import PostRenderer from "../render/PostRenderer";
 import CommentSection from "./CommentSection";
 import ReportDialog from "./ReportDialog";
+import SummarizeDialog from "./SummarizeDialog";
+import AskQuestionDialog from "./AskQuestionDialog";
 import { cmsService } from "../../../services/cmsService";
 import { interactionService } from "../../../services/interactionService";
 import type { Comment } from "../../../types/interaction.types";
@@ -44,6 +49,9 @@ export default function PostDetailPage() {
     reportedUserId: string;
   } | null>(null);
 
+  const [summarizeOpen, setSummarizeOpen] = useState(false);
+  const [askQuestionOpen, setAskQuestionOpen] = useState(false);
+
   const loadPost = async () => {
     if (!postId) {
       return;
@@ -61,6 +69,7 @@ export default function PostDetailPage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadPost();
   }, [postId]);
 
@@ -138,6 +147,20 @@ export default function PostDetailPage() {
         />
       )}
 
+      <SummarizeDialog
+        open={summarizeOpen}
+        onClose={() => setSummarizeOpen(false)}
+        postId={post.id}
+        postTitle={post.title}
+      />
+
+      <AskQuestionDialog
+        open={askQuestionOpen}
+        onClose={() => setAskQuestionOpen(false)}
+        postId={post.id}
+        postTitle={post.title}
+      />
+
       <Box maxWidth={1000} mx="auto" p={4}>
         <Stack spacing={4}>
           <Paper
@@ -172,7 +195,9 @@ export default function PostDetailPage() {
 
               <PostRenderer sections={post.content} />
 
-              <Stack direction="row" spacing={2}>
+              <Divider sx={{ my: 2 }} />
+
+              <Stack direction="row" spacing={2} alignItems="center">
                 <Button
                   startIcon={
                     post.is_liked_by_me ? (
@@ -196,6 +221,26 @@ export default function PostDetailPage() {
                   onClick={reportPost}
                 >
                   Report
+                </Button>
+
+                <Box sx={{ flex: 1 }} />
+
+                <Button
+                  variant="outlined"
+                  startIcon={<AutoAwesomeIcon />}
+                  onClick={() => setSummarizeOpen(true)}
+                  sx={{ textTransform: "none", fontWeight: 600 }}
+                >
+                  Summarize
+                </Button>
+
+                <Button
+                  variant="contained"
+                  startIcon={<QuestionAnswerIcon />}
+                  onClick={() => setAskQuestionOpen(true)}
+                  sx={{ textTransform: "none", fontWeight: 600 }}
+                >
+                  Ask Question
                 </Button>
               </Stack>
             </Stack>
