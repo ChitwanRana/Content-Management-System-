@@ -1,18 +1,16 @@
 export interface UserSummary {
   id: string;
   name: string;
-  avatar_url: string | null;
+  avatar_url?: string | null;
+  avatar_id?: string | null;
 }
 
 export interface Comment {
   id: string;
   content: string;
-
   post_id: string;
   user_id: string;
-
   user_detail: UserSummary | null;
-
   created_at: string;
 }
 

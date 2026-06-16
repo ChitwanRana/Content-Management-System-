@@ -11,6 +11,7 @@ import {
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import ChatBubbleOutline from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
+import { getAvatarUrl } from "../../../utils/avatar";
 import { useNavigate } from "react-router-dom";
 import type { Post } from "../../../types/cms.types";
 import PostPreview from "./PostPreview";
@@ -21,7 +22,10 @@ interface Props {
 
 export default function PostCardItem({ post }: Props) {
   const navigate = useNavigate();
-
+  const authorAvatar = getAvatarUrl({
+    avatar_url: post.author_avatar_url,
+    avatar_id: post.author_avatar_id,
+  });
   return (
     <Card
       sx={{
@@ -37,7 +41,7 @@ export default function PostCardItem({ post }: Props) {
       <CardContent sx={{ flexGrow: 1, display: "flex", flexDirection: "column" }}>
         {/* User Profile Header */}
         <Stack direction="row" spacing={2} mb={2} alignItems="center">
-          <Avatar src={post.author_avatar ?? undefined}>
+          <Avatar src={authorAvatar}>
             {post.author_name?.[0]}
           </Avatar>
 

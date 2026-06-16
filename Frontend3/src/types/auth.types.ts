@@ -2,6 +2,7 @@ export type UserRole = "admin" | "author";
 
 export interface Profile {
   name: string;
+  avatar_id: string;
   avatar_url: string | null;
 }
 

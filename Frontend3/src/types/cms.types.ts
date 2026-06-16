@@ -66,7 +66,8 @@ export interface Post {
   is_deleted: boolean;
 
   author_name: string;
-  author_avatar?: string|null;
+  author_avatar_url?: string| null;
+  author_avatar_id?: string| null;
   like_count?:number;
   comment_count?:number;
   is_liked_by_me?:boolean

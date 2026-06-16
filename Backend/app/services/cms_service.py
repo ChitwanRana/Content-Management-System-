@@ -82,7 +82,8 @@ class CMSService:
             "status": post.status,
             "author_id": str(post.author_id),
             "author_name": profile.name if profile else None,
-            "author_avatar": profile.avatar_url if profile else None,
+            "author_avatar_url": profile.avatar_url if profile else None,
+            "author_avatar_id": profile.avatar_id if profile else None,
             "template_id": str(post.template_id) if post.template_id else None,
             "categories": [
                 {
@@ -160,8 +161,13 @@ class CMSService:
                 if profile
                 else None,
 
-            "author_avatar":
+            "author_avatar_url":
                 profile.avatar_url
+                if profile
+                else None,
+            
+            "author_avatar_id":
+                profile.avatar_id
                 if profile
                 else None,
 
@@ -261,7 +267,7 @@ class CMSService:
         # 4. Cache
         await redis_client.client.setex(
             cache_key,
-            300,
+            30, #change it to 300 seconds
             json.dumps(cache_data)
         )
 

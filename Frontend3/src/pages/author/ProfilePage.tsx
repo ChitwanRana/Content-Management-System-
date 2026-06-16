@@ -23,7 +23,6 @@ export default function ProfilePage() {
   return (
     <Box sx={{ p: { xs: 2, md: 4 } }}>
       <Grid container spacing={4}>
-        {/* LEFT SIDE - PROFILE CARD */}
         <Grid size={{ xs: 12, md: 4 }}>
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -95,7 +94,6 @@ export default function ProfilePage() {
         </Grid>
 
 
-        {/* RIGHT SIDE - INFO PANEL */}
         <Grid size={{ xs: 12, md: 8 }}>
           <motion.div
             initial={{ opacity: 0, y: 30 }}

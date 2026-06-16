@@ -21,6 +21,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useThemeMode } from "../../context/ThemeContext";
 import { profileApi } from "../../api/profileApi";
 import { AVATARS } from "../../types/avatar.types";
+import { getAvatarUrl } from "../../utils/avatar";
 
 export default function SettingsPage() {
   const { user } = useAuth();
@@ -47,6 +48,11 @@ export default function SettingsPage() {
     window.location.reload();
     setLoading(false);
   };
+   
+  const previewAvatar = selectedAvatar ? getAvatarUrl({
+    avatar_id: selectedAvatar,
+  }):
+  getAvatarUrl(user?.profile);
 
   return (
     <Box sx={{ p: { xs: 2, md: 4 } }}>
@@ -75,9 +81,11 @@ export default function SettingsPage() {
               {/* PROFILE */}
               <Stack spacing={2} alignItems="center">
                 <Avatar
-                  src={user?.profile?.avatar_url}
+                  src={previewAvatar}
                   sx={{ width: 90, height: 90 }}
-                />
+                >
+                  {user?.profile?.name?.[0]}
+                </Avatar>
 
                 <TextField
                   fullWidth
@@ -221,7 +229,6 @@ export default function SettingsPage() {
   );
 }
 
-/* ✅ REUSABLE STYLE */
 const cardStyle = (theme: any) => ({
   p: 3,
   borderRadius: 4,

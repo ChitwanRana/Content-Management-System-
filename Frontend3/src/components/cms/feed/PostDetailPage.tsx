@@ -14,14 +14,19 @@ import ChatBubbleOutline from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 
 import { useEffect, useState } from "react";
-
 import { useParams } from "react-router-dom";
+
 import toast from "react-hot-toast";
+
 import PostRenderer from "../render/PostRenderer";
 import CommentSection from "./CommentSection";
 import ReportDialog from "./ReportDialog";
+
 import { cmsService } from "../../../services/cmsService";
 import { interactionService } from "../../../services/interactionService";
+
+import { getAvatarUrl } from "../../../utils/avatar";
+
 import type { Comment } from "../../../types/interaction.types";
 import type { Post } from "../../../types/cms.types";
 
@@ -45,6 +50,7 @@ export default function PostDetailPage() {
   } | null>(null);
 
   const loadPost = async () => {
+    console.log(post);
     if (!postId) {
       return;
     }
@@ -125,6 +131,11 @@ export default function PostDetailPage() {
       </Box>
     );
   }
+  
+  const authorAvatar = getAvatarUrl({
+    avatar_url: post.author_avatar_url,
+    avatar_id: post.author_avatar_id,
+  });
 
   return (
     <>
@@ -148,7 +159,7 @@ export default function PostDetailPage() {
             <Stack spacing={4}>
               <Stack direction="row" spacing={2} alignItems="center">
                 <Avatar
-                  src={post.author_avatar ?? undefined}
+                  src={authorAvatar}
                   sx={{
                     width: 56,
                     height: 56,

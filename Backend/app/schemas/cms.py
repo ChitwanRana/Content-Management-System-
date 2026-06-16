@@ -130,6 +130,8 @@ class PostRead(BaseModel):
     like_count: int=0
     comment_count: int=0
     is_liked_by_me: bool = False
+    author_avatar: str| None=None
+    author_id: str | None=None
 
     model_config = ConfigDict(from_attributes=True)
 

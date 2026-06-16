@@ -1,6 +1,7 @@
 import { Avatar, Paper, Stack, Typography, IconButton } from "@mui/material";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import type { Comment } from "../../../types/interaction.types";
+import { getAvatarUrl } from "../../../utils/avatar";
 
 interface Props {
   comment: Comment;
@@ -8,6 +9,12 @@ interface Props {
 }
 
 export default function CommentItem({ comment, onReport }: Props) {
+
+  const authorAvatar = getAvatarUrl({
+    avatar_url: comment.user_detail?.avatar_url,
+    avatar_id: comment.user_detail?.avatar_id,
+  });
+
   return (
     <Paper
       variant="outlined"
@@ -16,7 +23,7 @@ export default function CommentItem({ comment, onReport }: Props) {
       }}
     >
       <Stack direction="row" spacing={2}>
-        <Avatar src={comment.user_detail?.avatar_url ?? undefined}>
+        <Avatar src={authorAvatar}>
           {comment.user_detail?.name?.[0]}
         </Avatar>
 

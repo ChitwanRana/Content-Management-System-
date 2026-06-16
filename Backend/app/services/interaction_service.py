@@ -148,7 +148,8 @@ class InteractionService:
             user_detail = {
                 "id": str(user.id),
                 "name": profile.name,
-                "avatar_url": profile.avatar_url
+                "avatar_url": profile.avatar_url,
+                "avatar_id": profile.avatar_id,
             }
         return {
             "id": comment.id,
