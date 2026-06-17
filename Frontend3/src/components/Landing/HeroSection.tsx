@@ -64,7 +64,7 @@ export default function HeroSection() {
             width: 400,
             height: 400,
             borderRadius: "50%",
-            background: alpha(theme.palette.primary.main, 0.03),
+            background: alpha("#2563eb", 0.03),
             top: `${20 + i * 30}%`,
             left: `${10 + i * 30}%`,
             animation: `pulse ${8 + i * 2}s ease-in-out infinite`,
@@ -101,7 +101,7 @@ export default function HeroSection() {
                         px: 2,
                         py: 1,
                         borderRadius: 100,
-                        background: alpha(theme.palette.primary.main, 0.1),
+                        background: alpha("#2563eb", 0.1),
                         border: `1px solid ${alpha(
                           theme.palette.primary.main,
                           0.2

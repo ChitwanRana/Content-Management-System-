@@ -41,7 +41,7 @@ function StatCard({ title, value, icon: Icon, onClick }: StatCardProps) {
         "&:hover": onClick
           ? {
               borderColor: theme.palette.primary.main,
-              boxShadow: `0 2px 8px ${alpha(theme.palette.primary.main, 0.12)}`,
+              boxShadow: `0 2px 8px ${alpha("#2563eb", 0.12)}`,
             }
           : {},
       }}
@@ -64,7 +64,7 @@ function StatCard({ title, value, icon: Icon, onClick }: StatCardProps) {
             sx={{
               p: 1,
               borderRadius: 1.5,
-              bgcolor: alpha(theme.palette.primary.main, 0.08),
+              bgcolor: alpha("#2563eb", 0.08),
               color: theme.palette.primary.main,
             }}
           >
@@ -172,7 +172,7 @@ export default function AdminDashboardPage() {
               sx={{
                 p: 1.5,
                 borderRadius: 2,
-                bgcolor: alpha(theme.palette.primary.main, 0.08),
+                bgcolor: alpha("#2563eb", 0.08),
                 color: theme.palette.primary.main,
               }}
             >

@@ -234,6 +234,6 @@ const cardStyle = (theme: any) => ({
   borderRadius: 4,
   backdropFilter: "blur(20px)",
   background: alpha(theme.palette.background.paper, 0.9),
-  border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
-  boxShadow: `0 10px 30px ${alpha(theme.palette.primary.main, 0.08)}`,
+  border: `1px solid ${alpha("#2563eb", 0.1)}`,
+  boxShadow: `0 10px 30px ${alpha("#2563eb", 0.08)}`,
 });

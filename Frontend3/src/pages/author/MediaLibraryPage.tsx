@@ -1,10 +1,23 @@
-import { Grid, Card, CardMedia, Box, Typography, CircularProgress } from "@mui/material";
+import {
+  Grid,
+  Card,
+  CardMedia,
+  Box,
+  Typography,
+  alpha,
+  Skeleton,
+} from "@mui/material";
+import {
+  PermMedia,
+  Image,
+  PlayArrow,
+} from "@mui/icons-material";
 import { useEffect, useState } from "react";
 import { mediaService } from "../../services/mediaService";
 
 export default function MediaLibraryPage() {
   const [media, setMedia] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const load = async () => {
@@ -20,67 +33,128 @@ export default function MediaLibraryPage() {
     void load();
   }, []);
 
-  if (loading) {
-    return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="50vh">
-        <CircularProgress />
-      </Box>
-    );
-  }
-
   return (
-    <Box p={4} maxWidth="1200px" mx="auto">
-      <Typography variant="h4" mb={4} fontWeight="bold">
-        Media Library
-      </Typography>
+    <Box>
+      <Box sx={{ mb: 3 }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
+          Media Library
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          {media.length} {media.length === 1 ? "item" : "items"} in your library
+        </Typography>
+      </Box>
 
-      {media.length === 0 ? (
-        <Typography color="text.secondary">No media found in your library.</Typography>
+      {loading ? (
+        <Grid container spacing={1.5}>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={i}>
+              <Skeleton variant="rounded" height={220} sx={{ borderRadius: 2 }} />
+            </Grid>
+          ))}
+        </Grid>
+      ) : media.length === 0 ? (
+        <Card sx={{ borderRadius: 2 }}>
+          <CardMedia sx={{ p: 6, textAlign: "center" }}>
+            <PermMedia sx={{ fontSize: 48, color: "text.secondary", mb: 1.5 }} />
+            <Typography variant="h6" color="text.secondary" sx={{ mb: 0.5 }}>
+              No media yet
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Upload images or videos in the post editor
+            </Typography>
+          </CardMedia>
+        </Card>
       ) : (
-        <Grid container spacing={3}>
+        <Grid container spacing={1.5}>
           {media.map((item) => (
-            <Grid item xs={12} sm={6} md={4} key={item.id}>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={item.id}>
               <Card
-                variant="outlined"
                 sx={{
                   borderRadius: 2,
+                  border: "1px solid",
+                  borderColor: "divider",
                   overflow: "hidden",
-                  height: "100%", // Ensures all cards match height even if content sizes vary
+                  height: "100%",
                   display: "flex",
                   flexDirection: "column",
-                  transition: "transform 0.2s ease, box-shadow 0.2s ease",
+                  transition: "border-color 0.15s ease",
                   "&:hover": {
-                    transform: "translateY(-4px)",
-                    boxShadow: 4,
+                    borderColor: alpha("#2563eb", 0.3),
                   },
                 }}
               >
                 {item.file_type?.startsWith("image") ? (
-                  <CardMedia
-                    component="img"
-                    height="200" // Hardcoded height fixes layout shift and forces loading bounding box
-                    image={item.file_url}
-                    alt="Library asset"
-                    sx={{ 
-                      objectFit: "cover",
-                      backgroundColor: "grey.100" 
-                    }}
-                    onError={(e) => {
-                      // Fallback if the image URL fails to resolve or returns a 403/404
-                      (e.target as HTMLImageElement).src = "https://placehold.co";
-                    }}
-                  />
+                  <Box sx={{ position: "relative", flex: 1, minHeight: 200, bgcolor: "grey.100" }}>
+                    <CardMedia
+                      component="img"
+                      image={item.file_url}
+                      alt="Library asset"
+                      sx={{
+                        width: "100%",
+                        height: 200,
+                        objectFit: "cover",
+                        display: "block",
+                      }}
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = "https://placehold.co/400x200?text=Image";
+                      }}
+                    />
+                    <Box
+                      sx={{
+                        position: "absolute",
+                        top: 8,
+                        left: 8,
+                        px: 1,
+                        py: 0.25,
+                        borderRadius: 1,
+                        bgcolor: alpha("#000", 0.6),
+                        color: "#fff",
+                        fontSize: "0.65rem",
+                        fontWeight: 600,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 0.5,
+                      }}
+                    >
+                      <Image sx={{ fontSize: 12 }} />
+                      Image
+                    </Box>
+                  </Box>
                 ) : (
-                  <CardMedia
-                    component="video"
-                    height="200"
-                    src={item.file_url}
-                    controls
-                    sx={{ 
-                      objectFit: "cover",
-                      backgroundColor: "black" 
-                    }}
-                  />
+                  <Box sx={{ position: "relative", flex: 1, minHeight: 200, bgcolor: "grey.900", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <CardMedia
+                      component="video"
+                      src={item.file_url}
+                      controls
+                      sx={{
+                        width: "100%",
+                        height: 200,
+                        objectFit: "cover",
+                        display: "block",
+                      }}
+                    />
+                    <Box
+                      sx={{
+                        position: "absolute",
+                        top: 8,
+                        left: 8,
+                        px: 1,
+                        py: 0.25,
+                        borderRadius: 1,
+                        bgcolor: alpha("#000", 0.6),
+                        color: "#fff",
+                        fontSize: "0.65rem",
+                        fontWeight: 600,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 0.5,
+                        pointerEvents: "none",
+                      }}
+                    >
+                      <PlayArrow sx={{ fontSize: 12 }} />
+                      Video
+                    </Box>
+                  </Box>
                 )}
               </Card>
             </Grid>

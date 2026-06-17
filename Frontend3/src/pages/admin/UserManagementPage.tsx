@@ -230,7 +230,7 @@ export default function UserManagementPage() {
                   transition: "border-color 0.15s ease",
                   opacity: user.is_suspended ? 0.7 : 1,
                   "&:hover": {
-                    borderColor: alpha(theme.palette.primary.main, 0.3),
+                    borderColor: alpha("#2563eb", 0.3),
                   },
                 }}
               >
@@ -241,7 +241,7 @@ export default function UserManagementPage() {
                         sx={{
                           width: 40,
                           height: 40,
-                          bgcolor: alpha(theme.palette.primary.main, 0.1),
+                          bgcolor: alpha("#2563eb", 0.1),
                           color: theme.palette.primary.main,
                           fontSize: "1rem",
                           fontWeight: 700,
@@ -286,7 +286,7 @@ export default function UserManagementPage() {
                       sx={{
                         p: 1,
                         borderRadius: 1,
-                        bgcolor: alpha(theme.palette.error.main, 0.08),
+                        bgcolor: alpha("#ef4444", 0.08),
                         mb: 1,
                       }}
                     >

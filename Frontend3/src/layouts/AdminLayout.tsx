@@ -135,7 +135,7 @@ export default function AdminLayout() {
               transition: "all 0.15s ease",
               "&:hover": {
                 color: "text.primary",
-                bgcolor: alpha(theme.palette.primary.main, 0.08),
+                bgcolor: alpha("#2563eb", 0.08),
               },
             }}
           >
@@ -159,7 +159,7 @@ export default function AdminLayout() {
             },
             "&::-webkit-scrollbar-thumb": {
               borderRadius: 2,
-              bgcolor: alpha(theme.palette.primary.main, 0.2),
+              bgcolor: alpha("#2563eb", 0.2),
             },
           }}
         >
@@ -188,12 +188,12 @@ export default function AdminLayout() {
                     cursor: "pointer",
                     transition: "all 0.15s ease",
                     color: isActive ? theme.palette.primary.main : "text.secondary",
-                    bgcolor: isActive ? alpha(theme.palette.primary.main, 0.08) : "transparent",
+                    bgcolor: isActive ? alpha("#2563eb", 0.08) : "transparent",
                     fontWeight: isActive ? 600 : 500,
                     "&:hover": {
                       bgcolor: isActive
-                        ? alpha(theme.palette.primary.main, 0.12)
-                        : alpha(theme.palette.text.primary, 0.04),
+                        ? alpha("#2563eb", 0.12)
+                        : alpha("#0f172a", 0.04),
                       color: isActive ? theme.palette.primary.main : "text.primary",
                     },
                   }}
@@ -240,7 +240,7 @@ export default function AdminLayout() {
                 color: "text.secondary",
                 transition: "all 0.15s ease",
                 "&:hover": {
-                  bgcolor: alpha(theme.palette.text.primary, 0.04),
+                  bgcolor: alpha("#0f172a", 0.04),
                   color: "text.primary",
                 },
               }}
@@ -270,7 +270,7 @@ export default function AdminLayout() {
                 color: "text.secondary",
                 transition: "all 0.15s ease",
                 "&:hover": {
-                  bgcolor: alpha(theme.palette.error.main, 0.08),
+                  bgcolor: alpha("#ef4444", 0.08),
                   color: "error.main",
                 },
               }}
@@ -317,12 +317,12 @@ export default function AdminLayout() {
                 py: 1,
                 mt: 1,
                 borderRadius: 1.5,
-                bgcolor: alpha(theme.palette.primary.main, 0.06),
-                border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}`,
+                bgcolor: alpha("#2563eb", 0.06),
+                border: `1px solid ${alpha("#2563eb", 0.12)}`,
                 transition: "all 0.15s ease",
                 cursor: "pointer",
                 "&:hover": {
-                  bgcolor: alpha(theme.palette.primary.main, 0.1),
+                  bgcolor: alpha("#2563eb", 0.1),
                 },
               }}
             >

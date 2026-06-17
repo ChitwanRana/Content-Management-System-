@@ -1,32 +1,23 @@
 import {
   Avatar,
+  Box,
   Card,
   CardContent,
   CardActions,
   Typography,
-  Stack,
   Button,
-  IconButton,
-  Menu,
-  MenuItem,
+  alpha,
+  useTheme,
 } from "@mui/material";
-
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
-import ChatBubbleOutline from "@mui/icons-material/ChatBubbleOutlineOutlined";
-import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
-import QuestionAnswerIcon from "@mui/icons-material/QuestionAnswer";
-import MoreVertIcon from "@mui/icons-material/MoreVert";
-
-import { useState } from "react";
+import {
+  FavoriteBorder,
+  ChatBubbleOutlineOutlined,
+  Visibility,
+} from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
-
 import { getAvatarUrl } from "../../../utils/avatar";
 import type { Post } from "../../../types/cms.types";
-
 import PostPreview from "./PostPreview";
-import SummarizeDialog from "./SummarizeDialog";
-import AskQuestionDialog from "./AskQuestionDialog";
 
 interface Props {
   post: Post;
@@ -34,134 +25,118 @@ interface Props {
 
 export default function PostCardItem({ post }: Props) {
   const navigate = useNavigate();
+  const theme = useTheme();
 
   const authorAvatar = getAvatarUrl({
     avatar_url: post.author_avatar_url,
     avatar_id: post.author_avatar_id,
   });
 
-  const [summarizeOpen, setSummarizeOpen] = useState(false);
-  const [askQuestionOpen, setAskQuestionOpen] = useState(false);
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-
-  const menuOpen = Boolean(anchorEl);
-
-  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleMenuClose = () => {
-    setAnchorEl(null);
-  };
-
   return (
-    <>
-      <Card
+    <Card
+      sx={{
+        width: "100%",
+        borderRadius: 2,
+        border: "1px solid",
+        borderColor: "divider",
+        transition: "all 0.2s ease",
+        bgcolor: "background.paper",
+        cursor: "pointer",
+        "&:hover": {
+          borderColor: alpha(theme.palette.primary.main, 0.4),
+          boxShadow: `0 4px 20px ${alpha(theme.palette.common.black, 0.08)}`,
+          transform: "translateY(-2px)",
+        },
+      }}
+      onClick={() => navigate(`/app/posts/${post.id}`)}
+    >
+      <CardContent sx={{ p: 2.5 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 }}>
+          <Avatar
+            src={authorAvatar}
+            sx={{
+              width: 40,
+              height: 40,
+              border: `2px solid ${alpha(theme.palette.primary.main, 0.2)}`,
+            }}
+          >
+            {post.author_name?.[0]}
+          </Avatar>
+
+          <Box sx={{ flex: 1 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 600, lineHeight: 1.3 }}>
+              {post.author_name ?? "Author"}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {new Date(post.created_at).toLocaleDateString()}
+            </Typography>
+          </Box>
+        </Box>
+
+        <Typography
+          variant="h6"
+          sx={{
+            fontWeight: 600,
+            mb: 1.5,
+            fontSize: "1.1rem",
+            lineHeight: 1.4,
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+          }}
+        >
+          {post.title}
+        </Typography>
+
+        <Box sx={{ width: "100%", minHeight: 80 }}>
+          <PostPreview sections={post.content} />
+        </Box>
+      </CardContent>
+
+      <CardActions
         sx={{
-          display: "flex",
-          flexDirection: "column",
-          width: "100%",
-          borderRadius: 3,
-          boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
-          border: "1px solid #eef2f6",
-          transition: "all 0.2s ease-in-out",
-          "&:hover": {
-            boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
-            transform: "translateY(-2px)",
-          },
+          px: 2.5,
+          py: 1.5,
+          borderTop: "1px solid",
+          borderColor: "divider",
+          justifyContent: "space-between",
+          bgcolor: alpha(theme.palette.background.default, 0.5),
         }}
       >
-        <CardContent
-          sx={{
-            flexGrow: 1,
-            display: "flex",
-            flexDirection: "column",
-          }}
-        >
-          <Stack direction="row" spacing={2} mb={2} alignItems="center">
-            <Avatar src={authorAvatar}>
-              {post.author_name?.[0]}
-            </Avatar>
-
-            <div>
-              <Typography fontWeight={600}>
-                {post.author_name ?? "Author"}
-              </Typography>
-
-              <Typography variant="body2" color="text.secondary">
-                {new Date(post.created_at).toLocaleDateString()}
-              </Typography>
-            </div>
-          </Stack>
-
-          <Typography
-            variant="h6"
-            mb={2}
-            sx={{
-              fontWeight: 700,
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
-            }}
-          >
-            {post.title}
-          </Typography>
-
-          <div style={{ marginTop: "auto", width: "100%" }}>
-            <PostPreview sections={post.content} />
-          </div>
-        </CardContent>
-
-        <CardActions
-          sx={{
-            p: 2,
-            pt: 1,
-            borderTop: "1px solid #f1f5f9",
-            justifyContent: "space-between",
-          }}
-        >
-          <Stack direction="row" spacing={1}>
-            <Button
-              size="small"
-              startIcon={<FavoriteBorderIcon />}
-              sx={{
-                color: "text.secondary",
-                textTransform: "none",
-              }}
-            >
+        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+            <FavoriteBorder sx={{ fontSize: 18, color: "text.secondary" }} />
+            <Typography variant="caption" sx={{ fontWeight: 600, color: "text.secondary" }}>
               {post.like_count ?? 0}
-            </Button>
+            </Typography>
+          </Box>
 
-            <Button
-              size="small"
-              startIcon={<ChatBubbleOutline />}
-              sx={{
-                color: "text.secondary",
-                textTransform: "none",
-              }}
-            >
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+            <ChatBubbleOutlineOutlined sx={{ fontSize: 18, color: "text.secondary" }} />
+            <Typography variant="caption" sx={{ fontWeight: 600, color: "text.secondary" }}>
               {post.comment_count ?? 0}
-            </Button>
+            </Typography>
+          </Box>
+        </Box>
 
-          </Stack>
-
-          <Button
-            size="small"
-            variant="text"
-            onClick={() =>
-              navigate(`/app/posts/${post.id}`)
-            }
-            sx={{
-              fontWeight: 600,
-              textTransform: "none",
-            }}
-          >
-            View
-          </Button>
-        </CardActions>
-      </Card>
-
-    </>
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(`/app/posts/${post.id}`);
+          }}
+          sx={{
+            fontWeight: 600,
+            fontSize: "0.75rem",
+            textTransform: "none",
+            borderRadius: 1.5,
+          }}
+        >
+          View
+        </Button>
+      </CardActions>
+    </Card>
   );
 }

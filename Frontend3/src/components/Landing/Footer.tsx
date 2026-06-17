@@ -61,7 +61,7 @@ export default function Footer() {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.3)}`,
+                      boxShadow: `0 4px 12px ${alpha("#2563eb", 0.3)}`,
                     }}
                   >
                     <Dashboard sx={{ color: "#fff", fontSize: 24 }} />
@@ -108,12 +108,12 @@ export default function Footer() {
                         justifyContent: "center",
                         color: "text.secondary",
                         transition: "all 0.2s ease",
-                        background: alpha(theme.palette.primary.main, 0.05),
+                        background: alpha("#2563eb", 0.05),
                         "&:hover": {
                           background: theme.customGradients.primary,
                           color: "#fff",
                           transform: "translateY(-2px)",
-                          boxShadow: `0 6px 16px ${alpha(theme.palette.primary.main, 0.3)}`,
+                          boxShadow: `0 6px 16px ${alpha("#2563eb", 0.3)}`,
                         },
                       }}
                     >

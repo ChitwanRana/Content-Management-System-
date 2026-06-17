@@ -129,8 +129,8 @@ export default function WorkflowSection() {
                   transition: "all 0.3s ease",
                   "&:hover": {
                     transform: "translateY(-8px)",
-                    boxShadow: `0 12px 40px ${alpha(theme.palette.primary.main, 0.15)}`,
-                    border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
+                    boxShadow: `0 12px 40px ${alpha("#2563eb", 0.15)}`,
+                    border: `1px solid ${alpha("#2563eb", 0.2)}`,
                   },
                 }}
               >

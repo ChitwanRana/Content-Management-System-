@@ -252,7 +252,7 @@ export default function SectionCard({
             ]}
             strategy={verticalListSortingStrategy}
           >
-            <Stack direction="row" spacing={2} alignItems="flex-start">
+            <Stack direction="row" spacing={2} alignItems="flex-start" flexWrap="wrap">
               {section.data.columns.map((column) => (
                 <SortableColumn key={column.id} id={column.id}>
                   <SortableColumnDropZone id={column.id}>

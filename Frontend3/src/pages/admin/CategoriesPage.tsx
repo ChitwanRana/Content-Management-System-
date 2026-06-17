@@ -131,7 +131,7 @@ export default function CategoriesPage() {
                   bgcolor: "background.paper",
                   transition: "border-color 0.15s ease",
                   "&:hover": {
-                    borderColor: alpha(theme.palette.primary.main, 0.3),
+                    borderColor: alpha("#2563eb", 0.3),
                   },
                 }}
               >
@@ -141,7 +141,7 @@ export default function CategoriesPage() {
                       sx={{
                         p: 1,
                         borderRadius: 1.5,
-                        bgcolor: alpha(theme.palette.primary.main, 0.08),
+                        bgcolor: alpha("#2563eb", 0.08),
                         color: theme.palette.primary.main,
                         display: "flex",
                         alignItems: "center",

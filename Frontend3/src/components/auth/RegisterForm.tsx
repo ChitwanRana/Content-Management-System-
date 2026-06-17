@@ -141,10 +141,10 @@ export default function RegisterForm() {
                   "& .MuiOutlinedInput-root": {
                     transition: "all 0.3s ease",
                     "&:hover": {
-                      boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.15)}`,
+                      boxShadow: `0 4px 12px ${alpha("#2563eb", 0.15)}`,
                     },
                     "&.Mui-focused": {
-                      boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.2)}`,
+                      boxShadow: `0 4px 12px ${alpha("#2563eb", 0.2)}`,
                     },
                   },
                 }}
@@ -177,10 +177,10 @@ export default function RegisterForm() {
                   "& .MuiOutlinedInput-root": {
                     transition: "all 0.3s ease",
                     "&:hover": {
-                      boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.15)}`,
+                      boxShadow: `0 4px 12px ${alpha("#2563eb", 0.15)}`,
                     },
                     "&.Mui-focused": {
-                      boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.2)}`,
+                      boxShadow: `0 4px 12px ${alpha("#2563eb", 0.2)}`,
                     },
                   },
                 }}
@@ -224,10 +224,10 @@ export default function RegisterForm() {
                   "& .MuiOutlinedInput-root": {
                     transition: "all 0.3s ease",
                     "&:hover": {
-                      boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.15)}`,
+                      boxShadow: `0 4px 12px ${alpha("#2563eb", 0.15)}`,
                     },
                     "&.Mui-focused": {
-                      boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.2)}`,
+                      boxShadow: `0 4px 12px ${alpha("#2563eb", 0.2)}`,
                     },
                   },
                 }}
@@ -271,10 +271,10 @@ export default function RegisterForm() {
                   "& .MuiOutlinedInput-root": {
                     transition: "all 0.3s ease",
                     "&:hover": {
-                      boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.15)}`,
+                      boxShadow: `0 4px 12px ${alpha("#2563eb", 0.15)}`,
                     },
                     "&.Mui-focused": {
-                      boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.2)}`,
+                      boxShadow: `0 4px 12px ${alpha("#2563eb", 0.2)}`,
                     },
                   },
                 }}
@@ -301,7 +301,7 @@ export default function RegisterForm() {
                   transition: "all 0.3s ease",
                   "&:hover": {
                     transform: "translateY(-2px)",
-                    boxShadow: `0 8px 24px ${alpha(theme.palette.primary.main, 0.4)}`,
+                    boxShadow: `0 8px 24px ${alpha("#2563eb", 0.4)}`,
                     backgroundPosition: "100% 100%",
                   },
                   "&:active": {

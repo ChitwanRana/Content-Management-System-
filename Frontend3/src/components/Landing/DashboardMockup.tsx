@@ -77,7 +77,7 @@ export default function DashboardMockup() {
                     background: theme.customGradients.primary,
                     fontSize: "1.25rem",
                     fontWeight: 700,
-                    boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.3)}`,
+                    boxShadow: `0 4px 12px ${alpha("#2563eb", 0.3)}`,
                   }}
                 >
                   AJ
@@ -188,10 +188,10 @@ export default function DashboardMockup() {
                         gap: 1.5,
                         cursor: "pointer",
                         transition: "all 0.2s ease",
-                        background: alpha(theme.palette.primary.main, 0.02),
+                        background: alpha("#2563eb", 0.02),
                         "&:hover": {
-                          background: alpha(theme.palette.primary.main, 0.08),
-                          borderColor: alpha(theme.palette.primary.main, 0.3),
+                          background: alpha("#2563eb", 0.08),
+                          borderColor: alpha("#2563eb", 0.3),
                           transform: "translateX(4px)",
                         },
                       }}
@@ -201,7 +201,7 @@ export default function DashboardMockup() {
                           width: 36,
                           height: 36,
                           borderRadius: 2,
-                          background: alpha(theme.palette.primary.main, 0.1),
+                          background: alpha("#2563eb", 0.1),
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -256,7 +256,7 @@ export default function DashboardMockup() {
                 sx={{
                   height: 6,
                   borderRadius: 3,
-                  bgcolor: alpha(theme.palette.primary.main, 0.1),
+                  bgcolor: alpha("#2563eb", 0.1),
                   "& .MuiLinearProgress-bar": {
                     background: theme.customGradients.primary,
                     borderRadius: 3,
@@ -272,7 +272,7 @@ export default function DashboardMockup() {
                   py: 1.25,
                   px: 2.5,
                   borderRadius: 2,
-                  background: alpha(theme.palette.primary.main, 0.1),
+                  background: alpha("#2563eb", 0.1),
                   color: "primary.main",
                   textAlign: "center",
                   fontWeight: 600,
@@ -280,7 +280,7 @@ export default function DashboardMockup() {
                   cursor: "pointer",
                   transition: "all 0.2s ease",
                   "&:hover": {
-                    background: alpha(theme.palette.primary.main, 0.15),
+                    background: alpha("#2563eb", 0.15),
                     transform: "translateY(-1px)",
                   },
                 }}

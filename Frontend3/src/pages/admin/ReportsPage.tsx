@@ -192,7 +192,7 @@ export default function ReportsPage() {
                   bgcolor: "background.paper",
                   transition: "border-color 0.15s ease",
                   "&:hover": {
-                    borderColor: alpha(theme.palette.primary.main, 0.3),
+                    borderColor: alpha("#2563eb", 0.3),
                   },
                 }}
               >
@@ -202,7 +202,7 @@ export default function ReportsPage() {
                       sx={{
                         p: 1,
                         borderRadius: 1.5,
-                        bgcolor: alpha(theme.palette.warning.main, 0.1),
+                        bgcolor: alpha("#f59e0b", 0.1),
                         color: "warning.main",
                         display: "flex",
                         alignItems: "center",
@@ -284,9 +284,9 @@ export default function ReportsPage() {
                         <Paper
                           sx={{
                             p: 1.5,
-                            bgcolor: alpha(theme.palette.primary.main, 0.04),
+                            bgcolor: alpha("#2563eb", 0.04),
                             borderRadius: 1.5,
-                            border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
+                            border: `1px solid ${alpha("#2563eb", 0.1)}`,
                           }}
                         >
                           <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: "block", mb: 0.5 }}>
@@ -307,9 +307,9 @@ export default function ReportsPage() {
                         <Paper
                           sx={{
                             p: 1.5,
-                            bgcolor: alpha(theme.palette.error.main, 0.04),
+                            bgcolor: alpha("#ef4444", 0.04),
                             borderRadius: 1.5,
-                            border: `1px solid ${alpha(theme.palette.error.main, 0.1)}`,
+                            border: `1px solid ${alpha("#ef4444", 0.1)}`,
                           }}
                         >
                           <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: "block", mb: 0.5 }}>
@@ -432,7 +432,7 @@ export default function ReportsPage() {
                 <Grid container spacing={1.5}>
                   <Grid size={{ xs: 12 }}>
                     <Typography variant="caption" color="text.secondary">Comment</Typography>
-                    <Paper sx={{ p: 1.5, mt: 0.5, bgcolor: alpha(theme.palette.divider, 0.1), borderRadius: 1 }}>
+                    <Paper sx={{ p: 1.5, mt: 0.5, bgcolor: alpha("#e2e8f0", 0.1), borderRadius: 1 }}>
                       <Typography variant="body2">
                         {typeof reportedContent.content === "string"
                           ? reportedContent.content

@@ -179,11 +179,11 @@ export default function AuthorsPage() {
               <Card
                 sx={{
                   borderRadius: 3,
-                  border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+                  border: `1px solid ${alpha("#e2e8f0", 0.5)}`,
                   transition: "all 0.3s ease",
                   "&:hover": {
                     borderColor: theme.palette.primary.main,
-                    boxShadow: `0 8px 24px ${alpha(theme.palette.primary.main, 0.15)}`,
+                    boxShadow: `0 8px 24px ${alpha("#2563eb", 0.15)}`,
                   },
                 }}
               >
@@ -194,7 +194,7 @@ export default function AuthorsPage() {
                         sx={{
                           width: 48,
                           height: 48,
-                          bgcolor: alpha(theme.palette.primary.main, 0.1),
+                          bgcolor: alpha("#2563eb", 0.1),
                           color: theme.palette.primary.main,
                           fontWeight: 700,
                         }}
@@ -237,7 +237,7 @@ export default function AuthorsPage() {
                       sx={{
                         p: 1.5,
                         borderRadius: 2,
-                        bgcolor: alpha(theme.palette.error.main, 0.1),
+                        bgcolor: alpha("#ef4444", 0.1),
                         mb: 2,
                       }}
                     >

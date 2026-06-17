@@ -74,7 +74,7 @@ export default function FeaturesGrid() {
           width: 400,
           height: 400,
           borderRadius: "50%",
-          background: alpha(theme.palette.primary.main, 0.02),
+          background: alpha("#2563eb", 0.02),
           filter: "blur(60px)",
         }}
       />
@@ -95,8 +95,8 @@ export default function FeaturesGrid() {
                 px: 2.5,
                 py: 0.75,
                 borderRadius: 100,
-                background: alpha(theme.palette.primary.main, 0.08),
-                border: `1px solid ${alpha(theme.palette.primary.main, 0.15)}`,
+                background: alpha("#2563eb", 0.08),
+                border: `1px solid ${alpha("#2563eb", 0.15)}`,
                 mb: 2,
               }}
             >

@@ -2,86 +2,88 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  Grid,
-  CircularProgress,
+  Box,
+  Typography,
+  Skeleton,
+  alpha,
   IconButton,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-
+import {
+  Close,
+  Style,
+} from "@mui/icons-material";
 import { useEffect, useState } from "react";
-
 import TemplateCard from "./TemplateCard";
-
 import { cmsService } from "../../../services/cmsService";
-
 import type { Template } from "../../../types/cms.types";
 
 interface Props {
   open: boolean;
-
   onClose: () => void;
-
-  onSelect: (
-    template: Template
-  ) => void;
+  onSelect: (template: Template) => void;
 }
 
 export default function TemplateSelectionDialog({ open, onSelect, onClose }: Props) {
   const [templates, setTemplates] = useState<Template[]>([]);
-
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const load = async () => {
       try {
         const data = await cmsService.getTemplates();
-
         setTemplates(data);
       } finally {
         setLoading(false);
       }
     };
-
     if (open) {
       void load();
     }
   }, [open]);
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
-      <DialogTitle sx={{ m: 0, p: 2 }}>
-        Choose Template
+    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth sx={{ "& .MuiDialog-paper": { borderRadius: 2 } }}>
+      <DialogTitle sx={{ m: 0, p: 2.5, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Box
+            sx={{
+              p: 0.75,
+              borderRadius: 1.5,
+              bgcolor: alpha("#2563eb", 0.08),
+              color: "primary.main",
+              display: "flex",
+            }}
+          >
+            <Style sx={{ fontSize: 20 }} />
+          </Box>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            Choose Template
+          </Typography>
+        </Box>
         <IconButton
-          aria-label="close"
           onClick={onClose}
-          sx={(theme) => ({
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: theme.palette.grey[500],
-          })}
+          sx={{
+            color: "text.secondary",
+            "&:hover": { bgcolor: alpha("#0f172a", 0.04) },
+          }}
         >
-          <CloseIcon />
+          <Close sx={{ fontSize: 20 }} />
         </IconButton>
       </DialogTitle>
 
-      <DialogContent>
+      <DialogContent sx={{ p: 2.5 }}>
         {loading ? (
-          <CircularProgress />
-        ) : (
-          <Grid container spacing={3}>
-            {templates.map((template) => (
-              <Grid
-                size={{
-                  xs: 12,
-                  md: 4,
-                }}
-                key={template.id}
-              >
-                <TemplateCard template={template} onSelect={onSelect} />
-              </Grid>
+          <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 1.5 }}>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} variant="rounded" height={280} sx={{ borderRadius: 2 }} />
             ))}
-          </Grid>
+          </Box>
+        ) : (
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" }, gap: 1.5 }}>
+            {templates.map((template) => (
+              <TemplateCard key={template.id} template={template} onSelect={onSelect} onClose={onClose} />
+            ))}
+          </Box>
         )}
       </DialogContent>
     </Dialog>

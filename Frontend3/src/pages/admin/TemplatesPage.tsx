@@ -139,7 +139,7 @@ export default function TemplatesPage() {
                   bgcolor: "background.paper",
                   transition: "border-color 0.15s ease",
                   "&:hover": {
-                    borderColor: alpha(theme.palette.primary.main, 0.3),
+                    borderColor: alpha("#2563eb", 0.3),
                   },
                 }}
               >
@@ -150,7 +150,7 @@ export default function TemplatesPage() {
                         sx={{
                           p: 1,
                           borderRadius: 1.5,
-                          bgcolor: alpha(theme.palette.primary.main, 0.08),
+                          bgcolor: alpha("#2563eb", 0.08),
                           color: theme.palette.primary.main,
                           display: "flex",
                           alignItems: "center",
@@ -183,7 +183,7 @@ export default function TemplatesPage() {
                     sx={{
                       p: 1,
                       borderRadius: 1,
-                      bgcolor: alpha(theme.palette.divider, 0.1),
+                      bgcolor: alpha("#e2e8f0", 0.1),
                     }}
                   >
                     <Typography variant="caption" color="text.secondary">

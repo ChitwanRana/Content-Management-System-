@@ -69,7 +69,7 @@ export default function LandingNavbar() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.3)}`,
+                  boxShadow: `0 4px 12px ${alpha("#2563eb", 0.3)}`,
                 }}
               >
                 <Dashboard sx={{ color: "#fff", fontSize: 24 }} />
@@ -116,7 +116,7 @@ export default function LandingNavbar() {
                     borderRadius: 2,
                     transition: "all 0.2s ease",
                     "&:hover": {
-                      background: alpha(theme.palette.primary.main, 0.08),
+                      background: alpha("#2563eb", 0.08),
                       color: "primary.main",
                       transform: "translateY(-1px)",
                     },
@@ -153,7 +153,7 @@ export default function LandingNavbar() {
                   textTransform: "none",
                   color: "text.primary",
                   "&:hover": {
-                    background: alpha(theme.palette.primary.main, 0.08),
+                    background: alpha("#2563eb", 0.08),
                   },
                 }}
               >
@@ -179,9 +179,9 @@ export default function LandingNavbar() {
                   textTransform: "none",
                   background: theme.customGradients.primary,
                   backgroundSize: "200% 200%",
-                  boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.25)}`,
+                  boxShadow: `0 4px 12px ${alpha("#2563eb", 0.25)}`,
                   "&:hover": {
-                    boxShadow: `0 6px 20px ${alpha(theme.palette.primary.main, 0.35)}`,
+                    boxShadow: `0 6px 20px ${alpha("#2563eb", 0.35)}`,
                     transform: "translateY(-2px)",
                   },
                 }}
