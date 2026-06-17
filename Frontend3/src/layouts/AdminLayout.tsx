@@ -1,10 +1,9 @@
-import { Box, CssBaseline, useTheme, alpha } from "@mui/material";
+import { Box, CssBaseline, useTheme, alpha, Tooltip, Typography, Divider } from "@mui/material";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 
 import {
   Dashboard,
-  People,
   Article,
   Flag,
   History,
@@ -17,6 +16,8 @@ import {
   Style,
   LightMode,
   DarkMode,
+  Email,
+  Shield,
 } from "@mui/icons-material";
 
 import { useAuth } from "../context/AuthContext";
@@ -33,7 +34,6 @@ interface MenuItem {
 
 const menuItems: MenuItem[] = [
   { label: "Dashboard", icon: Dashboard, path: "/admin/dashboard" },
-  { label: "Authors", icon: People, path: "/admin/authors" },
   { label: "Posts", icon: Article, path: "/admin/posts" },
   { label: "Reports", icon: Flag, path: "/admin/reports" },
   { label: "Audit Logs", icon: History, path: "/admin/audit-logs" },
@@ -206,61 +206,90 @@ export default function AdminLayout() {
 
         {/* User Profile */}
         <Box sx={{ p: sidebarOpen ? 2 : 1.5, pb: 3 }}>
-          <Box
-            sx={{
-              p: sidebarOpen ? 2 : 1.5,
-              borderRadius: 3,
-              bgcolor: alpha(theme.palette.primary.main, 0.05),
-              border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
-              display: "flex",
-              alignItems: "center",
-              gap: sidebarOpen ? 1.5 : 0,
-              justifyContent: sidebarOpen ? "flex-start" : "center",
-              flexDirection: sidebarOpen ? "row" : "column",
-            }}
+          <Tooltip
+            title={
+              <Box sx={{ p: 1 }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+                  Admin Panel Access
+                </Typography>
+                <Divider sx={{ mb: 1 }} />
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 0.5 }}>
+                  <Email sx={{ fontSize: 14 }} />
+                  <Typography variant="caption">{user?.email || "No email"}</Typography>
+                </Box>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 0.5 }}>
+                  <Shield sx={{ fontSize: 14 }} />
+                  <Typography variant="caption">Role: <strong>{user?.role || "admin"}</strong></Typography>
+                </Box>
+                {user?.profile?.name && (
+                  <Typography variant="caption">{user.profile.name}</Typography>
+                )}
+              </Box>
+            }
+            arrow
+            placement="right"
           >
             <Box
               sx={{
-                width: 36,
-                height: 36,
-                borderRadius: "50%",
-                background: theme.customGradients.primary,
+                p: sidebarOpen ? 2 : 1.5,
+                borderRadius: 3,
+                bgcolor: alpha(theme.palette.primary.main, 0.05),
+                border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
-                color: "#fff",
-                fontSize: "0.9rem",
-                fontWeight: 700,
-                flexShrink: 0,
+                gap: sidebarOpen ? 1.5 : 0,
+                justifyContent: sidebarOpen ? "flex-start" : "center",
+                flexDirection: sidebarOpen ? "row" : "column",
+                cursor: "pointer",
+                transition: "all 0.2s",
+                "&:hover": {
+                  bgcolor: alpha(theme.palette.primary.main, 0.1),
+                },
               }}
             >
-              {user?.profile?.name?.charAt(0) || user?.email?.charAt(0) || "A"}
-            </Box>
-            {sidebarOpen && (
-              <Box sx={{ minWidth: 0, flex: 1 }}>
-                <Box
-                  sx={{
-                    fontWeight: 600,
-                    fontSize: "0.85rem",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {user?.profile?.name || user?.email || "Admin"}
-                </Box>
-                <Box
-                  sx={{
-                    fontSize: "0.75rem",
-                    color: "text.secondary",
-                    textTransform: "capitalize",
-                  }}
-                >
-                  {user?.role || "admin"}
-                </Box>
+              <Box
+                sx={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: "50%",
+                  background: theme.customGradients.primary,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "#fff",
+                  fontSize: "0.9rem",
+                  fontWeight: 700,
+                  flexShrink: 0,
+                }}
+              >
+                {user?.profile?.name?.charAt(0) || user?.email?.charAt(0) || "A"}
               </Box>
-            )}
-          </Box>
+              {sidebarOpen && (
+                <Box sx={{ minWidth: 0, flex: 1 }}>
+                  <Box
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: "0.85rem",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {user?.profile?.name || user?.email || "Admin"}
+                  </Box>
+                  <Box
+                    sx={{
+                      fontSize: "0.75rem",
+                      color: "text.secondary",
+                      textTransform: "capitalize",
+                    }}
+                  >
+                    {user?.role || "admin"}
+                  </Box>
+                </Box>
+              )}
+            </Box>
+          </Tooltip>
 
           <Box
             onClick={toggleTheme}

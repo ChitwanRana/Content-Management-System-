@@ -50,9 +50,44 @@ def get_all_authors(
             "id": str(user.id),
             "name": user.profile.name if user.profile else None,
             "email": user.email,
-            "role": user.role
+            "role": user.role.value if hasattr(user.role, 'value') else user.role,
+            "is_active": user.is_active,
+            "is_suspended": user.is_suspended,
+            "suspended_until": user.suspended_until.isoformat() if user.suspended_until else None,
+            "suspension_reason": user.suspension_reason,
+            "created_at": user.created_at.isoformat() if user.created_at else None,
         }
         for user in authors
+    ]
+
+
+@router.get("/users")
+def get_all_users(
+    role: str | None = None,
+    db: Session = Depends(get_db),
+    admin = Depends(admin_only)
+):
+    """Fetch all users with optional role filter."""
+    query = db.query(User)
+    
+    if role:
+        query = query.filter(User.role == role)
+    
+    users = query.all()
+    
+    return [
+        {
+            "id": str(user.id),
+            "name": user.profile.name if user.profile else None,
+            "email": user.email,
+            "role": user.role.value if hasattr(user.role, 'value') else user.role,
+            "is_active": user.is_active,
+            "is_suspended": user.is_suspended,
+            "suspended_until": user.suspended_until.isoformat() if user.suspended_until else None,
+            "suspension_reason": user.suspension_reason,
+            "created_at": user.created_at.isoformat() if user.created_at else None,
+        }
+        for user in users
     ]
 
 
@@ -152,7 +187,97 @@ def get_all_reports(
     query = db.query(Report)
     if status:
         query = query.filter(Report.status == status)
-    return query.order_by(Report.created_at.desc()).all()
+    reports = query.order_by(Report.created_at.desc()).all()
+    
+    return [
+        {
+            "id": str(report.id),
+            "reporter_id": str(report.reporter_id),
+            "reporter": {
+                "id": str(report.reporter.id),
+                "email": report.reporter.email,
+                "name": report.reporter.profile.name if report.reporter.profile else None,
+            } if report.reporter else None,
+            "reported_user_id": str(report.reported_user_id) if report.reported_user_id else None,
+            "reported_user": {
+                "id": str(report.reported_user.id),
+                "email": report.reported_user.email,
+                "name": report.reported_user.profile.name if report.reported_user.profile else None,
+            } if report.reported_user else None,
+            "target_type": report.target_type,
+            "target_id": str(report.target_id),
+            "violation_type": report.violation_type.value,
+            "details": report.details,
+            "status": report.status.value,
+            "created_at": report.created_at.isoformat(),
+        }
+        for report in reports
+    ]
+
+@router.get("/reports/content/{target_type}/{target_id}")
+def get_reported_content(
+    target_type: str,
+    target_id: UUID,
+    db: Session = Depends(get_db),
+    admin = Depends(admin_only)
+):
+    """Fetch the reported content (post or comment) for admin review."""
+    if target_type.upper() == "POST":
+        post = db.query(Post).filter(Post.id == target_id).first()
+        if not post:
+            raise HTTPException(status_code=404, detail="Post not found")
+        return {
+            "type": "POST",
+            "id": str(post.id),
+            "title": post.title,
+            "content": post.content,
+            "status": post.status,
+            "author": {
+                "id": str(post.author.id),
+                "email": post.author.email,
+                "name": post.author.profile.name if post.author.profile else None,
+            } if post.author else None,
+            "categories": [{"id": str(cat.id), "name": cat.name} for cat in post.categories],
+            "tags": [{"id": str(tag.id), "name": tag.name} for tag in post.tags],
+            "is_deleted": post.is_deleted,
+            "created_at": post.created_at.isoformat(),
+            "published_at": post.published_at.isoformat() if post.published_at else None,
+        }
+    elif target_type.upper() == "COMMENT":
+        comment = db.query(Comment).filter(Comment.id == target_id).first()
+        if not comment:
+            raise HTTPException(status_code=404, detail="Comment not found")
+        return {
+            "type": "COMMENT",
+            "id": str(comment.id),
+            "content": comment.content,
+            "author": {
+                "id": str(comment.user.id),
+                "email": comment.user.email,
+                "name": comment.user.profile.name if comment.user.profile else None,
+            } if comment.user else None,
+            "post_id": str(comment.post_id),
+            "post_title": comment.post.title if comment.post else None,
+            "created_at": comment.created_at.isoformat(),
+        }
+    elif target_type.upper() == "USER":
+        user = db.query(User).filter(User.id == target_id).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        return {
+            "type": "USER",
+            "id": str(user.id),
+            "email": user.email,
+            "name": user.profile.name if user.profile else None,
+            "role": user.role.value,
+            "is_active": user.is_active,
+            "is_suspended": user.is_suspended,
+            "suspended_until": user.suspended_until.isoformat() if user.suspended_until else None,
+            "created_at": user.created_at.isoformat(),
+        }
+    else:
+        raise HTTPException(status_code=400, detail="Invalid target type. Use POST, COMMENT, or USER")
+
 
 @router.put("/reports/{report_id}/dismiss")
 def dismiss_report(

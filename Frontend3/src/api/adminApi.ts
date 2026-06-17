@@ -4,6 +4,7 @@ import type {
   AdminPost,
   AuditLog,
   AdminReport,
+  ReportedContent,
   SoftDeletePostPayload,
   HardDeletePostPayload,
   SuspendUserPayload,
@@ -20,6 +21,10 @@ const BASE_PATH = "/admin";
 export const adminApi = {
   // Authors
   getAuthors: () => axiosInstance.get<AdminAuthor[]>(`${BASE_PATH}/authors`),
+
+  // Users
+  getUsers: (params?: { role?: string }) =>
+    axiosInstance.get<AdminAuthor[]>(`${BASE_PATH}/users`, { params }),
 
   // Posts
   getPosts: (params?: { status?: string; is_deleted?: boolean }) =>
@@ -63,6 +68,9 @@ export const adminApi = {
       `${BASE_PATH}/reports/${reportId}/resolve`,
       payload
     ),
+
+  getReportedContent: (targetType: string, targetId: string) =>
+    axiosInstance.get<ReportedContent>(`${BASE_PATH}/reports/content/${targetType}/${targetId}`),
 
   // Comments
   deleteComment: (commentId: string, payload: DeleteCommentPayload) =>

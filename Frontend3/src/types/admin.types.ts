@@ -66,13 +66,49 @@ export interface AuditLog {
 export interface AdminReport {
   id: string;
   reporter_id: string;
+  reporter: {
+    id: string;
+    email: string;
+    name: string | null;
+  } | null;
   reported_user_id: string;
+  reported_user: {
+    id: string;
+    email: string;
+    name: string | null;
+  } | null;
   target_type: TargetType;
   target_id: string;
   violation_type: ViolationType;
   details: string | null;
   status: ReportStatus;
   created_at: string;
+}
+
+export interface ReportedContent {
+  type: "POST" | "COMMENT" | "USER";
+  id: string;
+  title?: string;
+  content?: Record<string, unknown>[] | string;
+  status?: string;
+  author?: {
+    id: string;
+    email: string;
+    name: string | null;
+  } | null;
+  categories?: Array<{ id: string; name: string }>;
+  tags?: Array<{ id: string; name: string }>;
+  is_deleted?: boolean;
+  created_at: string;
+  published_at?: string | null;
+  post_id?: string;
+  post_title?: string;
+  email?: string;
+  name?: string | null;
+  role?: string;
+  is_active?: boolean;
+  is_suspended?: boolean;
+  suspended_until?: string | null;
 }
 
 export interface SoftDeletePostPayload {

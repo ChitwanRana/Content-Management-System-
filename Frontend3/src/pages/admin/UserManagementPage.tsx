@@ -67,8 +67,8 @@ export default function UserManagementPage() {
 
   const loadUsers = useCallback(async () => {
     try {
-      const data = await adminService.getAuthors();
-      setUsers(data.filter((user) => user.role === "author"));
+      const data = await adminService.getUsers();
+      setUsers(data);
     } catch (error) {
       console.error("Failed to load users:", error);
     } finally {
@@ -109,7 +109,6 @@ export default function UserManagementPage() {
 
   const handleMenuClose = () => {
     setAnchorEl(null);
-    setSelectedUser(null);
   };
 
   const handleSuspend = async () => {
@@ -153,7 +152,6 @@ export default function UserManagementPage() {
     setReason("");
     setViolationType("NONE");
     setSuspendHours(24);
-    setSelectedUser(null);
   };
 
   const activeCount = users.filter((u) => u.is_active && !u.is_suspended).length;
@@ -313,13 +311,13 @@ export default function UserManagementPage() {
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
       >
-        <MenuItem onClick={() => { handleMenuClose(); setSuspendDialogOpen(true); }}>
+        <MenuItem onClick={() => { setAnchorEl(null); setSuspendDialogOpen(true); }}>
           <ListItemIcon>
             <Block color="warning" />
           </ListItemIcon>
           <ListItemText>Suspend User</ListItemText>
         </MenuItem>
-        <MenuItem onClick={() => { handleMenuClose(); setDeleteDialogOpen(true); }} sx={{ color: "error.main" }}>
+        <MenuItem onClick={() => { setAnchorEl(null); setDeleteDialogOpen(true); }} sx={{ color: "error.main" }}>
           <ListItemIcon>
             <Delete color="error" />
           </ListItemIcon>

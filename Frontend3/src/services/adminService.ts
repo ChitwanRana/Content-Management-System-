@@ -4,6 +4,7 @@ import type {
   AdminPost,
   AuditLog,
   AdminReport,
+  ReportedContent,
   SoftDeletePostPayload,
   HardDeletePostPayload,
   SuspendUserPayload,
@@ -29,6 +30,11 @@ function unwrapResponse<T>(response: { data: ApiResponse<T> | T }): T {
 export const adminService = {
   async getAuthors(): Promise<AdminAuthor[]> {
     const response = await adminApi.getAuthors();
+    return unwrapResponse(response);
+  },
+
+  async getUsers(params?: { role?: string }): Promise<AdminAuthor[]> {
+    const response = await adminApi.getUsers(params);
     return unwrapResponse(response);
   },
 
@@ -75,6 +81,11 @@ export const adminService = {
   async resolveReport(reportId: string, payload: ResolveReportPayload): Promise<string> {
     const response = await adminApi.resolveReport(reportId, payload);
     return unwrapResponse(response)?.message || "Done";
+  },
+
+  async getReportedContent(targetType: string, targetId: string): Promise<ReportedContent> {
+    const response = await adminApi.getReportedContent(targetType, targetId);
+    return unwrapResponse(response);
   },
 
   async deleteComment(commentId: string, payload: DeleteCommentPayload): Promise<string> {
