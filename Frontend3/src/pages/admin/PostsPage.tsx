@@ -149,25 +149,25 @@ export default function PostsPage() {
   };
 
   return (
-    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
+    <Box>
+      <Box sx={{ mb: 3 }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
           Posts Moderation
         </Typography>
-        <Typography variant="body1" color="text.secondary">
+        <Typography variant="body2" color="text.secondary">
           Review and moderate all posts in the system
         </Typography>
       </Box>
 
-      <Paper sx={{ p: 2, mb: 3, borderRadius: 3, border: `1px solid ${alpha(theme.palette.divider, 0.5)}` }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
-          <FilterList color="primary" />
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+      <Paper sx={{ p: 2, mb: 2, borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}>
+          <FilterList sx={{ fontSize: 18, color: "primary.main" }} />
+          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
             Filters
           </Typography>
         </Box>
-        <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-          <FormControl size="small" sx={{ minWidth: 150 }}>
+        <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
+          <FormControl size="small" sx={{ minWidth: 140 }}>
             <InputLabel>Status</InputLabel>
             <Select
               value={statusFilter}
@@ -179,7 +179,7 @@ export default function PostsPage() {
               <MenuItem value="draft">Draft</MenuItem>
             </Select>
           </FormControl>
-          <FormControl size="small" sx={{ minWidth: 150 }}>
+          <FormControl size="small" sx={{ minWidth: 140 }}>
             <InputLabel>Deleted Status</InputLabel>
             <Select
               value={deletedFilter}
@@ -195,121 +195,121 @@ export default function PostsPage() {
       </Paper>
 
       {loading ? (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} variant="rounded" height={120} sx={{ borderRadius: 3 }} />
+            <Skeleton key={i} variant="rounded" height={100} sx={{ borderRadius: 2 }} />
           ))}
         </Box>
+      ) : posts.length === 0 ? (
+        <Card sx={{ borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
+          <CardContent sx={{ p: 4, textAlign: "center" }}>
+            <Article sx={{ fontSize: 48, color: "text.secondary", mb: 1.5 }} />
+            <Typography variant="h6" color="text.secondary">
+              No posts found
+            </Typography>
+          </CardContent>
+        </Card>
       ) : (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          {posts.length === 0 ? (
-            <Paper sx={{ p: 4, textAlign: "center", borderRadius: 3 }}>
-              <Article sx={{ fontSize: 48, color: "text.secondary", mb: 2 }} />
-              <Typography variant="h6" color="text.secondary">
-                No posts found
-              </Typography>
-            </Paper>
-          ) : (
-            posts.map((post) => (
-              <Card
-                key={post.id}
-                sx={{
-                  borderRadius: 3,
-                  border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
-                  transition: "all 0.3s ease",
-                  opacity: post.is_deleted ? 0.7 : 1,
-                  "&:hover": {
-                    borderColor: theme.palette.primary.main,
-                    boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.1)}`,
-                  },
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                    <Box sx={{ display: "flex", gap: 2, flex: 1 }}>
-                      <Avatar
-                        sx={{
-                          width: 48,
-                          height: 48,
-                          bgcolor: alpha(theme.palette.primary.main, 0.1),
-                          color: theme.palette.primary.main,
-                        }}
-                      >
-                        <Article />
-                      </Avatar>
-                      <Box sx={{ flex: 1 }}>
-                        <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-                          {post.title}
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+          {posts.map((post) => (
+            <Card
+              key={post.id}
+              sx={{
+                borderRadius: 2,
+                border: `1px solid ${theme.palette.divider}`,
+                bgcolor: "background.paper",
+                transition: "border-color 0.15s ease",
+                opacity: post.is_deleted ? 0.7 : 1,
+                "&:hover": {
+                  borderColor: alpha(theme.palette.primary.main, 0.3),
+                },
+              }}
+            >
+              <CardContent sx={{ p: 2 }}>
+                <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
+                  <Box
+                    sx={{
+                      p: 1,
+                      borderRadius: 1.5,
+                      bgcolor: alpha(theme.palette.primary.main, 0.08),
+                      color: theme.palette.primary.main,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Article sx={{ fontSize: 20 }} />
+                  </Box>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
+                      {post.title}
+                    </Typography>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5, flexWrap: "wrap" }}>
+                      <Typography variant="caption" color="text.secondary">
+                        by {getAuthorName(post)}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">•</Typography>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                        <Schedule sx={{ fontSize: 12, color: "text.secondary" }} />
+                        <Typography variant="caption" color="text.secondary">
+                          {new Date(post.created_at).toLocaleDateString()}
                         </Typography>
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, flexWrap: "wrap" }}>
-                          <Typography variant="body2" color="text.secondary">
-                            by {getAuthorName(post)}
-                          </Typography>
-                          <Typography variant="body2" color="text.secondary">
-                            •
-                          </Typography>
-                          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                            <Schedule sx={{ fontSize: 16, color: "text.secondary" }} />
-                            <Typography variant="body2" color="text.secondary">
-                              {new Date(post.created_at).toLocaleDateString()}
-                            </Typography>
-                          </Box>
-                        </Box>
-                        <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-                          <Chip
-                            size="small"
-                            label={post.status}
-                            color={post.status === "published" ? "success" : "default"}
-                            sx={{ fontWeight: 600 }}
-                          />
-                          {post.is_deleted && (
-                            <Chip
-                              size="small"
-                              icon={<Warning />}
-                              label="Deleted"
-                              color="error"
-                              sx={{ fontWeight: 600 }}
-                            />
-                          )}
-                          {post.categories?.map((cat) => (
-                            <Chip
-                              key={cat.id}
-                              size="small"
-                              variant="outlined"
-                              label={cat.name}
-                              sx={{ fontSize: "0.75rem" }}
-                            />
-                          ))}
-                        </Box>
                       </Box>
                     </Box>
-                    <Box sx={{ display: "flex", gap: 1 }}>
-                      {post.is_deleted ? (
-                        <Button
+                    <Box sx={{ display: "flex", gap: 0.5, flexWrap: "wrap" }}>
+                      <Chip
+                        size="small"
+                        label={post.status}
+                        color={post.status === "published" ? "success" : "default"}
+                        sx={{ height: 20, fontSize: "0.7rem" }}
+                      />
+                      {post.is_deleted && (
+                        <Chip
+                          size="small"
+                          icon={<Warning sx={{ fontSize: 14 }} />}
+                          label="Deleted"
+                          color="error"
+                          sx={{ height: 20, fontSize: "0.7rem" }}
+                        />
+                      )}
+                      {post.categories?.slice(0, 2).map((cat) => (
+                        <Chip
+                          key={cat.id}
                           size="small"
                           variant="outlined"
-                          color="success"
-                          startIcon={<Restore />}
-                          onClick={() => handleRestore(post)}
-                          disabled={actionLoading}
-                        >
-                          Restore
-                        </Button>
-                      ) : (
-                        <IconButton
-                          size="small"
-                          onClick={(e) => handleMenuOpen(e, post)}
-                          sx={{ color: "text.secondary" }}
-                        >
-                          <MoreVert />
-                        </IconButton>
-                      )}
+                          label={cat.name}
+                          sx={{ height: 20, fontSize: "0.7rem" }}
+                        />
+                      ))}
                     </Box>
                   </Box>
-                </CardContent>
-              </Card>
-            ))
-          )}
+                  <Box sx={{ flexShrink: 0 }}>
+                    {post.is_deleted ? (
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        color="success"
+                        startIcon={<Restore sx={{ fontSize: 16 }} />}
+                        onClick={() => handleRestore(post)}
+                        disabled={actionLoading}
+                        sx={{ fontSize: "0.75rem", py: 0.5 }}
+                      >
+                        Restore
+                      </Button>
+                    ) : (
+                      <IconButton
+                        size="small"
+                        onClick={(e) => handleMenuOpen(e, post)}
+                        sx={{ color: "text.secondary" }}
+                      >
+                        <MoreVert fontSize="small" />
+                      </IconButton>
+                    )}
+                  </Box>
+                </Box>
+              </CardContent>
+            </Card>
+          ))}
         </Box>
       )}
 
@@ -322,49 +322,45 @@ export default function PostsPage() {
       >
         <MenuItem onClick={openDetailDialog}>
           <ListItemIcon>
-            <Visibility />
+            <Visibility sx={{ fontSize: 18 }} />
           </ListItemIcon>
-          <ListItemText>View Details</ListItemText>
+          <ListItemText sx={{ fontSize: "0.875rem" }}>View Details</ListItemText>
         </MenuItem>
         <MenuItem onClick={() => openDeleteDialog("soft")}>
           <ListItemIcon>
-            <Restore color="warning" />
+            <Restore sx={{ fontSize: 18, color: "warning.main" }} />
           </ListItemIcon>
-          <ListItemText>Soft Delete</ListItemText>
+          <ListItemText sx={{ fontSize: "0.875rem" }}>Soft Delete</ListItemText>
         </MenuItem>
         <MenuItem onClick={() => openDeleteDialog("hard")} sx={{ color: "error.main" }}>
           <ListItemIcon>
-            <Delete color="error" />
+            <Delete sx={{ fontSize: 18, color: "error.main" }} />
           </ListItemIcon>
-          <ListItemText>Hard Delete</ListItemText>
+          <ListItemText sx={{ fontSize: "0.875rem" }}>Hard Delete</ListItemText>
         </MenuItem>
       </Menu>
 
       {/* Detail Dialog */}
       <Dialog open={detailDialogOpen} onClose={() => setDetailDialogOpen(false)} maxWidth="md" fullWidth>
-        <DialogTitle>Post Details</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 600 }}>Post Details</DialogTitle>
         <DialogContent>
           {selectedPost && (
-            <Box sx={{ pt: 2 }}>
-              <Grid container spacing={3}>
-                <Grid size={{ xs: 12 }}>
-                  <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>
-                    {selectedPost.title}
-                  </Typography>
-                </Grid>
+            <Box sx={{ pt: 1.5 }}>
+              <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+                {selectedPost.title}
+              </Typography>
 
+              <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                    <Person sx={{ color: "primary.main" }} />
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <Person sx={{ fontSize: 18, color: "primary.main" }} />
                     <Box>
-                      <Typography variant="caption" color="text.secondary">
-                        Author
-                      </Typography>
-                      <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                      <Typography variant="caption" color="text.secondary">Author</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>
                         {getAuthorName(selectedPost)}
                       </Typography>
                       {selectedPost.author?.email && (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="caption" color="text.secondary">
                           {selectedPost.author.email}
                         </Typography>
                       )}
@@ -373,17 +369,12 @@ export default function PostsPage() {
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                    <CalendarToday sx={{ color: "primary.main" }} />
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <CalendarToday sx={{ fontSize: 18, color: "primary.main" }} />
                     <Box>
-                      <Typography variant="caption" color="text.secondary">
-                        Created
-                      </Typography>
-                      <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                        {new Date(selectedPost.created_at).toLocaleDateString()}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {new Date(selectedPost.created_at).toLocaleTimeString()}
+                      <Typography variant="caption" color="text.secondary">Created</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                        {new Date(selectedPost.created_at).toLocaleDateString()} {new Date(selectedPost.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </Typography>
                     </Box>
                   </Box>
@@ -394,44 +385,25 @@ export default function PostsPage() {
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography variant="caption" color="text.secondary">
-                    Status
-                  </Typography>
-                  <Box sx={{ mt: 0.5, display: "flex", gap: 1 }}>
-                    <Chip
-                      size="small"
-                      label={selectedPost.status}
-                      color={selectedPost.status === "published" ? "success" : "default"}
-                      sx={{ fontWeight: 600 }}
-                    />
-                    {selectedPost.is_deleted && (
-                      <Chip
-                        size="small"
-                        icon={<Warning />}
-                        label="Deleted"
-                        color="error"
-                        sx={{ fontWeight: 600 }}
-                      />
-                    )}
+                  <Typography variant="caption" color="text.secondary">Status</Typography>
+                  <Box sx={{ display: "flex", gap: 0.5, mt: 0.5 }}>
+                    <Chip size="small" label={selectedPost.status} color={selectedPost.status === "published" ? "success" : "default"} />
+                    {selectedPost.is_deleted && <Chip size="small" icon={<Warning sx={{ fontSize: 14 }} />} label="Deleted" color="error" />}
                   </Box>
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
-                    <Category sx={{ color: "primary.main", mt: 0.5 }} />
+                    <Category sx={{ fontSize: 18, color: "primary.main", mt: 0.5 }} />
                     <Box>
-                      <Typography variant="caption" color="text.secondary">
-                        Categories
-                      </Typography>
+                      <Typography variant="caption" color="text.secondary">Categories</Typography>
                       <Box sx={{ display: "flex", gap: 0.5, flexWrap: "wrap", mt: 0.5 }}>
                         {selectedPost.categories?.length > 0 ? (
                           selectedPost.categories.map((cat) => (
-                            <Chip key={cat.id} size="small" label={cat.name} variant="outlined" />
+                            <Chip key={cat.id} size="small" label={cat.name} variant="outlined" sx={{ height: 20, fontSize: "0.7rem" }} />
                           ))
                         ) : (
-                          <Typography variant="body2" color="text.secondary">
-                            No categories
-                          </Typography>
+                          <Typography variant="caption" color="text.secondary">No categories</Typography>
                         )}
                       </Box>
                     </Box>
@@ -443,19 +415,15 @@ export default function PostsPage() {
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography variant="caption" color="text.secondary">
-                    Post ID
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontFamily: "monospace", mt: 0.5 }}>
+                  <Typography variant="caption" color="text.secondary">Post ID</Typography>
+                  <Typography variant="body2" sx={{ fontFamily: "monospace", fontSize: "0.75rem" }}>
                     {selectedPost.id}
                   </Typography>
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography variant="caption" color="text.secondary">
-                    Author ID
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontFamily: "monospace", mt: 0.5 }}>
+                  <Typography variant="caption" color="text.secondary">Author ID</Typography>
+                  <Typography variant="body2" sx={{ fontFamily: "monospace", fontSize: "0.75rem" }}>
                     {selectedPost.author_id}
                   </Typography>
                 </Grid>
@@ -476,19 +444,19 @@ export default function PostsPage() {
             </Box>
           )}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDetailDialogOpen(false)}>Close</Button>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setDetailDialogOpen(false)} size="small">Close</Button>
         </DialogActions>
       </Dialog>
 
       {/* Delete Dialog */}
       <Dialog open={deleteDialogOpen} onClose={() => { setDeleteDialogOpen(false); resetDialog(); }} maxWidth="sm" fullWidth>
-        <DialogTitle>
+        <DialogTitle sx={{ fontWeight: 600 }}>
           {deleteType === "soft" ? "Soft Delete Post" : "Permanently Delete Post"}
         </DialogTitle>
         <DialogContent>
-          <Box sx={{ pt: 2, display: "flex", flexDirection: "column", gap: 2 }}>
-            <Typography color={deleteType === "hard" ? "error" : "warning.main"} sx={{ mb: 1 }}>
+          <Box sx={{ pt: 1.5, display: "flex", flexDirection: "column", gap: 1.5 }}>
+            <Typography color={deleteType === "hard" ? "error" : "warning.main"} variant="body2" sx={{ fontWeight: 500 }}>
               {deleteType === "soft"
                 ? "This post will be marked as deleted but can be restored later."
                 : "Warning: This action cannot be undone. The post will be permanently removed."}
@@ -496,13 +464,14 @@ export default function PostsPage() {
             <TextField
               label="Reason"
               multiline
-              rows={3}
+              rows={2}
               fullWidth
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Enter reason for deletion..."
+              size="small"
             />
-            <FormControl fullWidth>
+            <FormControl fullWidth size="small">
               <InputLabel>Violation Type</InputLabel>
               <Select
                 value={violationType}
@@ -518,13 +487,14 @@ export default function PostsPage() {
             </FormControl>
           </Box>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => { setDeleteDialogOpen(false); resetDialog(); }}>Cancel</Button>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => { setDeleteDialogOpen(false); resetDialog(); }} size="small">Cancel</Button>
           <Button
             variant="contained"
             color={deleteType === "soft" ? "warning" : "error"}
             onClick={handleDelete}
             disabled={!reason || actionLoading}
+            size="small"
           >
             {deleteType === "soft" ? "Soft Delete" : "Delete Permanently"}
           </Button>

@@ -3,7 +3,6 @@ import {
   Box,
   Typography,
   Card,
-  Avatar,
   Chip,
   useTheme,
   alpha,
@@ -78,36 +77,40 @@ export default function AuditLogsPage() {
   };
 
   return (
-    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
+    <Box>
+      <Box sx={{ mb: 3 }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
           Audit Logs
         </Typography>
-        <Typography variant="body1" color="text.secondary">
+        <Typography variant="body2" color="text.secondary">
           Track all administrative actions and compliance trail
         </Typography>
       </Box>
 
       {loading ? (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          <Skeleton variant="rounded" height={400} sx={{ borderRadius: 3 }} />
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+          <Skeleton variant="rounded" height={400} sx={{ borderRadius: 2 }} />
         </Box>
+      ) : auditLogs.length === 0 ? (
+        <Card sx={{ borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
+          <Box sx={{ p: 4, textAlign: "center" }}>
+            <AdminPanelSettings sx={{ fontSize: 48, color: "text.secondary", mb: 1.5 }} />
+            <Typography variant="h6" color="text.secondary">
+              No audit logs found
+            </Typography>
+          </Box>
+        </Card>
       ) : (
-        <Card
-          sx={{
-            borderRadius: 3,
-            border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
-          }}
-        >
+        <Card sx={{ borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
           <TableContainer>
-            <Table>
+            <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 700 }}>Action</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Target</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Violation Type</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Target ID</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Timestamp</TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: "0.75rem" }}>Action</TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: "0.75rem" }}>Target</TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: "0.75rem" }}>Violation Type</TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: "0.75rem" }}>Target ID</TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: "0.75rem" }}>Timestamp</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -116,42 +119,44 @@ export default function AuditLogsPage() {
                   .map((log) => {
                     const ActionIcon = getActionIcon(log.action);
                     const actionColor = getActionColor(log.action);
-                    const actionBgColor =
-                      actionColor === "error"
-                        ? theme.palette.error.main
-                        : actionColor === "warning"
-                        ? theme.palette.warning.main
-                        : actionColor === "success"
-                        ? theme.palette.success.main
-                        : theme.palette.primary.main;
-                    const actionTextColor =
-                      actionColor === "error"
-                        ? theme.palette.error.main
-                        : actionColor === "warning"
-                        ? theme.palette.warning.main
-                        : actionColor === "success"
-                        ? theme.palette.success.main
-                        : theme.palette.primary.main;
 
                     return (
                       <TableRow key={log.id} hover>
                         <TableCell>
-                          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                            <Avatar
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                            <Box
                               sx={{
-                                width: 36,
-                                height: 36,
-                                bgcolor: alpha(actionBgColor, 0.1),
-                                color: actionTextColor,
+                                p: 0.75,
+                                borderRadius: 1,
+                                bgcolor: alpha(
+                                  actionColor === "error"
+                                    ? theme.palette.error.main
+                                    : actionColor === "warning"
+                                    ? theme.palette.warning.main
+                                    : actionColor === "success"
+                                    ? theme.palette.success.main
+                                    : theme.palette.primary.main,
+                                  0.1
+                                ),
+                                color:
+                                  actionColor === "error"
+                                    ? theme.palette.error.main
+                                    : actionColor === "warning"
+                                    ? theme.palette.warning.main
+                                    : actionColor === "success"
+                                    ? theme.palette.success.main
+                                    : theme.palette.primary.main,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
                               }}
                             >
-                              <ActionIcon fontSize="small" />
-                            </Avatar>
+                              <ActionIcon sx={{ fontSize: 16 }} />
+                            </Box>
                             <Chip
                               label={getActionLabel(log.action)}
                               size="small"
-                              color={actionColor as "error" | "warning" | "success" | "primary"}
-                              sx={{ fontWeight: 600 }}
+                              sx={{ height: 22, fontSize: "0.7rem", fontWeight: 500 }}
                             />
                           </Box>
                         </TableCell>
@@ -160,30 +165,24 @@ export default function AuditLogsPage() {
                             label={log.target_type}
                             size="small"
                             variant="outlined"
-                            sx={{ fontWeight: 600 }}
+                            sx={{ height: 22, fontSize: "0.7rem" }}
                           />
                         </TableCell>
                         <TableCell>
-                          {log.violation_type ? (
-                            <Typography variant="body2">
-                              {log.violation_type.replace(/_/g, " ")}
-                            </Typography>
-                          ) : (
-                            <Typography variant="body2" color="text.secondary">
-                              N/A
-                            </Typography>
-                          )}
+                          <Typography variant="body2" sx={{ fontSize: "0.8125rem" }}>
+                            {log.violation_type ? log.violation_type.replace(/_/g, " ") : "N/A"}
+                          </Typography>
                         </TableCell>
                         <TableCell>
-                          <Typography variant="body2" sx={{ fontFamily: "monospace" }}>
+                          <Typography variant="body2" sx={{ fontFamily: "monospace", fontSize: "0.75rem" }}>
                             {log.target_id ? log.target_id.substring(0, 8) + "..." : "N/A"}
                           </Typography>
                         </TableCell>
                         <TableCell>
-                          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                            <Schedule sx={{ fontSize: 16, color: "text.secondary" }} />
-                            <Typography variant="body2" color="text.secondary">
-                              {new Date(log.created_at).toLocaleString()}
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                            <Schedule sx={{ fontSize: 14, color: "text.secondary" }} />
+                            <Typography variant="caption" color="text.secondary">
+                              {new Date(log.created_at).toLocaleDateString()} {new Date(log.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                             </Typography>
                           </Box>
                         </TableCell>
@@ -201,6 +200,7 @@ export default function AuditLogsPage() {
             page={page}
             onPageChange={handleChangePage}
             onRowsPerPageChange={handleChangeRowsPerPage}
+            sx={{ borderTop: `1px solid ${theme.palette.divider}` }}
           />
         </Card>
       )}

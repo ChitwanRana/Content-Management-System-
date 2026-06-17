@@ -18,6 +18,14 @@ import {
   Tabs,
   Tab,
   Skeleton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  FormControl,
+  InputLabel,
+  Select,
 } from "@mui/material";
 
 import {
@@ -37,17 +45,6 @@ import { useEffect, useState, useCallback } from "react";
 import { adminService } from "../../services/adminService";
 import type { AdminAuthor, ViolationType } from "../../types/admin.types";
 import { VIOLATION_TYPE_OPTIONS } from "../../types/admin.types";
-
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  FormControl,
-  InputLabel,
-  Select,
-} from "@mui/material";
 
 export default function UserManagementPage() {
   const theme = useTheme();
@@ -159,28 +156,29 @@ export default function UserManagementPage() {
   const inactiveCount = users.filter((u) => !u.is_active && !u.is_suspended).length;
 
   return (
-    <Box sx={{ maxWidth: "1400px", mx: "auto" }}>
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
+    <Box>
+      <Box sx={{ mb: 3 }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
           User Management
         </Typography>
-        <Typography variant="body1" color="text.secondary">
+        <Typography variant="body2" color="text.secondary">
           Manage user accounts, suspensions, and deletions
         </Typography>
       </Box>
 
-      <Card sx={{ mb: 3, borderRadius: 3 }}>
+      <Card sx={{ mb: 2, borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
         <CardContent sx={{ p: 2 }}>
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 2 }}>
             <Tabs
               value={activeTab}
               onChange={(_e, newValue) => setActiveTab(newValue)}
-              sx={{ borderBottom: 1, borderColor: "divider" }}
+              sx={{ minHeight: 36 }}
+              TabIndicatorProps={{ sx: { height: 2 } }}
             >
-              <Tab label={`All (${users.length})`} />
-              <Tab label={`Active (${activeCount})`} />
-              <Tab label={`Suspended (${suspendedCount})`} />
-              <Tab label={`Inactive (${inactiveCount})`} />
+              <Tab label={`All (${users.length})`} sx={{ minHeight: 36, py: 1, fontSize: "0.8125rem" }} />
+              <Tab label={`Active (${activeCount})`} sx={{ minHeight: 36, py: 1, fontSize: "0.8125rem" }} />
+              <Tab label={`Suspended (${suspendedCount})`} sx={{ minHeight: 36, py: 1, fontSize: "0.8125rem" }} />
+              <Tab label={`Inactive (${inactiveCount})`} sx={{ minHeight: 36, py: 1, fontSize: "0.8125rem" }} />
             </Tabs>
 
             <TextField
@@ -192,108 +190,115 @@ export default function UserManagementPage() {
                 input: {
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Search />
+                      <Search sx={{ fontSize: 18 }} />
                     </InputAdornment>
                   ),
                 },
               }}
-              sx={{ minWidth: 300 }}
+              sx={{ minWidth: 260 }}
             />
           </Box>
         </CardContent>
       </Card>
 
       {loading ? (
-        <Grid container spacing={3}>
+        <Grid container spacing={1.5}>
           {Array.from({ length: 6 }).map((_, i) => (
             <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
-              <Skeleton variant="rounded" height={200} sx={{ borderRadius: 3 }} />
+              <Skeleton variant="rounded" height={140} sx={{ borderRadius: 2 }} />
             </Grid>
           ))}
         </Grid>
+      ) : filteredUsers.length === 0 ? (
+        <Card sx={{ borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
+          <CardContent sx={{ p: 4, textAlign: "center" }}>
+            <Person sx={{ fontSize: 48, color: "text.secondary", mb: 1.5 }} />
+            <Typography variant="h6" color="text.secondary">
+              No users found
+            </Typography>
+          </CardContent>
+        </Card>
       ) : (
-        <Grid container spacing={3}>
+        <Grid container spacing={1.5}>
           {filteredUsers.map((user) => (
             <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={user.id}>
               <Card
                 sx={{
-                  borderRadius: 3,
+                  borderRadius: 2,
                   border: `1px solid ${theme.palette.divider}`,
-                  transition: "all 0.3s",
-                  height: "100%",
+                  bgcolor: "background.paper",
+                  transition: "border-color 0.15s ease",
                   opacity: user.is_suspended ? 0.7 : 1,
                   "&:hover": {
-                    borderColor: theme.palette.primary.main,
-                    boxShadow: `0 8px 24px ${alpha(theme.palette.primary.main, 0.15)}`,
+                    borderColor: alpha(theme.palette.primary.main, 0.3),
                   },
                 }}
               >
-                <CardContent sx={{ p: 3 }}>
-                  <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", mb: 2 }}>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                <CardContent sx={{ p: 2 }}>
+                  <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", mb: 1.5 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                       <Avatar
                         sx={{
-                          width: 56,
-                          height: 56,
-                          bgcolor: alpha(theme.palette.secondary.main, 0.1),
-                          color: theme.palette.secondary.main,
-                          fontSize: "1.5rem",
+                          width: 40,
+                          height: 40,
+                          bgcolor: alpha(theme.palette.primary.main, 0.1),
+                          color: theme.palette.primary.main,
+                          fontSize: "1rem",
                           fontWeight: 700,
                         }}
                       >
-                        {user.name?.charAt(0).toUpperCase() || user.email.charAt(0).toUpperCase()}
+                        {user.name?.charAt(0)?.toUpperCase() || user.email.charAt(0).toUpperCase()}
                       </Avatar>
                       <Box>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                           {user.name || "Unknown"}
                         </Typography>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                          <Email sx={{ fontSize: 14, color: "text.secondary" }} />
-                          <Typography variant="caption" color="text.secondary">
+                          <Email sx={{ fontSize: 12, color: "text.secondary" }} />
+                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.75rem" }}>
                             {user.email}
                           </Typography>
                         </Box>
                       </Box>
                     </Box>
-                    <IconButton size="small" onClick={(e) => handleMenuOpen(e, user)}>
-                      <MoreVert />
+                    <IconButton size="small" onClick={(e) => handleMenuOpen(e, user)} sx={{ color: "text.secondary" }}>
+                      <MoreVert fontSize="small" />
                     </IconButton>
                   </Box>
 
-                  <Box sx={{ display: "flex", gap: 1, mb: 2 }}>
+                  <Box sx={{ display: "flex", gap: 0.5, mb: 1, flexWrap: "wrap" }}>
                     <Chip
-                      label="Author"
+                      label="User"
                       size="small"
-                      icon={<Person />}
-                      sx={{ fontWeight: 600 }}
+                      sx={{ height: 20, fontSize: "0.7rem" }}
                     />
                     <Chip
                       label={user.is_suspended ? "Suspended" : user.is_active ? "Active" : "Inactive"}
                       size="small"
                       color={user.is_suspended ? "error" : user.is_active ? "success" : "default"}
-                      icon={user.is_suspended ? <Warning /> : <CheckCircle />}
-                      sx={{ fontWeight: 600 }}
+                      icon={user.is_suspended ? <Warning sx={{ fontSize: 14 }} /> : <CheckCircle sx={{ fontSize: 14 }} />}
+                      sx={{ height: 20, fontSize: "0.7rem" }}
                     />
                   </Box>
 
                   {user.is_suspended && user.suspended_until && (
                     <Box
                       sx={{
-                        p: 1.5,
-                        borderRadius: 2,
-                        background: alpha(theme.palette.error.main, 0.1),
-                        mb: 2,
+                        p: 1,
+                        borderRadius: 1,
+                        bgcolor: alpha(theme.palette.error.main, 0.08),
+                        mb: 1,
                       }}
                     >
-                      <Typography variant="caption" color="error.main" sx={{ fontWeight: 600 }}>
+                      <Typography variant="caption" color="error.main" sx={{ fontWeight: 500, fontSize: "0.7rem" }}>
                         Suspended until {new Date(user.suspended_until).toLocaleDateString()}
                       </Typography>
                     </Box>
                   )}
 
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "text.secondary" }}>
-                    <Schedule sx={{ fontSize: 16 }} />
-                    <Typography variant="caption">
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "text.secondary" }}>
+                    <Schedule sx={{ fontSize: 14 }} />
+                    <Typography variant="caption" sx={{ fontSize: "0.75rem" }}>
                       Joined {new Date(user.created_at).toLocaleDateString()}
                     </Typography>
                   </Box>
@@ -313,33 +318,34 @@ export default function UserManagementPage() {
       >
         <MenuItem onClick={() => { setAnchorEl(null); setSuspendDialogOpen(true); }}>
           <ListItemIcon>
-            <Block color="warning" />
+            <Block sx={{ fontSize: 18, color: "warning.main" }} />
           </ListItemIcon>
-          <ListItemText>Suspend User</ListItemText>
+          <ListItemText sx={{ fontSize: "0.875rem" }}>Suspend User</ListItemText>
         </MenuItem>
         <MenuItem onClick={() => { setAnchorEl(null); setDeleteDialogOpen(true); }} sx={{ color: "error.main" }}>
           <ListItemIcon>
-            <Delete color="error" />
+            <Delete sx={{ fontSize: 18, color: "error.main" }} />
           </ListItemIcon>
-          <ListItemText>Delete User</ListItemText>
+          <ListItemText sx={{ fontSize: "0.875rem" }}>Delete User</ListItemText>
         </MenuItem>
       </Menu>
 
       {/* Suspend Dialog */}
       <Dialog open={suspendDialogOpen} onClose={() => { setSuspendDialogOpen(false); resetDialog(); }} maxWidth="sm" fullWidth>
-        <DialogTitle>Suspend User</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 600 }}>Suspend User</DialogTitle>
         <DialogContent>
-          <Box sx={{ pt: 2, display: "flex", flexDirection: "column", gap: 2 }}>
+          <Box sx={{ pt: 1.5, display: "flex", flexDirection: "column", gap: 1.5 }}>
             <TextField
               label="Reason"
               multiline
-              rows={3}
+              rows={2}
               fullWidth
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Enter reason for suspension..."
+              size="small"
             />
-            <FormControl fullWidth>
+            <FormControl fullWidth size="small">
               <InputLabel>Violation Type</InputLabel>
               <Select
                 value={violationType}
@@ -359,17 +365,19 @@ export default function UserManagementPage() {
               fullWidth
               value={suspendHours}
               onChange={(e) => setSuspendHours(parseInt(e.target.value, 10))}
+              size="small"
               slotProps={{ htmlInput: { min: 1 } }}
             />
           </Box>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => { setSuspendDialogOpen(false); resetDialog(); }}>Cancel</Button>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => { setSuspendDialogOpen(false); resetDialog(); }} size="small">Cancel</Button>
           <Button
             variant="contained"
             color="warning"
             onClick={handleSuspend}
             disabled={!reason || actionLoading}
+            size="small"
           >
             Suspend
           </Button>
@@ -378,22 +386,23 @@ export default function UserManagementPage() {
 
       {/* Delete Dialog */}
       <Dialog open={deleteDialogOpen} onClose={() => { setDeleteDialogOpen(false); resetDialog(); }} maxWidth="sm" fullWidth>
-        <DialogTitle>Delete User Permanently</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 600 }}>Delete User Permanently</DialogTitle>
         <DialogContent>
-          <Box sx={{ pt: 2, display: "flex", flexDirection: "column", gap: 2 }}>
-            <Typography color="error" sx={{ mb: 1 }}>
+          <Box sx={{ pt: 1.5, display: "flex", flexDirection: "column", gap: 1.5 }}>
+            <Typography color="error" variant="body2" sx={{ fontWeight: 500 }}>
               Warning: This action cannot be undone. All user data will be permanently deleted.
             </Typography>
             <TextField
               label="Reason"
               multiline
-              rows={3}
+              rows={2}
               fullWidth
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Enter reason for deletion..."
+              size="small"
             />
-            <FormControl fullWidth>
+            <FormControl fullWidth size="small">
               <InputLabel>Violation Type</InputLabel>
               <Select
                 value={violationType}
@@ -409,13 +418,14 @@ export default function UserManagementPage() {
             </FormControl>
           </Box>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => { setDeleteDialogOpen(false); resetDialog(); }}>Cancel</Button>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => { setDeleteDialogOpen(false); resetDialog(); }} size="small">Cancel</Button>
           <Button
             variant="contained"
             color="error"
             onClick={handleDelete}
             disabled={!reason || actionLoading}
+            size="small"
           >
             Delete Permanently
           </Button>
