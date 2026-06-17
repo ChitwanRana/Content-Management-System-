@@ -62,12 +62,7 @@ class NotificationSocket {
         }, 30000);
     };
 
-    this.socket.onclose = (event) => {
-       console.log(
-    "WS CLOSED",
-    event.code,
-    event.reason
-  );
+    this.socket.onclose = () => {
       if (
         this.pingInterval
       ) {

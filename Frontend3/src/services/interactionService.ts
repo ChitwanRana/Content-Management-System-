@@ -13,6 +13,11 @@ export const interactionService = {
     return response.data.data;
   },
 
+  async deleteComment(commentId: string) {
+    await interactionApi.deleteComment(commentId);
+  },
+
+
   async toggleLike(postId: string) {
     const response = await interactionApi.toggleLike(postId);
 

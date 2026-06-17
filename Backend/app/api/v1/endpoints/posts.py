@@ -98,19 +98,22 @@ async def list_published_posts(
 async def get_post_by_id(
     post_id: UUID,
     db: Session = Depends(get_db),
+    user = Depends(get_current_user)
 ):
     try:
-        post = await service.get_post(db, post_id)
+        post = await service.get_post(db, post_id, user.id)
         return {
             "success": True,
             "data": post,
             "message": "Post retrieved successfully"
         }
-    except Exception:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail={"success": False, "error": {"code": "POST_NOT_FOUND", "message": "Post not found"}}
-        )
+    except Exception as e:
+        print(e)
+        raise
+        # raise HTTPException(
+        #     status_code=status.HTTP_404_NOT_FOUND,
+        #     detail={"success": False, "error": {"code": "POST_NOT_FOUND", "message": "Post not found"}}
+        # )
 
 @router.put("/{post_id}")
 async def update_post(

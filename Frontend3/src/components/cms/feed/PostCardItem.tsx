@@ -144,66 +144,6 @@ export default function PostCardItem({ post }: Props) {
               {post.comment_count ?? 0}
             </Button>
 
-            <IconButton
-              size="small"
-              sx={{ color: "text.secondary" }}
-            >
-              <FlagOutlinedIcon fontSize="small" />
-            </IconButton>
-
-            <IconButton
-              size="small"
-              onClick={handleMenuOpen}
-              sx={{ color: "text.secondary" }}
-            >
-              <MoreVertIcon fontSize="small" />
-            </IconButton>
-
-            <Menu
-              anchorEl={anchorEl}
-              open={menuOpen}
-              onClose={handleMenuClose}
-              transformOrigin={{
-                horizontal: "right",
-                vertical: "top",
-              }}
-              anchorOrigin={{
-                horizontal: "right",
-                vertical: "bottom",
-              }}
-            >
-              <MenuItem
-                onClick={() => {
-                  handleMenuClose();
-                  setSummarizeOpen(true);
-                }}
-                sx={{ gap: 1.5 }}
-              >
-                <AutoAwesomeIcon
-                  fontSize="small"
-                  color="primary"
-                />
-                <Typography variant="body2">
-                  Summarize
-                </Typography>
-              </MenuItem>
-
-              <MenuItem
-                onClick={() => {
-                  handleMenuClose();
-                  setAskQuestionOpen(true);
-                }}
-                sx={{ gap: 1.5 }}
-              >
-                <QuestionAnswerIcon
-                  fontSize="small"
-                  color="secondary"
-                />
-                <Typography variant="body2">
-                  Ask Question
-                </Typography>
-              </MenuItem>
-            </Menu>
           </Stack>
 
           <Button
@@ -222,19 +162,6 @@ export default function PostCardItem({ post }: Props) {
         </CardActions>
       </Card>
 
-      <SummarizeDialog
-        open={summarizeOpen}
-        onClose={() => setSummarizeOpen(false)}
-        postId={post.id}
-        postTitle={post.title}
-      />
-
-      <AskQuestionDialog
-        open={askQuestionOpen}
-        onClose={() => setAskQuestionOpen(false)}
-        postId={post.id}
-        postTitle={post.title}
-      />
     </>
   );
 }

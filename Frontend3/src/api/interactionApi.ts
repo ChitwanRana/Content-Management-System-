@@ -18,6 +18,12 @@ export const interactionApi = {
     );
   },
 
+   deleteComment(commentId: string) {
+    return axiosInstance.delete(
+      `/interactions/comments/${commentId}`,
+    );
+  },
+
   toggleLike(postId: string) {
     return axiosInstance.post<ApiResponse<LikeResponse>>(
       "/interactions/likes/toggle",

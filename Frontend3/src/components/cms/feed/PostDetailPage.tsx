@@ -35,7 +35,10 @@ import { getAvatarUrl } from "../../../utils/avatar";
 import type { Comment } from "../../../types/interaction.types";
 import type { Post } from "../../../types/cms.types";
 
+import { useAuth } from "../../../context/AuthContext";
+
 export default function PostDetailPage() {
+
   const { postId } = useParams<{
     postId: string;
   }>();
@@ -58,15 +61,20 @@ export default function PostDetailPage() {
   const [askQuestionOpen, setAskQuestionOpen] = useState(false);
 
   const loadPost = async () => {
-    console.log(post);
     if (!postId) {
       return;
     }
 
     try {
+      setLoading(true);
       const data = await cmsService.getPost(postId);
 
-      setPost(data);
+      setPost({
+        ...data,
+        like_count: data.like_count??0,
+        comment_count: data.comment_count??0,
+        is_liked_by_me: data.is_liked_by_me ?? false,
+      });
     } catch {
       toast.error("Failed to load post");
     } finally {
@@ -87,11 +95,12 @@ export default function PostDetailPage() {
     try {
       const result = await interactionService.toggleLike(postId);
 
-      setPost({
-        ...post,
+      setPost((previous)=> previous? {
+        ...previous,
         like_count: result.total_likes,
         is_liked_by_me: result.is_liked_by_me,
-      });
+      }:previous,
+    );
     } catch {
       toast.error("Failed to update like");
     }
@@ -145,6 +154,8 @@ export default function PostDetailPage() {
     avatar_url: post.author_avatar_url,
     avatar_id: post.author_avatar_id,
   });
+
+  const {user} = useAuth();
 
   return (
     <>
@@ -211,9 +222,7 @@ export default function PostDetailPage() {
               <Stack direction="row" spacing={2} alignItems="center">
                 <Button
                   startIcon={
-                    post.is_liked_by_me ? (
-                      <FavoriteIcon />
-                    ) : (
+                    Boolean(post.is_liked_by_me) ? (<FavoriteIcon color="error"/>) : (
                       <FavoriteBorderIcon />
                     )
                   }
@@ -265,7 +274,13 @@ export default function PostDetailPage() {
             <Stack spacing={3}>
               <Typography variant="h5">Comments</Typography>
 
-              <CommentSection postId={post.id} onReport={reportComment} onCommentCreated={loadPost} />
+              <CommentSection 
+              postId={post.id} 
+              currentUserId={user?.id??""}
+              onReport={reportComment} 
+              onCommentCreated={()=>{
+                void loadPost();
+              }} />
             </Stack>
           </Paper>
         </Stack>

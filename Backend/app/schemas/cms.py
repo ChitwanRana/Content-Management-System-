@@ -112,6 +112,7 @@ class AuthorSummary(BaseModel):
     name: str
     avatar_url: str| None=None
     
+    
 class PostRead(BaseModel):
     id: UUID
     title: str

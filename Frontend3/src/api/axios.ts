@@ -43,27 +43,6 @@ axiosInstance.interceptors.request.use(
     const token =
       tokenService.getAccessToken();
 
-    console.log(
-      "REQUEST",
-      {
-        method:
-          config.method,
-        baseURL:
-          config.baseURL,
-        url:
-          config.url,
-        fullUrl:
-          `${config.baseURL}${config.url}`,
-        token:
-          token
-            ? `${token.substring(
-              0,
-              20
-            )}...`
-            : null,
-      }
-    );
-
     if (token) {
       config.headers.Authorization =
         `Bearer ${token}`;
@@ -75,18 +54,6 @@ axiosInstance.interceptors.request.use(
 
 axiosInstance.interceptors.response.use(
   (response) => {
-    console.log(
-      "RESPONSE",
-      {
-        status:
-          response.status,
-        url:
-          response.config.url,
-        data:
-          response.data,
-      }
-    );
-
     return response;
   },
 
@@ -101,28 +68,6 @@ axiosInstance.interceptors.response.use(
     console.error(
       "AXIOS FULL ERROR",
       error
-    );
-
-    console.error(
-      "AXIOS ERROR DETAILS",
-      {
-        code:
-          error.code,
-        message:
-          error.message,
-        status:
-          error.response
-            ?.status,
-        data:
-          error.response
-            ?.data,
-        url:
-          error.config
-            ?.url,
-        method:
-          error.config
-            ?.method,
-      }
     );
 
     if (

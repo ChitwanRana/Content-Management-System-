@@ -107,11 +107,6 @@ class CMSService:
                 db, 
                 post.id
             ),
-            "is_liked_by_me": self.interaction_repo.is_post_liked_by_user(
-                db,
-                post.id,
-                current_user_id
-            ) if current_user_id else False,
             "published_at": post.published_at.isoformat() if post.published_at else None,
             "created_at": post.created_at.isoformat(),
             "updated_at": post.updated_at.isoformat(),
@@ -244,14 +239,23 @@ class CMSService:
         return post
 
     # get_post (This post is supposed to be fetched from Redis(cache) instead if of the postgres db)
-    async def get_post(self, db: Session, post_id: UUID):
+    async def get_post(self, db: Session, post_id: UUID, current_user_id: UUID):
 
         cache_key = f"post:{post_id}"
 
         # 1. Check cache
         cached = await redis_client.client.get(cache_key)
         if cached:
-            return json.loads(cached)
+            post_data = json.loads(cached)
+
+            post_data["is_liked_by_me"]=(
+                self.interaction_repo.is_post_liked_by_user(
+                    db,
+                    UUID(post_data["id"]),
+                    current_user_id
+                )
+            )
+            return post_data
 
         # 2. DB fallback
         post = self.repo.get_post_by_id(db, post_id)
@@ -269,6 +273,14 @@ class CMSService:
             cache_key,
             30, #change it to 300 seconds
             json.dumps(cache_data)
+        )
+
+        cache_data["is_liked_by_me"]=(
+            self.interaction_repo.is_post_liked_by_user(
+                db,
+                post.id,
+                current_user_id
+            )
         )
 
         # Return SAME shape as cache (avoid inconsistency)
