@@ -158,6 +158,8 @@ export function AuthProvider({ children }: Props) {
       tokenService.clearTokens();
       setUser(null);
       setTokenStamp(null);
+      localStorage.clear();
+      sessionStorage.clear();
     }
   };
 
