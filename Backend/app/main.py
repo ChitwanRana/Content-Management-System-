@@ -31,6 +31,7 @@ app.add_middleware(AuthMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        "https://cmsfrontend.z29.web.core.windows.net",
         "http://localhost:5173",
     ],
     allow_credentials=True,
