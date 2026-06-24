@@ -7,7 +7,6 @@ import GuestRoute from "./components/common/GuestRoute";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 
 import LandingPage from "./pages/LandingPage";
-
 import LoginPage from "./pages/auth/LoginPage";
 import AdminLoginPage from "./pages/auth/AdminLoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";

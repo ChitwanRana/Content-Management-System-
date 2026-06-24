@@ -1,0 +1,36 @@
+name: Backend CI/CD
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Login to Docker Hub
+        run: |
+          echo "${{ secrets.DOCKER_PASS }}" | docker login -u "${{ secrets.DOCKER_USER }}" --password-stdin
+
+      - name: Build Docker Image
+        run: |
+          docker build -t chitwanrana/contentmanagementsystem:latest ./Backend
+
+      - name: Push Docker Image
+        run: |
+          docker push chitwanrana/contentmanagementsystem:latest
+
+      - name: Azure Login
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Restart Azure App Service
+        run: |
+          az webapp restart \
+            --name Contentmanagementsystem \
+            --resource-group Contentmanagementsystem_group
