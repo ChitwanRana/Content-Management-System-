@@ -9,19 +9,29 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Checkout code
       - name: Checkout repo
         uses: actions/checkout@v3
 
+      # Create .env from GitHub Secrets
+      - name: Create env file
+        run: |
+          echo "VITE_BASE_URL=${{ secrets.VITE_BASE_URL }}" > Frontend/.env
+          echo "VITE_GOOGLE_CLIENT_ID=${{ secrets.VITE_GOOGLE_CLIENT_ID }}" >> Frontend/.env
+
+      # Install dependencies
       - name: Install dependencies
         run: |
           cd Frontend
           npm install
 
+      # Build frontend
       - name: Build frontend
         run: |
           cd Frontend
           npm run build
 
+      # Upload to Azure Storage
       - name: Upload to Azure Storage
         uses: azure/cli@v1
         with:
