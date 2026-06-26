@@ -1,38 +1,36 @@
-# Web Framework & Server
+# Web
 fastapi
 uvicorn[standard]
 pydantic-settings
 python-dotenv
 python-multipart
 pydantic[email]
-Jinja2
+jinja2
 
-
-# Database (PostgreSQL)
+# DB
 sqlalchemy
 psycopg2-binary
 alembic
 
-
-# Security & Auth
+# Auth
 passlib[bcrypt]
 python-jose[cryptography]
 argon2-cffi
 google-auth
 
-# Cache & Rate Limiting (Redis)
+# Cache
 redis
 
-#Azure Storage Blob
+# Azure
 azure-storage-blob
-pydantic[email]
-jinja2
-python-multipart
 
-#timezone data-base
+# Time
 tzdata
 
-# RAG 
-sentence-transformers
-faiss-cpu
+# RAG (LOCKED + LIGHT)
+sentence-transformers==2.6.1
+faiss-cpu==1.7.4
+torch==2.2.2+cpu
+
+# AI
 groq
