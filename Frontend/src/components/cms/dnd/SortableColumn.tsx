@@ -33,6 +33,7 @@ export default function SortableColumn({ id, children }: Props) {
         }),
       }}
     >
+      
       <IconButton
         size="small"
         disableRipple
