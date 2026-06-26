@@ -12,6 +12,12 @@
 > **A production-ready, full-stack Content Management System** built with React, FastAPI, PostgreSQL, Redis, Azure Blob Storage, and AI-powered RAG capabilities.
  
 ---
+
+## Live Deployment For DEMO
+🔗 Frontend **👉 https://cmsfrontend.z29.web.core.windows.net/**
+
+🔗 Backend API & Swagger Docs **👉 https://contentmanagementsystem-edgchqegenc2duca.centralindia-01.azurewebsites.net/docs#/**
+
  
 ## 📖 Documentation
  
