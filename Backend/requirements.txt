@@ -30,7 +30,6 @@ tzdata
 # RAG (LOCKED + LIGHT)
 sentence-transformers==2.6.1
 faiss-cpu==1.7.4
-torch==2.2.2+cpu
 
 # AI
 groq
