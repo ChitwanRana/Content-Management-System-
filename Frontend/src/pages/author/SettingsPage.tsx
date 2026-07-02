@@ -211,7 +211,7 @@ export default function SettingsPage() {
 
                 <Button
                   variant="outlined"
-                  onClick={() => navigate("/auth/change-password")}
+                  onClick={() => navigate("/auth/forgot-password")}
                 >
                   Change Password
                 </Button>

@@ -207,10 +207,11 @@ async def logout(request: Request, response: Response):
 @router.post("/forgot-password")
 async def forgot_password(
     data: ForgotPasswordRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     service: AuthService = Depends(get_auth_service),
 ):
-    return await service.send_forgot_password_otp(db, data.email)
+    return await service.send_forgot_password_otp(db, data.email,background_tasks)
 
 
 # RESET PASSWORD

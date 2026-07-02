@@ -13,12 +13,7 @@ import {
   IconButton,
 } from "@mui/material";
 
-import {
-  Visibility,
-  VisibilityOff,
-  Email,
-  Lock,
-} from "@mui/icons-material";
+import { Visibility, VisibilityOff, Email, Lock } from "@mui/icons-material";
 
 import { Formik } from "formik";
 import * as Yup from "yup";
@@ -36,7 +31,9 @@ interface LoginFormProps {
 }
 
 const validationSchema = Yup.object({
-  email: Yup.string().email("Enter a valid email address").required("Email is required"),
+  email: Yup.string()
+    .email("Enter a valid email address")
+    .required("Email is required"),
   password: Yup.string().required("Password is required"),
 });
 
@@ -60,7 +57,8 @@ export default function LoginForm({ adminOnly = false }: LoginFormProps) {
             return;
           }
 
-          const redirectPath = role === "admin" ? "/admin/dashboard" : "/app/workspace";
+          const redirectPath =
+            role === "admin" ? "/admin/dashboard" : "/app/workspace";
           navigate(redirectPath);
           toast.success("Welcome back!");
         } catch (error: any) {
@@ -68,7 +66,7 @@ export default function LoginForm({ adminOnly = false }: LoginFormProps) {
           toast.error(
             error?.response?.data?.detail ||
               error?.response?.data?.error?.message ||
-              "Login failed. Please try again."
+              "Login failed. Please try again.",
           );
         } finally {
           setSubmitting(false);
@@ -104,10 +102,7 @@ export default function LoginForm({ adminOnly = false }: LoginFormProps) {
                 >
                   {adminOnly ? "Admin Portal" : "Welcome Back"}
                 </Typography>
-                <Typography
-                  variant="body1"
-                  color="text.secondary"
-                >
+                <Typography variant="body1" color="text.secondary">
                   {adminOnly
                     ? "Sign in with administrative credentials"
                     : "Continue your journey with us"}
@@ -143,13 +138,13 @@ export default function LoginForm({ adminOnly = false }: LoginFormProps) {
                     "&:hover": {
                       boxShadow: `0 4px 12px ${alpha(
                         theme.palette.primary.main,
-                        0.15
+                        0.15,
                       )}`,
                     },
                     "&.Mui-focused": {
                       boxShadow: `0 4px 12px ${alpha(
                         theme.palette.primary.main,
-                        0.2
+                        0.2,
                       )}`,
                     },
                   },
@@ -197,13 +192,13 @@ export default function LoginForm({ adminOnly = false }: LoginFormProps) {
                     "&:hover": {
                       boxShadow: `0 4px 12px ${alpha(
                         theme.palette.primary.main,
-                        0.15
+                        0.15,
                       )}`,
                     },
                     "&.Mui-focused": {
                       boxShadow: `0 4px 12px ${alpha(
                         theme.palette.primary.main,
-                        0.2
+                        0.2,
                       )}`,
                     },
                   },
@@ -258,7 +253,7 @@ export default function LoginForm({ adminOnly = false }: LoginFormProps) {
                     transform: "translateY(-2px)",
                     boxShadow: `0 8px 24px ${alpha(
                       theme.palette.primary.main,
-                      0.4
+                      0.4,
                     )}`,
                     backgroundPosition: "100% 100%",
                   },

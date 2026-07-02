@@ -1,5 +1,5 @@
 import random
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from fastapi import HTTPException, BackgroundTasks
 from uuid import UUID
 from typing import Any
@@ -274,7 +274,7 @@ class AuthService:
         bg_tasks.add_task(
             send_otp_email,
             email,
-            "Reset OTP",
+            "OTP to Reset Password",
             {
                 "title": "Reset Your Password",
                 "name": email.split('@')[0],

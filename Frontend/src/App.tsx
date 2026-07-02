@@ -62,7 +62,7 @@ export default function App() {
         <Route element={<AuthLayout />}>
           <Route path="/auth/verify-otp" element={<VerifyOtpPage />} />
           <Route
-            path="/auth/change-password"
+            path="/auth/forgot-password"
             element={<ForgotPasswordPage />}
           />
           <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
