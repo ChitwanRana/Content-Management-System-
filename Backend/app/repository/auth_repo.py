@@ -14,13 +14,13 @@ class AuthRepository:
         return self.db.query(User).filter(User.id == user_id).first()
 
     # Pass individual fields instead of the schema to keep the Repo decoupled
-    def create_user(self, email: str, password_hash: str, role: UserRole, name: str) -> User:
+    def create_verified_user(self, email: str, password_hash: str, role: UserRole, name: str) -> User:
         new_user = User(
             email=email.lower(),
             password_hash=password_hash,
             role=role,
             is_active=True,
-            is_verified=False 
+            is_verified=True 
         )
     
         self.db.add(new_user)

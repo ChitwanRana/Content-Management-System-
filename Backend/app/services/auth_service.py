@@ -1,5 +1,5 @@
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timezone
 from fastapi import HTTPException, BackgroundTasks
 from uuid import UUID
 from typing import Any
@@ -19,7 +19,7 @@ from app.models.auth import User
 from app.utils.websocket_manager import notification_manager
 from app.services.notification_service import create_and_send_notification
 from app.utils.google_auth import verify_google_token
-from app.models.auth import UserRole
+from app.models.enums import UserRole
 
 
 class AuthService:
@@ -30,7 +30,7 @@ class AuthService:
     def generate_otp(self):
         return str(random.randint(100000, 999999))
 
-    #  REGISTER
+    #  REGISTER (Staged in Redis)
     async def register_user(self, data: AuthRegister, bg_tasks: BackgroundTasks):
         email = data.email.lower()
 
@@ -41,15 +41,17 @@ class AuthService:
         if await redis_client.is_rate_limited(limit_key, limit=50, window=3600):
             raise HTTPException(status_code=429, detail="Too many attempts")
 
-        user = self.repo.create_user(
-            email=email,
-            password_hash=hash_password(data.password),
-            role=data.role,
-            name=data.name
-        )
-
         otp = self.generate_otp()
-        await redis_client.set_otp(email, otp, ttl=300)
+        
+        pending_user_data = {
+            "email": email,
+            "password_hash": hash_password(data.password),
+            "role": data.role.value if hasattr(data.role, 'value') else data.role,
+            "name": data.name,
+            "otp": otp
+        }
+
+        await redis_client.set_pending_registration(email, pending_user_data, ttl=300)
 
         bg_tasks.add_task(
             send_otp_email,
@@ -65,20 +67,29 @@ class AuthService:
 
         return {"success": True, "message": "OTP sent"}
 
-    #  VERIFY OTP
+    #  VERIFY OTP (Saves to DB on success)
     async def verify_otp(self, data: VerifyOTP):
         email = data.email.lower()
 
-        stored_otp = await redis_client.get_otp(email)
-        if not stored_otp or stored_otp != data.otp:
+        pending_data = await redis_client.get_pending_registration(email)
+        if not pending_data:
+            raise HTTPException(status_code=400, detail="Registration expired or OTP invalid")
+        
+        if pending_data["otp"] != data.otp:
             raise HTTPException(status_code=400, detail="Invalid OTP")
-
-        user = self.repo.get_user_by_email(email)
-        if not user:
-            raise HTTPException(status_code=404, detail="User not found")
-
-        self.repo.mark_user_verified(user.id)
-        await redis_client.delete_otp(email)
+        
+        if self.repo.get_user_by_email(email):
+            await redis_client.delete_pending_registration(email)
+            raise HTTPException(status_code=400, detail="Email already registered")
+        
+        user = self.repo.create_verified_user(
+            email=pending_data["email"],
+            password_hash=pending_data["password_hash"],
+            role=pending_data["role"],
+            name=pending_data["name"]
+        )
+        
+        await redis_client.delete_pending_registration(email)
 
         try:
             await create_and_send_notification(
@@ -98,7 +109,6 @@ class AuthService:
     async def login_user(self, data: AuthLogin):
         email = data.email.lower()
 
-        #  rate limit
         limit_key = f"rl:login:{email}"
         if await redis_client.is_rate_limited(limit_key, limit=50, window=3600):
             raise HTTPException(status_code=429, detail="Too many attempts")
@@ -111,9 +121,8 @@ class AuthService:
         if not user.is_verified:
             raise HTTPException(status_code=403, detail="Email not verified")
 
-        #  Suspend check
         if user.is_suspended:
-            if user.suspended_until and user.suspended_until > datetime.utcnow():
+            if user.suspended_until and user.suspended_until > datetime.now(timezone.utc):
                 raise HTTPException(status_code=403, detail="Account suspended")
             else:
                 user.is_suspended = False
@@ -128,11 +137,10 @@ class AuthService:
 
         access_token = create_access_token(token_data)
         refresh_token = create_refresh_token({
-        "sub": str(user.id),
-        "role": user.role.value
+            "sub": str(user.id),
+            "role": user.role.value
         })
 
-        # Store refresh token in Redis
         await redis_client.set_refresh_token(
             str(user.id),
             refresh_token,
@@ -142,10 +150,10 @@ class AuthService:
         return {
             "success": True,
             "access_token": access_token,
-            "refresh_token": refresh_token  # ⚠️ endpoint will move this to cookie
+            "refresh_token": refresh_token
         }
 
-    #  GOOGLE AUTH
+    #  GOOGLE AUTH (Uses create_verified_user)
     async def google_auth_callback(self, token_str: str):
         id_info = verify_google_token(token_str)
         if not id_info:
@@ -158,21 +166,30 @@ class AuthService:
             raise HTTPException(status_code=400, detail="Email not provided")
 
         email = email.lower()
-
         user = self.repo.get_user_by_email(email)
 
         if not user:
-            user = self.repo.create_user(
+            user = self.repo.create_verified_user(
                 email=email,
                 password_hash=None,
                 role=UserRole.AUTHOR,
                 name=name
             )
-            self.repo.mark_user_verified(user.id)
+            # Trigger welcome notification ONLY on their very first sign-up
+            try:
+                await create_and_send_notification(
+                    db=self.repo.db,
+                    user_id=str(user.id),
+                    sender_id=None,
+                    ntype="WELCOME",
+                    title="Welcome!",
+                    message="Start exploring 🚀"
+                )
+            except Exception:
+                pass  
 
-        #  Suspend check
         if user.is_suspended:
-            if user.suspended_until and user.suspended_until > datetime.utcnow():
+            if user.suspended_until and user.suspended_until > datetime.now(timezone.utc):
                 raise HTTPException(status_code=403, detail="Account suspended")
             else:
                 user.is_suspended = False
@@ -187,8 +204,8 @@ class AuthService:
 
         access_token = create_access_token(token_data)
         refresh_token = create_refresh_token({
-        "sub": str(user.id),
-        "role": user.role.value
+            "sub": str(user.id),
+            "role": user.role.value
         })
         await redis_client.set_refresh_token(
             str(user.id),
@@ -211,7 +228,7 @@ class AuthService:
             }
         }
 
-    #  RESEND OTP
+    #  RESEND OTP (Pulls correctly from Redis cache payload)
     async def resend_otp(self, email: str, bg_tasks: BackgroundTasks):
         email = email.lower()
 
@@ -219,8 +236,14 @@ class AuthService:
         if await redis_client.is_rate_limited(limit_key, limit=2, window=600):
             raise HTTPException(status_code=429, detail="Wait before resending")
 
-        otp = self.generate_otp()
-        await redis_client.set_otp(email, otp, ttl=300)
+        pending_data = await redis_client.get_pending_registration(email)
+        if not pending_data:
+            raise HTTPException(status_code=400, detail="Staged registration data expired. Please register again.")
+
+        new_otp = self.generate_otp()
+        pending_data["otp"] = new_otp
+        
+        await redis_client.set_pending_registration(email, pending_data, ttl=300)
 
         bg_tasks.add_task(
             send_otp_email,
@@ -228,31 +251,39 @@ class AuthService:
             "Resend OTP",
             {
                 "title": "OTP Resent",
+                "name": pending_data["name"],
                 "message": "Here is your new OTP",
-                "otp": otp
+                "otp": new_otp
             }
         )
 
         return {"success": True, "message": "New OTP sent"}
-
+    
     #  FORGOT PASSWORD (REDIS ONLY)
-    async def send_forgot_password_otp(self, db: Session, email: str):
+    async def send_forgot_password_otp(self, db: Session, email: str, bg_tasks: BackgroundTasks):
         email = email.lower()
 
         user = db.query(User).filter(User.email == email).first()
         if not user:
-            raise HTTPException(404, "User not found")
+            raise HTTPException(status_code=404, detail="User not found")
 
         otp = self.generate_otp()
         await redis_client.set_otp(email, otp, ttl=600)
 
-        send_otp_email(
-            to_email=email,
-            subject="Reset OTP",
-            context={"otp": otp}
+        # Swapped to use bg_tasks to keep the API responsive
+        bg_tasks.add_task(
+            send_otp_email,
+            email,
+            "Reset OTP",
+            {
+                "title": "Reset Your Password",
+                "name": email.split('@')[0],
+                "message": "Use the following code to reset your password",
+                "otp": otp
+            }
         )
 
-        return {"message": "OTP sent"}
+        return {"success": True, "message": "OTP sent"}
 
     #  RESET PASSWORD (REDIS BASED)
     async def reset_password_with_otp(self, db: Session, email: str, otp: str, new_password: str):
@@ -261,46 +292,52 @@ class AuthService:
         stored_otp = await redis_client.get_otp(email)
 
         if not stored_otp or stored_otp != otp:
-            raise HTTPException(400, "Invalid OTP")
+            raise HTTPException(status_code=400, detail="Invalid OTP")
 
         user = db.query(User).filter(User.email == email).first()
         if not user:
-            raise HTTPException(404, "User not found")
+            raise HTTPException(status_code=404, detail="User not found")
 
         user.password_hash = hash_password(new_password)
         db.commit()
 
         await redis_client.delete_otp(email)
 
-        return {"message": "Password reset successful"}
+        return {"success": True, "message": "Password reset successful"}
 
     #  SUSPEND USER
     async def suspend_user_account(
-        self, db: Session, target_user_id: UUID, reason: str, hours: int, admin_user: Any
+        self, db: Session, target_user_id: UUID, reason: str, hours: int, bg_tasks: BackgroundTasks
     ) -> dict:
 
         user = db.query(User).filter(User.id == target_user_id).first()
 
         if not user:
-            raise ValueError("User not found")
+            raise HTTPException(status_code=404, detail="User not found")
 
         user.is_suspended = True
         user.suspension_reason = reason
-        user.suspended_until = datetime.utcnow() + timedelta(hours=hours)
+        
+        # Updated from datetime.utcnow() to modern offset-aware datetime object
+        user.suspended_until = datetime.now(timezone.utc) + timedelta(hours=hours)
 
         db.commit()
         db.refresh(user)
 
-        send_otp_email(
-            to_email=user.email,
-            subject="Account Suspended",
-            context={
+        # Dispatched via background tasks to prevent blocking API responses
+        bg_tasks.add_task(
+            send_otp_email,
+            user.email,
+            "Account Suspended",
+            {
                 "title": "Account Suspended",
-                "reason": reason,
-                "duration": f"{hours} hours"
+                "name": user.email.split('@')[0],
+                "message": f"Your account has been suspended for: {reason}",
+                "otp": f"Duration: {hours} hours"
             }
         )
 
+        # Clear websocket session instances for security isolation
         await notification_manager.evict_user(str(user.id))
 
         return {
