@@ -17,25 +17,16 @@ export const mediaService = {
     return response.data;
   },
 
-  async deleteMedia(
-    mediaId: string
-  ) {
-    await mediaApi.deleteMedia(
-      mediaId
-    );
+  async deleteMedia(mediaId: string) {
+    await mediaApi.deleteMedia(mediaId);
   },
 
-  async updateMedia(
-    mediaId: string,
-    file: File
-  ) {
+  async updateMedia(mediaId: string, file: File) {
     const formData = new FormData();
     formData.append("file", file);
 
-    const response = await mediaApi.updateMedia(
-      mediaId, formData
-    );
+    const response = await mediaApi.updateMedia(mediaId, formData);
 
     return response.data;
-  }
+  },
 };
