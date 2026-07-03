@@ -45,7 +45,6 @@ export default function DraftsPage() {
     try {
       await cmsService.publishPost(postId);
       setDrafts((previous) => previous.filter((draft) => draft.id !== postId));
-      toast.success("Post published");
     } catch (error: any) {
       const message = error?.response?.data?.detail?.error?.message;
       toast.error(message ?? "Publish failed");

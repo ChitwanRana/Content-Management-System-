@@ -213,7 +213,6 @@ export default function PostEditorPage() {
       await cmsService.publishPost(postId);
       localStorage.removeItem(storageKey);
       sessionStorage.removeItem("selectedTemplate");
-      toast.success("Post successfully published!");
       navigate("/app/my-content");
     } catch (error: any) {
       const message = error?.response?.data?.detail?.error?.message;
