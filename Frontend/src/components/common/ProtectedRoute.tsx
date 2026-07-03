@@ -1,3 +1,4 @@
+import { Box, LinearProgress } from "@mui/material";
 import { Navigate } from "react-router-dom";
 import { type ReactNode } from "react";
 
@@ -18,9 +19,22 @@ export default function ProtectedRoute({
     isInitializing,
   } = useAuth();
 
-  if (isInitializing) {
-    return <div>Loading...</div>;
-  }
+if (isInitializing) {
+  return (
+    <Box
+      sx={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        width: "100vw",
+        zIndex: 99999,
+      }}
+    >
+      <LinearProgress color="primary" sx={{ height: 4 }} />
+    </Box>
+  );
+}
 
   if (!isAuthenticated) {
     return (

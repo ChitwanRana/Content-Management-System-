@@ -2,7 +2,7 @@ import {
   Avatar,
   Box,
   Button,
-  CircularProgress,
+  LinearProgress,
   Paper,
   Stack,
   Typography,
@@ -137,7 +137,7 @@ export default function PostDetailPage() {
   if (loading) {
     return (
       <Box display="flex" justifyContent="center" p={8}>
-        <CircularProgress />
+        <LinearProgress />
       </Box>
     );
   }
