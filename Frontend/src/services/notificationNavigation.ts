@@ -7,7 +7,7 @@ export function handleNotificationNavigation(
 ) {
   switch (notification.type) {
     case "WELCOME":
-      navigate("/app/workspace");
+      navigate("/app/feed");
       break;
 
     case "POST_PUBLISHED":
