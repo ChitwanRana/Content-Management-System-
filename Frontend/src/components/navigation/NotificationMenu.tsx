@@ -13,139 +13,205 @@ import {
 } from "@mui/material";
 
 import NotificationsIcon from "@mui/icons-material/Notifications";
+import DoneAllIcon from "@mui/icons-material/DoneAll";
+import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
 import { useNotifications } from "../../context/NotificationContext";
 import { handleNotificationNavigation } from "../../services/notificationNavigation";
+
 export default function NotificationMenu() {
   const navigate = useNavigate();
-
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
 
-  const { notifications, unreadCount, markAsRead, markAllAsRead } =
-    useNotifications();
+  const handleClose = () => setAnchorEl(null);
 
   return (
     <>
-      <IconButton onClick={(e) => setAnchorEl(e.currentTarget)}>
+      <IconButton 
+        onClick={(e) => setAnchorEl(e.currentTarget)}
+        aria-label="notifications"
+        sx={{ 
+          color: Boolean(anchorEl) ? "primary.main" : "text.secondary",
+          bgcolor: Boolean(anchorEl) ? "action.hover" : "transparent"
+        }}
+      >
         <Badge
-          badgeContent={unreadCount > 10 ? "10+" : unreadCount}
+          badgeContent={unreadCount > 20 ? "20+" : unreadCount}
           color="error"
+          slotProps={{ badge: { style: { fontSize: "0.65rem", height: 16, minWidth: 16 } } }}
         >
           <NotificationsIcon />
         </Badge>
       </IconButton>
 
+
       <Menu
         open={Boolean(anchorEl)}
         anchorEl={anchorEl}
-        onClose={() => setAnchorEl(null)}
+        onClose={handleClose}
+        disableScrollLock
+        transformOrigin={{ horizontal: "right", vertical: "top" }}
+        anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
+        slotProps={{
+          paper: {
+            elevation: 4,
+            sx: {
+              width: 360,
+              maxWidth: "100%",
+              borderRadius: 3,
+              mt: 1, 
+              overflow: "hidden", 
+              border: "1px solid",
+              borderColor: "divider",
+            },
+          },
+        }}
       >
+        {/* Header */}
         <Stack
           direction="row"
           justifyContent="space-between"
           alignItems="center"
-          sx={{
-            px: 2,
-            py: 1,
-          }}
+          sx={{ px: 2.5, py: 1.5, bgcolor: "rgba(0, 0, 0, 0.02)" }}
         >
-          <Typography fontWeight={600}>Notifications</Typography>
+          <Typography variant="subtitle1" fontWeight={700} color="text.primary">
+            Notifications
+          </Typography>
 
           {unreadCount > 0 && (
-            <Button size="small" onClick={() => markAllAsRead()}>
-              Mark All Read
+            <Button 
+              size="small" 
+              variant="text"
+              startIcon={<DoneAllIcon sx={{ fontSize: "14px !important" }} />}
+              onClick={() => markAllAsRead()}
+              sx={{ textTransform: "none", fontWeight: 600, fontSize: "0.75rem" }}
+            >
+              Mark all read
             </Button>
           )}
         </Stack>
 
         <Divider />
 
-        <List
-          sx={{
-            width: 380,
-            maxHeight: 450,
-            overflowY: "auto",
-          }}
-        >
-          {notifications.length === 0 && (
-            <Typography
-              sx={{
-                p: 3,
-                textAlign: "center",
-              }}
-            >
-              No notifications
-            </Typography>
-          )}
+        {/* Notification List Container */}
+        <List sx={{ p: 0, maxHeight: 400, overflowY: "auto" }}>
+          {notifications.length === 0 ? (
+            <Stack spacing={1} alignItems="center" justifyContent="center" sx={{ py: 6, px: 3, color: "text.secondary" }}>
+              <NotificationsNoneIcon sx={{ fontSize: 40, opacity: 0.4 }} />
+              <Typography variant="body2" color="text.secondary" fontWeight={500}>
+                Your inbox is empty
+              </Typography>
+            </Stack>
+          ) : (
+            notifications.slice(0, 20).map((notification) => (
+              <ListItemButton
+                key={notification.id}
+                onClick={async () => {
+                  await markAsRead(notification.id);
+                  handleNotificationNavigation(notification, navigate);
+                  handleClose();
+                }}
+                sx={{
+                  alignItems: "flex-start",
+                  px: 2.5,
+                  py: 1.75,
+                  gap: 1.5,
+                  borderBottom: "1px solid",
+                  borderColor: "rgba(0, 0, 0, 0.04)",
+                  // Clean, universally transparent styling for unread state
+                  bgcolor: !notification.is_read ? "rgba(25, 118, 210, 0.05)" : "transparent",
+                  transition: "background-color 0.2s ease",
+                  "&:hover": {
+                    bgcolor: !notification.is_read ? "rgba(25, 118, 210, 0.08)" : "rgba(0, 0, 0, 0.04)",
+                  },
+                }}
+              >
+                {/* Visual Unread Indicator Dot */}
+                <Box sx={{ display: "flex", alignItems: "center", pt: 0.5, minWidth: 12 }}>
+                  {!notification.is_read && (
+                    <Box
+                      sx={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: "50%",
+                        bgcolor: "primary.main",
+                        boxShadow: "0 0 0 2px rgba(25, 118, 210, 0.2)",
+                      }}
+                    />
+                  )}
+                </Box>
 
-          {notifications.slice(0, 10).map((notification) => (
-            <ListItemButton
-              key={notification.id}
-              onClick={async () => {
-                console.log("CLICKED NOTIFICATION", notification.id);
-
-                await markAsRead(notification.id);
-
-                console.log("AFTER MARK READ");
-
-                handleNotificationNavigation(notification, navigate);
-
-                setAnchorEl(null);
-              }}
-            >
-              <ListItemText
-                primary={
-                  <Stack direction="row" spacing={1} alignItems="center">
-                    {!notification.is_read && (
-                      <Box
-                        sx={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: "50%",
-                          bgcolor: "primary.main",
-                        }}
-                      />
-                    )}
-
-                    <Typography fontWeight={notification.is_read ? 400 : 700}>
+                <ListItemText
+                  primary={
+                    <Typography 
+                      variant="body2"
+                      fontWeight={notification.is_read ? 500 : 700}
+                      color="text.primary"
+                      sx={{ mb: 0.5 }}
+                    >
                       {notification.title}
                     </Typography>
-                  </Stack>
-                }
-                secondary={
-                  <>
-                    <Typography variant="body2" color="text.secondary">
-                      {notification.message}
-                    </Typography>
+                  }
+                  secondary={
+                    <Stack spacing={0.75}>
+                      <Typography 
+                        variant="caption" 
+                        color="text.secondary"
+                        sx={{
+                          display: "-webkit-box",
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: "vertical",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          lineHeight: 1.4
+                        }}
+                      >
+                        {notification.message}
+                      </Typography>
 
-                    <Typography variant="caption" color="text.secondary">
-                      {formatDistanceToNow(new Date(notification.created_at), {
-                        addSuffix: true,
-                      })}
-                    </Typography>
-                  </>
-                }
-              />
-            </ListItemButton>
-          ))}
+                      <Typography variant="caption" color="text.disabled" fontWeight={500}>
+                        {formatDistanceToNow(new Date(notification.created_at), {
+                          addSuffix: true,
+                        })}
+                      </Typography>
+                    </Stack>
+                  }
+                  sx={{ m: 0 }}
+                />
+              </ListItemButton>
+            ))
+          )}
         </List>
 
         <Divider />
 
-        <Button
-          fullWidth
-          onClick={() => {
-            navigate("/app/notifications");
-
-            setAnchorEl(null);
-          }}
-        >
-          View All Notifications
-        </Button>
+        {/* Footer */}
+        <Box sx={{ p: 1, bgcolor: "background.paper" }}>
+          <Button
+            fullWidth
+            variant="text"
+            size="medium"
+            onClick={() => {
+              navigate("/app/notifications");
+              handleClose();
+            }}
+            sx={{ 
+              textTransform: "none", 
+              fontWeight: 600, 
+              fontSize: "0.825rem",
+              color: "text.secondary",
+              "&:hover": { color: "primary.main", bgcolor: "rgba(0, 0, 0, 0.04)" }
+            }}
+          >
+            View All Notifications
+          </Button>
+        </Box>
       </Menu>
+
     </>
   );
 }
