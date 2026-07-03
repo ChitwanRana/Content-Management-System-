@@ -35,7 +35,9 @@ export default function PostCardItem({ post }: Props) {
   return (
     <Card
       sx={{
-        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
         borderRadius: 2,
         border: "1px solid",
         borderColor: "divider",
@@ -50,7 +52,7 @@ export default function PostCardItem({ post }: Props) {
       }}
       onClick={() => navigate(`/app/posts/${post.id}`)}
     >
-      <CardContent sx={{ p: 2.5 }}>
+      <CardContent sx={{ p: 2.5 , flexGrow: 1, display: "flex", flexDirection:"column"}}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 }}>
           <Avatar
             src={authorAvatar}
