@@ -21,12 +21,14 @@ export default function SortableColumn({ id, children }: Props) {
       }}
       sx={{
         position: "relative",
+        width: "100%",
+        minWidth: 0,
+        maxWidth: "100%",
         borderRadius: 2,
-        // CRITICAL FIX: Push inner text/children out from behind the button zone
-        pt: 7,  // Makes space vertically
-        px: 2,  // Padding left and right
-        pb: 2,  
-        transition: "box-shadow 0.2s ease",
+        pt: 7,
+        px: 1,
+        pb: 1,
+        transition: "box-shadow 0.25s ease",
         ...(isDragging && {
           zIndex: 20,
           boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.1)",

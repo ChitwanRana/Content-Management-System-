@@ -4,6 +4,8 @@ import {
   Button,
   alpha,
   useTheme,
+  Card,
+  CardContent,
 } from "@mui/material";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -11,14 +13,16 @@ import {
   Add,
   Article,
   Drafts,
+  AutoAwesome,
+  ArrowForward,
 } from "@mui/icons-material";
 import TemplateSelectionDialog from "../../components/cms/template/TemplateSelectionDialog";
 import type { Template } from "../../types/cms.types";
+import PageHeader from "../../components/ui/PageHeader";
 
 export default function WorkspacePage() {
   const navigate = useNavigate();
   const theme = useTheme();
-
   const [openTemplateDialog, setOpenTemplateDialog] = useState(false);
 
   const handleTemplateSelect = (template: Template) => {
@@ -26,6 +30,23 @@ export default function WorkspacePage() {
     setOpenTemplateDialog(false);
     navigate("/app/workspace/editor");
   };
+
+  const quickLinks = [
+    {
+      label: "My Content",
+      desc: "View all published posts",
+      path: "/app/my-content",
+      icon: Article,
+      color: theme.palette.primary.main,
+    },
+    {
+      label: "My Drafts",
+      desc: "Continue editing drafts",
+      path: "/app/drafts",
+      icon: Drafts,
+      color: theme.palette.secondary.main,
+    },
+  ];
 
   return (
     <Box>
@@ -35,114 +56,142 @@ export default function WorkspacePage() {
         onSelect={handleTemplateSelect}
       />
 
-      {/* Hero Welcome */}
-      <Box
+      <PageHeader
+        title="Workspace"
+        subtitle="Create, edit, and publish content using flexible templates"
+        action={
+          <Button
+            variant="contained"
+            startIcon={<Add />}
+            onClick={() => setOpenTemplateDialog(true)}
+          >
+            Create New Post
+          </Button>
+        }
+      />
+
+      {/* Hero card */}
+      <Card
         sx={{
-          p: 4,
-          borderRadius: 2,
-          border: `1px solid ${theme.palette.divider}`,
-          bgcolor: "background.paper",
-          textAlign: "center",
-          mb: 3,
+          mb: 4,
+          borderRadius: 4,
+          overflow: "hidden",
+          position: "relative",
+          background: theme.customGradients.card,
         }}
       >
         <Box
           sx={{
-            width: 56,
-            height: 56,
-            borderRadius: "50%",
-            bgcolor: alpha("#2563eb", 0.08),
-            color: theme.palette.primary.main,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            mx: "auto",
-            mb: 2,
+            position: "absolute",
+            inset: 0,
+            background: theme.customGradients.mesh,
+            pointerEvents: "none",
+          }}
+        />
+        <CardContent
+          sx={{
+            p: { xs: 4, md: 6 },
+            textAlign: "center",
+            position: "relative",
           }}
         >
-          <Article sx={{ fontSize: 28 }} />
-        </Box>
+          <Box
+            sx={{
+              width: 64,
+              height: 64,
+              borderRadius: 4,
+              background: theme.customGradients.primary,
+              color: "#fff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              mx: "auto",
+              mb: 3,
+              boxShadow: `0 8px 24px ${alpha(theme.palette.primary.main, 0.35)}`,
+            }}
+          >
+            <AutoAwesome sx={{ fontSize: 32 }} />
+          </Box>
 
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-          Your Workspace
-        </Typography>
+          <Typography
+            variant="h4"
+            sx={{ fontWeight: 800, letterSpacing: "-0.025em", mb: 1.5 }}
+          >
+            Start creating
+          </Typography>
 
-        <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 480, mx: "auto", mb: 3 }}>
-          Create, edit and publish content using our flexible templates. Start your next great piece today.
-        </Typography>
+          <Typography
+            variant="body1"
+            color="text.secondary"
+            sx={{ maxWidth: 480, mx: "auto", mb: 4, lineHeight: 1.7 }}
+          >
+            Choose a template and build your next great piece with our visual
+            drag-and-drop editor.
+          </Typography>
 
-        <Button
-          variant="contained"
-          size="small"
-          startIcon={<Add sx={{ fontSize: 18 }} />}
-          onClick={() => setOpenTemplateDialog(true)}
-        >
-          Create New Post
-        </Button>
-      </Box>
+          <Button
+            variant="contained"
+            size="large"
+            startIcon={<Add />}
+            onClick={() => setOpenTemplateDialog(true)}
+            sx={{ borderRadius: 3, px: 4 }}
+          >
+            Create New Post
+          </Button>
+        </CardContent>
+      </Card>
 
-      {/* Quick Links */}
+      {/* Quick links */}
+      <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2, fontWeight: 600 }}>
+        Quick Access
+      </Typography>
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: 1.5,
+          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+          gap: 2,
         }}
       >
-        {[
-          {
-            label: "My Content",
-            desc: "View all published posts",
-            path: "/app/my-content",
-            icon: Article,
-          },
-          {
-            label: "My Drafts",
-            desc: "Continue editing drafts",
-            path: "/app/drafts",
-            icon: Drafts,
-          },
-        ].map((item) => {
+        {quickLinks.map((item) => {
           const Icon = item.icon;
           return (
-            <Box
+            <Card
               key={item.path}
               onClick={() => navigate(item.path)}
               sx={{
-                p: 2,
-                borderRadius: 2,
-                border: `1px solid ${theme.palette.divider}`,
-                bgcolor: "background.paper",
-                display: "flex",
-                alignItems: "center",
-                gap: 1.5,
                 cursor: "pointer",
-                transition: "border-color 0.15s ease",
+                borderRadius: 3,
+                transition: "all 0.25s ease",
                 "&:hover": {
-                  borderColor: alpha("#2563eb", 0.3),
+                  transform: "translateY(-2px)",
+                  boxShadow: theme.customShadows.cardHover,
+                  borderColor: alpha(item.color, 0.4),
                 },
               }}
             >
-              <Box
-                sx={{
-                  p: 1,
-                  borderRadius: 1.5,
-                  bgcolor: alpha("#2563eb", 0.08),
-                  color: theme.palette.primary.main,
-                  display: "flex",
-                }}
-              >
-                <Icon sx={{ fontSize: 20 }} />
-              </Box>
-              <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                  {item.label}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {item.desc}
-                </Typography>
-              </Box>
-            </Box>
+              <CardContent sx={{ p: 3, display: "flex", alignItems: "center", gap: 2 }}>
+                <Box
+                  sx={{
+                    p: 1.5,
+                    borderRadius: 2.5,
+                    bgcolor: alpha(item.color, 0.12),
+                    color: item.color,
+                    display: "flex",
+                  }}
+                >
+                  <Icon sx={{ fontSize: 24 }} />
+                </Box>
+                <Box sx={{ flex: 1 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                    {item.label}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {item.desc}
+                  </Typography>
+                </Box>
+                <ArrowForward sx={{ fontSize: 18, color: "text.disabled" }} />
+              </CardContent>
+            </Card>
           );
         })}
       </Box>

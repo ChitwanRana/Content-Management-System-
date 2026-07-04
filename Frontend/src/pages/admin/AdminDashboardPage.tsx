@@ -9,6 +9,7 @@ import {
   useTheme,
   Skeleton,
   Grid,
+  Button,
 } from "@mui/material";
 import {
   People,
@@ -16,65 +17,13 @@ import {
   Flag,
   History,
   AdminPanelSettings,
+  ArrowForward,
 } from "@mui/icons-material";
 import { adminService } from "../../services/adminService";
 import type { DashboardStats } from "../../types/admin.types";
-
-interface StatCardProps {
-  title: string;
-  value: number;
-  icon: typeof People;
-  onClick?: () => void;
-}
-
-function StatCard({ title, value, icon: Icon, onClick }: StatCardProps) {
-  const theme = useTheme();
-  return (
-    <Card
-      onClick={onClick}
-      sx={{
-        cursor: onClick ? "pointer" : "default",
-        borderRadius: 2,
-        border: `1px solid ${theme.palette.divider}`,
-        bgcolor: "background.paper",
-        transition: "all 0.2s ease",
-        "&:hover": onClick
-          ? {
-              borderColor: theme.palette.primary.main,
-              boxShadow: `0 2px 8px ${alpha("#2563eb", 0.12)}`,
-            }
-          : {},
-      }}
-    >
-      <CardContent sx={{ p: 2.5 }}>
-        <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
-          <Box>
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{ fontWeight: 500, mb: 0.5 }}
-            >
-              {title}
-            </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 700 }}>
-              {value}
-            </Typography>
-          </Box>
-          <Box
-            sx={{
-              p: 1,
-              borderRadius: 1.5,
-              bgcolor: alpha("#2563eb", 0.08),
-              color: theme.palette.primary.main,
-            }}
-          >
-            <Icon sx={{ fontSize: 22 }} />
-          </Box>
-        </Box>
-      </CardContent>
-    </Card>
-  );
-}
+import PageHeader from "../../components/ui/PageHeader";
+import StatCard from "../../components/ui/StatCard";
+import { colors } from "../../theme/tokens";
 
 export default function AdminDashboardPage() {
   const theme = useTheme();
@@ -97,98 +46,139 @@ export default function AdminDashboardPage() {
     loadStats();
   }, [loadStats]);
 
+  const statCards = [
+    {
+      title: "Total Users",
+      value: stats?.totalAuthors || 0,
+      icon: People,
+      accent: colors.dark.accent.indigo,
+      path: "/admin/users",
+    },
+    {
+      title: "Active Posts",
+      value: stats?.totalPosts || 0,
+      icon: Article,
+      accent: colors.dark.accent.violet,
+      path: "/admin/posts",
+    },
+    {
+      title: "Pending Reports",
+      value: stats?.pendingReports || 0,
+      icon: Flag,
+      accent: colors.dark.accent.amber,
+      path: "/admin/reports",
+    },
+    {
+      title: "Audit Logs",
+      value: stats?.totalAuditLogs || 0,
+      icon: History,
+      accent: colors.dark.accent.cyan,
+      path: "/admin/audit-logs",
+    },
+  ];
+
+  const quickActions = [
+    { label: "Manage Posts", path: "/admin/posts" },
+    { label: "Review Reports", path: "/admin/reports" },
+    { label: "User Management", path: "/admin/users" },
+    { label: "Audit Logs", path: "/admin/audit-logs" },
+  ];
+
   return (
     <Box>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-          Dashboard
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Overview of your content management system
-        </Typography>
-      </Box>
+      <PageHeader
+        title="Dashboard"
+        subtitle="Overview of your content management system"
+      />
 
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          {loading ? (
-            <Skeleton variant="rounded" height={94} sx={{ borderRadius: 2 }} />
-          ) : (
-            <StatCard
-              title="Total Users"
-              value={stats?.totalAuthors || 0}
-              icon={People}
-              onClick={() => navigate("/admin/users")}
-            />
-          )}
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          {loading ? (
-            <Skeleton variant="rounded" height={94} sx={{ borderRadius: 2 }} />
-          ) : (
-            <StatCard
-              title="Active Posts"
-              value={stats?.totalPosts || 0}
-              icon={Article}
-              onClick={() => navigate("/admin/posts")}
-            />
-          )}
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          {loading ? (
-            <Skeleton variant="rounded" height={94} sx={{ borderRadius: 2 }} />
-          ) : (
-            <StatCard
-              title="Pending Reports"
-              value={stats?.pendingReports || 0}
-              icon={Flag}
-              onClick={() => navigate("/admin/reports")}
-            />
-          )}
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          {loading ? (
-            <Skeleton variant="rounded" height={94} sx={{ borderRadius: 2 }} />
-          ) : (
-            <StatCard
-              title="Audit Logs"
-              value={stats?.totalAuditLogs || 0}
-              icon={History}
-              onClick={() => navigate("/admin/audit-logs")}
-            />
-          )}
-        </Grid>
+      <Grid container spacing={2.5} sx={{ mb: 4 }}>
+        {statCards.map((stat) => (
+          <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={stat.title}>
+            {loading ? (
+              <Skeleton variant="rounded" height={120} sx={{ borderRadius: 3 }} />
+            ) : (
+              <StatCard
+                title={stat.title}
+                value={stat.value}
+                icon={stat.icon}
+                accent={stat.accent}
+                onClick={() => navigate(stat.path)}
+              />
+            )}
+          </Grid>
+        ))}
       </Grid>
 
-      <Card
-        sx={{
-          borderRadius: 2,
-          border: `1px solid ${theme.palette.divider}`,
-          bgcolor: "background.paper",
-        }}
-      >
-        <CardContent sx={{ p: 3 }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <Box
-              sx={{
-                p: 1.5,
-                borderRadius: 2,
-                bgcolor: alpha("#2563eb", 0.08),
-                color: theme.palette.primary.main,
-              }}
-            >
-              <AdminPanelSettings sx={{ fontSize: 28 }} />
-            </Box>
-            <Box>
-              <Typography variant="h6" sx={{ fontWeight: 600, mb: 0.5 }}>
-                Welcome to Admin Panel
+      <Grid container spacing={2.5}>
+        <Grid size={{ xs: 12, lg: 8 }}>
+          <Card sx={{ borderRadius: 3, height: "100%" }}>
+            <CardContent sx={{ p: 3.5 }}>
+              <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2.5 }}>
+                <Box
+                  sx={{
+                    p: 1.75,
+                    borderRadius: 3,
+                    background: theme.customGradients.primary,
+                    color: "#fff",
+                    display: "flex",
+                  }}
+                >
+                  <AdminPanelSettings sx={{ fontSize: 28 }} />
+                </Box>
+                <Box sx={{ flex: 1 }}>
+                  <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
+                    Welcome to Admin Panel
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.7, mb: 2.5 }}>
+                    Manage content, moderate posts, review reports, and monitor
+                    system activity from one central dashboard.
+                  </Typography>
+                  <Button
+                    variant="contained"
+                    size="small"
+                    endIcon={<ArrowForward sx={{ fontSize: 16 }} />}
+                    onClick={() => navigate("/admin/posts")}
+                  >
+                    View All Posts
+                  </Button>
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid size={{ xs: 12, lg: 4 }}>
+          <Card sx={{ borderRadius: 3, height: "100%" }}>
+            <CardContent sx={{ p: 3.5 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
+                Quick Actions
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Manage content, moderate posts, review reports, and monitor system activity.
-              </Typography>
-            </Box>
-          </Box>
-        </CardContent>
-      </Card>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                {quickActions.map((action) => (
+                  <Button
+                    key={action.path}
+                    variant="outlined"
+                    fullWidth
+                    onClick={() => navigate(action.path)}
+                    sx={{
+                      justifyContent: "space-between",
+                      py: 1.25,
+                      borderColor: alpha(theme.palette.divider, 0.8),
+                      "&:hover": {
+                        borderColor: theme.palette.primary.main,
+                        bgcolor: alpha(theme.palette.primary.main, 0.06),
+                      },
+                    }}
+                  >
+                    {action.label}
+                    <ArrowForward sx={{ fontSize: 16, opacity: 0.5 }} />
+                  </Button>
+                ))}
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
     </Box>
   );
 }

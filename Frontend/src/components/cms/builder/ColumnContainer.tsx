@@ -138,14 +138,18 @@ export default function ColumnContainer({
 
   return (
     <Paper
-      elevation={1}
+      elevation={0}
       sx={{
-        p: 2,
+        p: 2.5,
         borderRadius: 3,
-        flex: 1,
-        // minWidth: 350,
-        // maxWidth: 500,
-        minHeight: 150,
+        border: "1px solid",
+        borderColor: "divider",
+        backgroundColor: "background.paper",
+        width: "100%",
+        minWidth: 0,
+        maxWidth: "100%",
+        overflow: "hidden",
+        boxSizing: "border-box",
       }}
     >
       <Stack spacing={2}>

@@ -1,11 +1,13 @@
 import { Box } from "@mui/material";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { useState } from "react";
 import Navbar from "../components/navigation/Navbar";
-import Sidebar from "../components/navigation/Sidebar";
+import Sidebar, { drawerWidth, collapsedWidth } from "../components/navigation/Sidebar";
 
 export default function AuthorLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const location = useLocation();
+  const isEditor = location.pathname.includes("/editor");
 
   return (
     <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "background.default" }}>
@@ -19,23 +21,26 @@ export default function AuthorLayout() {
           flexGrow: 1,
           display: "flex",
           flexDirection: "column",
-          ml: sidebarOpen ? "240px" : "64px",
+          ml: sidebarOpen ? `${drawerWidth}px` : `${collapsedWidth}px`,
           transition: (theme) =>
             theme.transitions.create("margin-left", {
               easing: theme.transitions.easing.sharp,
-              duration: 200,
+              duration: 250,
             }),
+          minWidth: 0,
         }}
       >
         <Navbar />
 
         <Box
+          component="main"
           sx={{
             flexGrow: 1,
-            p: 3,
-            maxWidth: 1200,
+            p: { xs: 2, sm: 3, md: 4 },
+            maxWidth: isEditor ? "100%" : 1280,
             width: "100%",
             mx: "auto",
+            overflow: "hidden",
           }}
         >
           <Outlet />

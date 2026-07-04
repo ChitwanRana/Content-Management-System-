@@ -5,329 +5,198 @@ import {
   Typography,
   useTheme,
   alpha,
-  Avatar,
+  Chip,
   LinearProgress,
 } from "@mui/material";
-
 import { motion } from "framer-motion";
 import {
   Image,
   VideoLibrary,
   Article,
-  TrendingUp,
-  Schedule,
+  DragIndicator,
+  Publish,
+  Save,
 } from "@mui/icons-material";
+import Logo from "../ui/Logo";
 
-const mockBlocks = [
-  { type: "hero", label: "Hero Banner", icon: <Article /> },
-  { type: "text", label: "Text Block", icon: <Article /> },
-  { type: "image", label: "Image Gallery", icon: <Image /> },
-  { type: "video", label: "Video Player", icon: <VideoLibrary /> },
+const blocks = [
+  { label: "Hero Section", icon: Article, color: "#6366F1" },
+  { label: "Rich Text Block", icon: Article, color: "#8B5CF6" },
+  { label: "Image Gallery", icon: Image, color: "#3B82F6" },
+  { label: "Video Embed", icon: VideoLibrary, color: "#06B6D4" },
 ];
 
 export default function DashboardMockup() {
   const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
+      initial={{ opacity: 0, y: 32 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8 }}
     >
-      <motion.div
-        animate={{ y: [0, -12, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+      <Paper
+        elevation={0}
+        sx={{
+          borderRadius: 4,
+          overflow: "hidden",
+          border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
+          background: isDark ? alpha("#1E1E24", 0.95) : "#fff",
+          boxShadow: isDark
+            ? "0 24px 64px rgba(0,0,0,0.45)"
+            : "0 24px 64px rgba(99,102,241,0.15)",
+          maxWidth: 520,
+          mx: "auto",
+        }}
       >
-        <Paper
-          elevation={theme.palette.mode === "dark" ? 24 : 12}
+        {/* Window chrome */}
+        <Box
           sx={{
-            p: { xs: 2.5, md: 3.5 },
-            borderRadius: 4,
-            background: theme.palette.mode === "dark"
-              ? alpha("#111827", 0.95)
-              : alpha("#fff", 0.98),
-            border: `1px solid ${alpha(
-              theme.palette.mode === "dark" ? "#fff" : "#000",
-              0.08
-            )}`,
-            backdropFilter: "blur(20px)",
-            overflow: "hidden",
-            minWidth: { xs: 320, md: 450 },
-            maxWidth: { xs: 360, md: 500 },
+            px: 2,
+            py: 1.5,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            borderBottom: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+            bgcolor: alpha(theme.palette.background.default, 0.5),
           }}
         >
-          <Stack spacing={2.5}>
+          <Box sx={{ display: "flex", gap: 0.75 }}>
+            {["#F43F5E", "#F59E0B", "#10B981"].map((c) => (
+              <Box key={c} sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: c }} />
+            ))}
+          </Box>
+          <Logo size={22} showText={false} />
+          <Chip label="Draft" size="small" sx={{ height: 22, fontSize: "0.7rem" }} />
+        </Box>
+
+        <Stack spacing={2} sx={{ p: 2.5 }}>
+          <Box>
+            <Typography variant="caption" color="text.secondary" fontWeight={600}>
+              POST TITLE
+            </Typography>
+            <Typography variant="h6" fontWeight={700} sx={{ mt: 0.5 }}>
+              Summer Product Launch 2026
+            </Typography>
+          </Box>
+
+          <Box
+            sx={{
+              p: 1.5,
+              borderRadius: 2,
+              border: `1px dashed ${alpha(theme.palette.primary.main, 0.35)}`,
+              bgcolor: alpha(theme.palette.primary.main, 0.04),
+            }}
+          >
+            <Typography variant="caption" color="primary.main" fontWeight={700}>
+              SECTION 1 · 2 COLUMNS
+            </Typography>
+          </Box>
+
+          <Stack spacing={1}>
+            {blocks.map((block, i) => {
+              const Icon = block.icon;
+              return (
+              <motion.div
+                key={block.label}
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.15 + i * 0.08 }}
+              >
+                <Box
+                  sx={{
+                    p: 1.25,
+                    borderRadius: 2,
+                    border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1.25,
+                    transition: "all 0.2s ease",
+                    "&:hover": {
+                      borderColor: alpha(block.color, 0.5),
+                      bgcolor: alpha(block.color, 0.06),
+                    },
+                  }}
+                >
+                  <DragIndicator sx={{ fontSize: 16, color: "text.disabled" }} />
+                  <Box
+                    sx={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 1.5,
+                      bgcolor: alpha(block.color, 0.12),
+                      color: block.color,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Icon sx={{ fontSize: 16 }} />
+                  </Box>
+                  <Typography variant="body2" fontWeight={600} sx={{ flex: 1 }}>
+                    {block.label}
+                  </Typography>
+                </Box>
+              </motion.div>
+              );
+            })}
+          </Stack>
+
+          <Box>
+            <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.75 }}>
+              <Typography variant="caption" color="text.secondary">
+                Completion
+              </Typography>
+              <Typography variant="caption" fontWeight={700}>
+                82%
+              </Typography>
+            </Box>
+            <LinearProgress
+              variant="determinate"
+              value={82}
+              sx={{ height: 5, borderRadius: 3 }}
+            />
+          </Box>
+
+          <Box sx={{ display: "flex", gap: 1 }}>
             <Box
               sx={{
+                flex: 1,
+                py: 1,
+                borderRadius: 2,
+                border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "space-between",
-                pb: 2,
-                borderBottom: `1px solid ${alpha(
-                  theme.palette.mode === "dark" ? "#fff" : "#000",
-                  0.08
-                )}`,
+                justifyContent: "center",
+                gap: 0.75,
+                fontSize: "0.8125rem",
+                fontWeight: 600,
+                color: "text.secondary",
               }}
             >
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                <Avatar
-                  sx={{
-                    width: 48,
-                    height: 48,
-                    background: theme.customGradients.primary,
-                    fontSize: "1.25rem",
-                    fontWeight: 700,
-                    boxShadow: `0 4px 12px ${alpha("#2563eb", 0.3)}`,
-                  }}
-                >
-                  AJ
-                </Avatar>
-                <Box>
-                  <Typography
-                    sx={{
-                      fontWeight: 700,
-                      fontSize: "1rem",
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    Alex Johnson
-                  </Typography>
-                  <Typography
-                    sx={(t) => ({
-                      color: t.palette.text.secondary,
-                      fontSize: "0.8rem",
-                    })}
-                  >
-                    Content Creator
-                  </Typography>
-                </Box>
-              </Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "flex-end",
-                  gap: 0.5,
-                }}
-              >
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                  <TrendingUp sx={{ fontSize: 16, color: "success.main" }} />
-                  <Typography
-                    sx={{
-                      fontWeight: 700,
-                      fontSize: "1.1rem",
-                      background: "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
-                      backgroundClip: "text",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                    }}
-                  >
-                    +2,847
-                  </Typography>
-                </Box>
-                <Typography
-                  sx={{ fontSize: "0.7rem", color: "text.secondary" }}
-                >
-                  views today
-                </Typography>
-              </Box>
+              <Save sx={{ fontSize: 16 }} /> Save Draft
             </Box>
-
-            <Box>
-              <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
-                <Typography
-                  sx={{
-                    fontWeight: 700,
-                    fontSize: "0.9rem",
-                    background: theme.customGradients.primary,
-                    backgroundClip: "text",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                  }}
-                >
-                  Create New Content
-                </Typography>
-                <Typography
-                  sx={{ fontSize: "0.75rem", color: "text.secondary" }}
-                >
-                  Draft: 2 saved
-                </Typography>
-              </Box>
-
-              <Typography
-                sx={(t) => ({
-                  fontSize: "0.7rem",
-                  fontWeight: 600,
-                  color: t.palette.text.secondary,
-                  mb: 1,
-                  textTransform: "uppercase",
-                  letterSpacing: 0.5,
-                })}
-              >
-                Content Blocks
-              </Typography>
-
-              <Stack spacing={1}>
-                {mockBlocks.map((block, index) => (
-                  <motion.div
-                    key={block.type}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.1 * index }}
-                  >
-                    <Box
-                      sx={{
-                        p: 1.5,
-                        borderRadius: 2,
-                        border: `2px dashed ${alpha(
-                          theme.palette.mode === "dark" ? "#fff" : "#000",
-                          0.12
-                        )}`,
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1.5,
-                        cursor: "pointer",
-                        transition: "all 0.2s ease",
-                        background: alpha("#2563eb", 0.02),
-                        "&:hover": {
-                          background: alpha("#2563eb", 0.08),
-                          borderColor: alpha("#2563eb", 0.3),
-                          transform: "translateX(4px)",
-                        },
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: 2,
-                          background: alpha("#2563eb", 0.1),
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          color: "primary.main",
-                        }}
-                      >
-                        {block.icon}
-                      </Box>
-                      <Box sx={{ flex: 1 }}>
-                        <Typography
-                          sx={{ fontWeight: 600, fontSize: "0.875rem" }}
-                        >
-                          {block.label}
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontSize: "0.7rem",
-                            color: "text.secondary",
-                          }}
-                        >
-                          Drag to add
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </motion.div>
-                ))}
-              </Stack>
+            <Box
+              sx={{
+                flex: 1,
+                py: 1,
+                borderRadius: 2,
+                background: theme.customGradients.primary,
+                color: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 0.75,
+                fontSize: "0.8125rem",
+                fontWeight: 700,
+              }}
+            >
+              <Publish sx={{ fontSize: 16 }} /> Publish
             </Box>
-
-            <Box sx={{ pt: 2 }}>
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  mb: 1,
-                }}
-              >
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                  <Schedule sx={{ fontSize: 14, color: "text.secondary" }} />
-                  <Typography sx={{ fontSize: "0.75rem", color: "text.secondary" }}>
-                    Content Progress
-                  </Typography>
-                </Box>
-                <Typography sx={{ fontSize: "0.75rem", fontWeight: 600 }}>
-                  75%
-                </Typography>
-              </Box>
-              <LinearProgress
-                variant="determinate"
-                value={75}
-                sx={{
-                  height: 6,
-                  borderRadius: 3,
-                  bgcolor: alpha("#2563eb", 0.1),
-                  "& .MuiLinearProgress-bar": {
-                    background: theme.customGradients.primary,
-                    borderRadius: 3,
-                  },
-                }}
-              />
-            </Box>
-
-            <Box sx={{ display: "flex", gap: 1.5, pt: 1 }}>
-              <Box
-                sx={{
-                  flex: 1,
-                  py: 1.25,
-                  px: 2.5,
-                  borderRadius: 2,
-                  background: alpha("#2563eb", 0.1),
-                  color: "primary.main",
-                  textAlign: "center",
-                  fontWeight: 600,
-                  fontSize: "0.875rem",
-                  cursor: "pointer",
-                  transition: "all 0.2s ease",
-                  "&:hover": {
-                    background: alpha("#2563eb", 0.15),
-                    transform: "translateY(-1px)",
-                  },
-                }}
-              >
-                Save Draft
-              </Box>
-              <Box
-                sx={{
-                  flex: 1,
-                  py: 1.25,
-                  px: 2.5,
-                  borderRadius: 2,
-                  background: theme.customGradients.primary,
-                  color: "#fff",
-                  textAlign: "center",
-                  fontWeight: 700,
-                  fontSize: "0.875rem",
-                  cursor: "pointer",
-                  boxShadow: `0 4px 12px ${alpha(
-                    theme.palette.primary.main,
-                    0.25
-                  )}`,
-                  transition: "all 0.2s ease",
-                  "&:hover": {
-                    transform: "translateY(-1px)",
-                    boxShadow: `0 6px 16px ${alpha(
-                      theme.palette.primary.main,
-                      0.3
-                    )}`,
-                  },
-                }}
-              >
-                Publish
-              </Box>
-            </Box>
-          </Stack>
-        </Paper>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1, duration: 0.5 }}
-        style={{ marginTop: -60, marginLeft: -20 }}
-      >
-
-      </motion.div>
+          </Box>
+        </Stack>
+      </Paper>
     </motion.div>
   );
 }

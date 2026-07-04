@@ -8,289 +8,218 @@ import {
   useTheme,
   alpha,
 } from "@mui/material";
-
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-
 import {
-  PlayArrow,
+  ArrowForward,
   AutoAwesome,
   RocketLaunch,
+  CheckCircle,
 } from "@mui/icons-material";
-
 import DashboardMockup from "./DashboardMockup";
+import Logo from "../ui/Logo";
+
+const highlights = [
+  "Visual drag-and-drop editor",
+  "AI-powered content insights",
+  "Real-time team notifications",
+  "Enterprise-grade security",
+];
 
 export default function HeroSection() {
   const navigate = useNavigate();
   const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
 
   return (
     <Box
       sx={{
         position: "relative",
         overflow: "hidden",
-        background:
-          theme.palette.mode === "dark"
-            ? "linear-gradient(180deg, #0a0f1c 0%, #111827 100%)"
-            : "linear-gradient(180deg, #fafbfc 0%, #eef2ff 50%, #faf5ff 100%)",
+        minHeight: { md: "92vh" },
+        display: "flex",
+        alignItems: "center",
+        background: isDark ? theme.customGradients.hero : theme.customGradients.heroLight,
       }}
     >
-      {/* BACKGROUND GRADIENT GLOW */}
       <Box
         sx={{
           position: "absolute",
           inset: 0,
-          background: `radial-gradient(circle at 20% 30%, ${alpha(
-            theme.palette.primary.main,
-            0.1
-          )} 0%, transparent 50%),
-                       radial-gradient(circle at 80% 70%, ${alpha(
-                         theme.palette.secondary.main,
-                         0.1
-                       )} 0%, transparent 50%),
-                       radial-gradient(circle at 50% 50%, ${alpha(
-                         "#06b6d4",
-                         0.05
-                       )} 0%, transparent 40%)`,
+          background: theme.customGradients.mesh,
+          pointerEvents: "none",
         }}
       />
 
-      {/* FLOATING BLOBS */}
-      {[...Array(3)].map((_, i) => (
-        <Box
-          key={i}
-          sx={{
-            position: "absolute",
-            width: 400,
-            height: 400,
-            borderRadius: "50%",
-            background: alpha("#2563eb", 0.03),
-            top: `${20 + i * 30}%`,
-            left: `${10 + i * 30}%`,
-            animation: `pulse ${8 + i * 2}s ease-in-out infinite`,
-            animationDelay: `${i * 2}s`,
-            filter: "blur(10px)",
-            "@keyframes pulse": {
-              "0%, 100%": { transform: "scale(1)", opacity: 0.3 },
-              "50%": { transform: "scale(1.1)", opacity: 0.6 },
-            },
-          }}
-        />
-      ))}
-
       <Container maxWidth="xl" sx={{ position: "relative", zIndex: 1 }}>
-        <Box sx={{ pt: { xs: 12, md: 16 }, pb: { xs: 10, md: 14 } }}>
-          <Grid container spacing={6} alignItems="center">
-            
-            {/* LEFT SIDE */}
-            <Grid size={{ xs: 12, lg: 6 }}>
-              <motion.div
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7 }}
-              >
-                <Stack spacing={4}>
-                  
-                  {/* BADGE */}
-                  <Box>
-                    <Box
-                      sx={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 1,
-                        px: 2,
-                        py: 1,
-                        borderRadius: 100,
-                        background: alpha("#2563eb", 0.1),
-                        border: `1px solid ${alpha(
-                          theme.palette.primary.main,
-                          0.2
-                        )}`,
-                        mb: 3,
-                      }}
-                    >
-                      <AutoAwesome sx={{ fontSize: 18 }} />
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          fontWeight: 600,
-                          background: theme.customGradients.primary,
-                          WebkitBackgroundClip: "text",
-                          WebkitTextFillColor: "transparent",
-                        }}
-                      >
-                        New: Advanced Editor Released
-                      </Typography>
-                    </Box>
+        <Grid
+          container
+          spacing={{ xs: 6, lg: 4 }}
+          alignItems="center"
+          direction={{ xs: "column-reverse", lg: "row" }}
+        >
+          {/* Copy — left on desktop, below mockup on mobile */}
+          <Grid size={{ xs: 12, lg: 6 }}>
+            <motion.div
+              initial={{ opacity: 0, y: 32 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7 }}
+            >
+              <Stack spacing={3.5}>
+                <Box sx={{ display: { xs: "flex", lg: "none" }, justifyContent: "center" }}>
+                  <Logo size={36} />
+                </Box>
 
-                    {/* HEADING */}
-                    <Typography
-                      variant="h1"
-                      sx={{
-                        fontSize: { xs: "2.5rem", md: "3.5rem", lg: "4.5rem" },
-                        fontWeight: 900,
-                        lineHeight: 1.05,
-                        letterSpacing: "-0.03em",
-                        mb: 2.5,
-                        background:
-                          theme.palette.mode === "dark"
-                            ? "linear-gradient(135deg, #818cf8 0%, #a78bfa 50%, #c4b5fd 100%)"
-                            : "linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #2563eb 100%)",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                      }}
-                    >
-                      Build Content
-                      <br />
-                      That{" "}
-                      <Box
-                        component="span"
-                        sx={{
-                          position: "relative",
-                          display: "inline-block",
-                        }}
-                      >
-                        {/* FIXED HIGHLIGHT */}
-                        <Box
-                          component="span"
-                          sx={{
-                            position: "absolute",
-                            inset: 0,
-                            background: alpha(
-                              theme.palette.primary.main,
-                              0.25
-                            ),
-                            transform: "translateY(60%)",
-                            height: "35%",
-                            borderRadius: 1,
-                          }}
-                        />
-                        <Box
-                          component="span"
-                          sx={{ position: "relative", zIndex: 1 }}
-                        >
-                          Inspires
-                        </Box>
-                      </Box>
-                    </Typography>
-                  </Box>
+                <Box
+                  sx={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 1,
+                    px: 2,
+                    py: 0.75,
+                    borderRadius: 100,
+                    width: "fit-content",
+                    bgcolor: alpha(theme.palette.primary.main, 0.12),
+                    border: `1px solid ${alpha(theme.palette.primary.main, 0.25)}`,
+                  }}
+                >
+                  <AutoAwesome sx={{ fontSize: 16, color: "primary.main" }} />
+                  <Typography variant="caption" fontWeight={700} color="primary.main">
+                    AI-POWERED CMS · NOW LIVE
+                  </Typography>
+                </Box>
 
-                  {/* DESCRIPTION */}
+                {/* Headline — solid text so every word is readable */}
+                <Box>
                   <Typography
+                    component="h1"
                     sx={{
-                      maxWidth: 560,
-                      lineHeight: 1.8,
-                      fontSize: { xs: "1rem", md: "1.125rem" },
-                      color: "text.secondary",
+                      fontSize: { xs: "2.75rem", sm: "3.25rem", lg: "3.75rem" },
+                      fontWeight: 900,
+                      lineHeight: 1.08,
+                      letterSpacing: "-0.035em",
+                      color: "text.primary",
                     }}
                   >
-                    Transform your ideas into stunning content with our intuitive
-                    drag-and-drop editor. Manage media, collaborate with teams,
-                    and publish seamlessly.
-                  </Typography>
-
-                  {/* BUTTONS */}
-                  <Stack
-                    direction={{ xs: "column", sm: "row" }}
-                    spacing={2}
-                    sx={{ mt: 3 }}
-                  >
-                    <Button
-                      size="large"
-                      variant="contained"
-                      onClick={() => navigate("/auth/register")}
-                      endIcon={<RocketLaunch />}
+                    Build content
+                    <br />
+                    that{" "}
+                    <Box
+                      component="span"
                       sx={{
-                        px: 4,
-                        py: 1.5,
-                        fontWeight: 700,
-                        background: theme.customGradients.primary,
-                        boxShadow: `0 10px 30px ${alpha(
-                          theme.palette.primary.main,
-                          0.3
-                        )}`,
-                        "&:hover": {
-                          transform: "translateY(-2px)",
+                        color: theme.palette.primary.main,
+                        position: "relative",
+                        display: "inline-block",
+                        "&::after": {
+                          content: '""',
+                          position: "absolute",
+                          left: 0,
+                          right: 0,
+                          bottom: 4,
+                          height: 12,
+                          bgcolor: alpha(theme.palette.primary.main, 0.2),
+                          borderRadius: 1,
+                          zIndex: -1,
                         },
                       }}
                     >
-                      Get Started Free
-                    </Button>
+                      inspires
+                    </Box>
+                  </Typography>
+                </Box>
 
-                    <Button
-                      size="large"
-                      variant="outlined"
-                      onClick={() => navigate("/auth/login")}
-                      endIcon={<PlayArrow />}
-                      sx={{
-                        px: 4,
-                        py: 1.5,
-                        fontWeight: 600,
-                        borderWidth: 2,
-                      }}
-                    >
-                      View Demo
-                    </Button>
-                  </Stack>
-
-                  {/* STATS */}
-                  <Stack direction="row" spacing={4} sx={{ mt: 3 }}>
-                    {[
-                      { value: "50K+", label: "Active Users" },
-                      { value: "99.9%", label: "Uptime" },
-                      { value: "5/5", label: "Rating" },
-                    ].map((stat) => (
-                      <Box key={stat.label}>
-                        <Typography
-                          sx={{
-                            fontSize: "1.75rem",
-                            fontWeight: 900,
-                            background: theme.customGradients.primary,
-                            WebkitBackgroundClip: "text",
-                            WebkitTextFillColor: "transparent",
-                          }}
-                        >
-                          {stat.value}
-                        </Typography>
-                        <Typography fontSize="0.85rem" color="text.secondary">
-                          {stat.label}
-                        </Typography>
-                      </Box>
-                    ))}
-                  </Stack>
-                </Stack>
-              </motion.div>
-            </Grid>
-
-            {/* RIGHT SIDE */}
-            <Grid size={{ xs: 12, lg: 6 }}>
-              <motion.div
-                initial={{ opacity: 0, x: 100 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-              >
-                <Box
+                <Typography
                   sx={{
-                    position: "relative",
-                    "&::before": {
-                      content: '""',
-                      position: "absolute",
-                      inset: -20,
-                      background: theme.customGradients.primary,
-                      opacity: 0.15,
-                      borderRadius: 6,
-                      filter: "blur(25px)",
-                      zIndex: -1,
-                    },
+                    maxWidth: 520,
+                    lineHeight: 1.8,
+                    fontSize: { xs: "1rem", md: "1.125rem" },
+                    color: "text.secondary",
                   }}
                 >
-                  <DashboardMockup />
-                </Box>
-              </motion.div>
-            </Grid>
+                  The modern content platform for teams who publish fast. Create with
+                  a visual editor, manage media in the cloud, and reach your audience
+                  with AI-assisted workflows.
+                </Typography>
 
+                <Stack spacing={1.25}>
+                  {highlights.map((item) => (
+                    <Box key={item} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      <CheckCircle sx={{ fontSize: 18, color: "success.main" }} />
+                      <Typography variant="body2" color="text.secondary">
+                        {item}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+                  <Button
+                    size="large"
+                    variant="contained"
+                    onClick={() => navigate("/auth/register")}
+                    endIcon={<RocketLaunch />}
+                    sx={{ px: 4, py: 1.5, borderRadius: 3, fontWeight: 700 }}
+                  >
+                    Start for Free
+                  </Button>
+                  <Button
+                    size="large"
+                    variant="outlined"
+                    onClick={() => navigate("/auth/login")}
+                    endIcon={<ArrowForward />}
+                    sx={{ px: 4, py: 1.5, borderRadius: 3, fontWeight: 600 }}
+                  >
+                    Sign In
+                  </Button>
+                </Stack>
+
+                <Stack direction="row" spacing={4} flexWrap="wrap" useFlexGap>
+                  {[
+                    { value: "50K+", label: "Posts published" },
+                    { value: "99.9%", label: "Uptime SLA" },
+                    { value: "4.9★", label: "User rating" },
+                  ].map((stat) => (
+                    <Box key={stat.label}>
+                      <Typography variant="h5" fontWeight={800} color="primary.main">
+                        {stat.value}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {stat.label}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+              </Stack>
+            </motion.div>
           </Grid>
-        </Box>
+
+          {/* Mockup — right on desktop, top on mobile */}
+          <Grid size={{ xs: 12, lg: 6 }}>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.15 }}
+            >
+              <Box
+                sx={{
+                  position: "relative",
+                  "&::before": {
+                    content: '""',
+                    position: "absolute",
+                    inset: -24,
+                    background: theme.customGradients.primary,
+                    opacity: 0.12,
+                    borderRadius: 6,
+                    filter: "blur(40px)",
+                    zIndex: 0,
+                  },
+                }}
+              >
+                <DashboardMockup />
+              </Box>
+            </motion.div>
+          </Grid>
+        </Grid>
       </Container>
     </Box>
   );

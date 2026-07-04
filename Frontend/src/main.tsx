@@ -1,6 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 
+import "./styles/global.css";
+
 import { GoogleOAuthProvider } from "@react-oauth/google";
 
 import { Toaster } from "react-hot-toast";
@@ -17,7 +19,21 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <ThemeProvider>
         <AuthProvider>
           <NotificationProvider>
-            <Toaster position="top-right" />
+            <Toaster
+              position="top-right"
+              toastOptions={{
+                style: {
+                  borderRadius: "12px",
+                  background: "#1E1E24",
+                  color: "#fff",
+                  border: "1px solid rgba(55, 65, 81, 0.5)",
+                  fontSize: "0.875rem",
+                  fontFamily: '"Inter", sans-serif',
+                },
+                success: { iconTheme: { primary: "#10B981", secondary: "#fff" } },
+                error: { iconTheme: { primary: "#F43F5E", secondary: "#fff" } },
+              }}
+            />
 
             <App />
           </NotificationProvider>

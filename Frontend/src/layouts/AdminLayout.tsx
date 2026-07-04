@@ -20,6 +20,7 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 import { useThemeMode } from "../context/ThemeContext";
+import Logo from "../components/ui/Logo";
 
 const DRAWER_WIDTH = 260;
 const DRAWER_WIDTH_COLLAPSED = 72;
@@ -75,8 +76,9 @@ export default function AdminLayout() {
         sx={{
           width: sidebarOpen ? DRAWER_WIDTH : DRAWER_WIDTH_COLLAPSED,
           flexShrink: 0,
-          bgcolor: darkMode ? "background.paper" : "#fafafa",
-          borderRight: `1px solid ${theme.palette.divider}`,
+          bgcolor: alpha(theme.palette.background.paper, 0.85),
+          backdropFilter: "blur(12px)",
+          borderRight: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
           display: "flex",
           flexDirection: "column",
           height: "100vh",
@@ -102,21 +104,9 @@ export default function AdminLayout() {
           }}
         >
           {sidebarOpen && (
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 1.5,
-                  bgcolor: theme.palette.primary.main,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <AdminPanelSettings sx={{ color: "#fff", fontSize: 18 }} />
-              </Box>
-              <Typography variant="h6" sx={{ fontWeight: 700, color: "text.primary" }}>
+            <Box sx={{ display: "flex", alignItems: "center" }}>
+              <Logo size={26} showText={false} />
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, ml: 1.25, color: "text.primary" }}>
                 Admin
               </Typography>
             </Box>
@@ -184,17 +174,21 @@ export default function AdminLayout() {
                     px: sidebarOpen ? 1.5 : 0,
                     py: 1,
                     mb: 0.25,
-                    borderRadius: 1.5,
+                    borderRadius: 2,
                     cursor: "pointer",
-                    transition: "all 0.15s ease",
+                    transition: "all 0.25s ease",
                     color: isActive ? theme.palette.primary.main : "text.secondary",
-                    bgcolor: isActive ? alpha("#2563eb", 0.08) : "transparent",
+                    bgcolor: isActive ? alpha(theme.palette.primary.main, 0.1) : "transparent",
                     fontWeight: isActive ? 600 : 500,
+                    border: isActive
+                      ? `1px solid ${alpha(theme.palette.primary.main, 0.2)}`
+                      : "1px solid transparent",
                     "&:hover": {
                       bgcolor: isActive
-                        ? alpha("#2563eb", 0.12)
-                        : alpha("#0f172a", 0.04),
+                        ? alpha(theme.palette.primary.main, 0.14)
+                        : alpha(theme.palette.primary.main, 0.06),
                       color: isActive ? theme.palette.primary.main : "text.primary",
+                      transform: sidebarOpen ? "translateX(2px)" : "none",
                     },
                   }}
                 >

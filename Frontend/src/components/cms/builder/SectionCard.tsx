@@ -212,13 +212,16 @@ export default function SectionCard({
 
   return (
     <Paper
-      elevation={2}
+      elevation={0}
       sx={{
         p: 3,
         borderRadius: 3,
         border: "1px solid",
         borderColor: "divider",
         backgroundColor: "background.paper",
+        width: "100%",
+        minWidth: 0,
+        overflow: "hidden",
       }}
     >
       {" "}
@@ -252,7 +255,21 @@ export default function SectionCard({
             ]}
             strategy={verticalListSortingStrategy}
           >
-            <Stack direction="row" spacing={2} alignItems="flex-start" flexWrap="wrap">
+            <Stack
+              direction="row"
+              spacing={2}
+              alignItems="flex-start"
+              flexWrap="wrap"
+              sx={{
+                width: "100%",
+                minWidth: 0,
+                "& > *": {
+                  flex: "1 1 280px",
+                  minWidth: 0,
+                  maxWidth: "100%",
+                },
+              }}
+            >
               {section.data.columns.map((column) => (
                 <SortableColumn key={column.id} id={column.id}>
                   <SortableColumnDropZone id={column.id}>

@@ -13,14 +13,16 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   RocketLaunch,
-  Dashboard,
 } from "@mui/icons-material";
 
+import Logo from "../../components/ui/Logo";
 import ThemeToggle from "../../theme/ThemeToggle";
 
 const navLinks = [
   { label: "Features", href: "#features" },
   { label: "Workflow", href: "#workflow" },
+  { label: "Pricing", href: "#pricing" },
+  { label: "FAQ", href: "#faq" },
 ];
 
 export default function LandingNavbar() {
@@ -59,34 +61,8 @@ export default function LandingNavbar() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 2,
-                  background: theme.customGradients.primary,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  boxShadow: `0 4px 12px ${alpha("#2563eb", 0.3)}`,
-                }}
-              >
-                <Dashboard sx={{ color: "#fff", fontSize: 24 }} />
-              </Box>
-              <Typography
-                sx={{
-                  fontWeight: 800,
-                  fontSize: "1.25rem",
-                  background: theme.customGradients.primary,
-                  backgroundClip: "text",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  letterSpacing: "-0.02em",
-                }}
-              >
-                CMS Platform
-              </Typography>
+            <Box sx={{ display: "flex", alignItems: "center" }}>
+              <Logo size={36} />
             </Box>
           </motion.div>
 

@@ -13,8 +13,10 @@ import {
 import {
   Search,
   Sort,
-  Refresh,
+  Public,
 } from "@mui/icons-material";
+import PageHeader from "../../components/ui/PageHeader";
+import EmptyState from "../../components/ui/EmptyState";
 import { useEffect, useState, useCallback } from "react";
 import toast from "react-hot-toast";
 import PostCardItem from "../../components/cms/feed/PostCardItem";
@@ -78,25 +80,18 @@ export default function FeedPage() {
 
   return (
     <Box sx={{ maxWidth: 800, mx: "auto" }}>
+      <PageHeader
+        title="Global Feed"
+        subtitle="Discover published content from the community"
+      />
+
       <Paper
         sx={{
           p: 3,
           mb: 3,
-          borderRadius: 2,
-          border: "1px solid",
-          borderColor: "divider",
-          transition: "box-shadow 0.2s ease",
+          borderRadius: 3,
         }}
       >
-        <Box sx={{ mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-            Global Feed
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Discover published content from the community
-          </Typography>
-        </Box>
-
         <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
           <TextField
             fullWidth
@@ -104,12 +99,14 @@ export default function FeedPage() {
             placeholder="Search posts..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Search sx={{ fontSize: 20, color: "text.secondary" }} />
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search sx={{ fontSize: 20, color: "text.disabled" }} />
+                  </InputAdornment>
+                ),
+              },
             }}
             sx={{ flex: 1, minWidth: 200 }}
           />
@@ -119,12 +116,14 @@ export default function FeedPage() {
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             sx={{ minWidth: 160 }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Sort sx={{ fontSize: 18, color: "text.secondary" }} />
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Sort sx={{ fontSize: 18, color: "text.disabled" }} />
+                  </InputAdornment>
+                ),
+              },
             }}
           >
             <MenuItem value="latest">Latest</MenuItem>
@@ -162,23 +161,11 @@ export default function FeedPage() {
           )}
 
           {!hasMore && filteredPosts.length === 0 && (
-            <Paper
-              sx={{
-                p: 6,
-                textAlign: "center",
-                borderRadius: 2,
-                border: "1px solid",
-                borderColor: "divider",
-              }}
-            >
-              <Refresh sx={{ fontSize: 48, color: "text.secondary", mb: 1.5, opacity: 0.5 }} />
-              <Typography variant="h6" color="text.secondary" sx={{ mb: 0.5 }}>
-                No posts found
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Try adjusting your search
-              </Typography>
-            </Paper>
+            <EmptyState
+              icon={Public}
+              title="No posts found"
+              description="There are no published posts matching your search. Try different keywords or check back later."
+            />
           )}
         </Stack>
       )}

@@ -10,6 +10,9 @@ import {
   Tabs,
   Tab,
   alpha,
+  Paper,
+  Divider,
+  useTheme,
 } from "@mui/material";
 import {
   Save,
@@ -25,9 +28,12 @@ import BuilderCanvas from "../../components/cms/builder/BuilderCanvas";
 import PreviewPanel from "../../components/cms/render/PreviewPanel";
 import { cmsService } from "../../services/cmsService";
 import type { Category, Tag, Section, Template } from "../../types/cms.types";
+import EmptyState from "../../components/ui/EmptyState";
+import { DashboardCustomize } from "@mui/icons-material";
 
 export default function PostEditorPage() {
   const navigate = useNavigate();
+  const theme = useTheme();
   const { postId } = useParams<{ postId: string }>();
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(
     () => {
@@ -71,7 +77,7 @@ export default function PostEditorPage() {
 
   useEffect(() => {
     const loadEditor = async () => {
-      setInitialized(false); // Reset gatekeeper flag on storage key transformation shifts
+      setInitialized(false);
       try {
         const localData = localStorage.getItem(storageKey);
 
@@ -120,7 +126,6 @@ export default function PostEditorPage() {
 
   useEffect(() => {
     if (!initialized) return;
-
     if (!postId && !selectedTemplate) return;
 
     const dataToSave = {
@@ -213,38 +218,48 @@ export default function PostEditorPage() {
 
   if (!selectedTemplate && !postId && initialized) {
     return (
-      <Box sx={{ p: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 3 }}>
-          Post Editor
-        </Typography>
-        <Typography color="text.secondary">
-          No template selected. Please choose a template from the dashboard
-          workspace setup configuration views.
-        </Typography>
-      </Box>
+      <EmptyState
+        icon={DashboardCustomize}
+        title="No template selected"
+        description="Choose a template from your workspace to start creating content."
+        actionLabel="Go to Workspace"
+        onAction={() => navigate("/app/workspace")}
+      />
     );
   }
+
   return (
-    <Box>
-      <Box
+    <Box sx={{ width: "100%", minWidth: 0, overflow: "hidden" }}>
+      {/* Sticky action bar */}
+      <Paper
+        elevation={0}
         sx={{
+          position: "sticky",
+          top: 0,
+          zIndex: 10,
           mb: 3,
+          p: 2,
+          borderRadius: 3,
+          bgcolor: alpha(theme.palette.background.paper, 0.85),
+          backdropFilter: "blur(12px)",
+          border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
           display: "flex",
-          alignItems: "flex-start",
+          alignItems: "center",
           justifyContent: "space-between",
           flexWrap: "wrap",
           gap: 2,
         }}
       >
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
+          <Typography variant="h5" sx={{ fontWeight: 700, letterSpacing: "-0.02em" }}>
             Post Editor
           </Typography>
           <Typography variant="body2" color="text.secondary">
             {postId ? "Editing active draft" : "Create new post"}
+            {selectedTemplate && ` · ${selectedTemplate.name}`}
           </Typography>
         </Box>
-        <Box sx={{ display: "flex", gap: 1 }}>
+        <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
           <Button
             variant="outlined"
             size="small"
@@ -271,96 +286,106 @@ export default function PostEditorPage() {
             Publish
           </Button>
         </Box>
-      </Box>
+      </Paper>
 
-      <Card
-        sx={{ borderRadius: 2, border: `1px solid ${alpha("#e2e8f0", 0.6)}` }}
-      >
-        <Stack spacing={2} sx={{ p: 3 }}>
-          <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)}>
-            <Tab
-              label="Editor"
-              icon={<Edit fontSize="small" />}
-              iconPosition="start"
+      <Card sx={{ borderRadius: 3, overflow: "hidden" }}>
+        <Stack spacing={0} sx={{ width: "100%", minWidth: 0 }}>
+          <Box sx={{ px: 3, pt: 2, borderBottom: 1, borderColor: "divider" }}>
+            <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)}>
+              <Tab label="Editor" icon={<Edit fontSize="small" />} iconPosition="start" />
+              <Tab label="Preview" icon={<Visibility fontSize="small" />} iconPosition="start" />
+            </Tabs>
+          </Box>
+
+          <Stack spacing={3} sx={{ p: 3, width: "100%", minWidth: 0 }}>
+            <TextField
+              fullWidth
+              label="Post Title"
+              value={title}
+              slotProps={{ htmlInput: { maxLength: 200 } }}
+              helperText={`${title.length}/200 characters`}
+              onChange={(e) => setTitle(e.target.value)}
             />
-            <Tab
-              label="Preview"
-              icon={<Visibility fontSize="small" />}
-              iconPosition="start"
-            />
-          </Tabs>
 
-          <TextField
-            fullWidth
-            size="small"
-            label="Post Title"
-            value={title}
-            slotProps={{ htmlInput: { maxLength: 200 } }}
-            helperText={`${title.length}/200`}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-          <Autocomplete
-            multiple
-            size="small"
-            options={categories}
-            getOptionLabel={(option) => option.name}
-            value={categories.filter((cat) => categoryIds.includes(cat.id))}
-            onChange={(_, value) => setCategoryIds(value.map((cat) => cat.id))}
-            renderInput={(params) => (
-              <TextField {...params} label="Categories" />
-            )}
-          />
-
-          <Autocomplete
-            multiple
-            freeSolo
-            size="small"
-            options={tags.map((t) => t.name)}
-            value={tagNames}
-            onChange={(_, value) => setTagNames(value as string[])}
-            renderTags={(value, getTagProps) =>
-              value.map((option, index) => (
-                <Chip
-                  key={`${option}-${index}`}
-                  label={option}
-                  size="small"
-                  {...getTagProps({ index })}
-                  sx={{ height: 20, fontSize: "0.7rem" }}
-                />
-              ))
-            }
-            renderInput={(params) => <TextField {...params} label="Tags" />}
-          />
-          {activeTab === 0 && selectedTemplate && (
             <Box
               sx={{
-                borderRadius: 2,
-                border: `1px solid ${alpha("#e2e8f0", 0.6)}`,
-                p: 2,
-                bgcolor: alpha("#f1f5f9", 0.5),
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+                gap: 2,
               }}
             >
-              <BuilderCanvas
-                sections={sections}
-                template={selectedTemplate}
-                postId={postId ?? null}
-                onChange={setSections}
+              <Autocomplete
+                multiple
+                options={categories}
+                getOptionLabel={(option) => option.name}
+                value={categories.filter((cat) => categoryIds.includes(cat.id))}
+                onChange={(_, value) => setCategoryIds(value.map((cat) => cat.id))}
+                renderInput={(params) => (
+                  <TextField {...params} label="Categories" placeholder="Select categories" />
+                )}
+              />
+
+              <Autocomplete
+                multiple
+                freeSolo
+                options={tags.map((t) => t.name)}
+                value={tagNames}
+                onChange={(_, value) => setTagNames(value as string[])}
+                renderTags={(value, getTagProps) =>
+                  value.map((option, index) => (
+                    <Chip
+                      key={`${option}-${index}`}
+                      label={option}
+                      size="small"
+                      {...getTagProps({ index })}
+                    />
+                  ))
+                }
+                renderInput={(params) => (
+                  <TextField {...params} label="Tags" placeholder="Add tags" />
+                )}
               />
             </Box>
-          )}
 
-          {activeTab === 1 && (
-            <Box
-              sx={{
-                borderRadius: 2,
-                border: `1px solid ${alpha("#e2e8f0", 0.6)}`,
-                p: 2,
-                bgcolor: alpha("#f1f5f9", 0.5),
-              }}
-            >
-              <PreviewPanel title={title} sections={sections} />
-            </Box>
-          )}
+            <Divider />
+
+            {activeTab === 0 && selectedTemplate && (
+              <Box
+                sx={{
+                  borderRadius: 3,
+                  border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
+                  p: { xs: 1.5, sm: 2, md: 3 },
+                  bgcolor: alpha(theme.palette.background.default, 0.5),
+                  width: "100%",
+                  minWidth: 0,
+                  overflow: "hidden",
+                }}
+              >
+                <BuilderCanvas
+                  sections={sections}
+                  template={selectedTemplate}
+                  postId={postId ?? null}
+                  onChange={setSections}
+                />
+              </Box>
+            )}
+
+            {activeTab === 1 && (
+              <Box
+                sx={{
+                  borderRadius: 3,
+                  border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
+                  p: { xs: 1.5, sm: 2, md: 3 },
+                  bgcolor: alpha(theme.palette.background.default, 0.5),
+                  width: "100%",
+                  minWidth: 0,
+                  overflow: "auto",
+                }}
+              >
+                <PreviewPanel title={title} sections={sections} />
+              </Box>
+            )}
+          </Stack>
         </Stack>
       </Card>
     </Box>

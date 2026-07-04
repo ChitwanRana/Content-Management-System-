@@ -20,6 +20,8 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { cmsService } from "../../services/cmsService";
 import type { Post } from "../../types/cms.types";
+import PageHeader from "../../components/ui/PageHeader";
+import EmptyState from "../../components/ui/EmptyState";
 
 export default function DraftsPage() {
   const [drafts, setDrafts] = useState<Post[]>([]);
@@ -63,14 +65,15 @@ export default function DraftsPage() {
 
   return (
     <Box>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-          My Drafts
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {drafts.length} draft{drafts.length !== 1 ? "s" : ""}
-        </Typography>
-      </Box>
+      <PageHeader
+        title="My Drafts"
+        subtitle={`${drafts.length} draft${drafts.length !== 1 ? "s" : ""}`}
+        action={
+          <Button variant="contained" size="small" onClick={() => navigate("/app/workspace")}>
+            New Draft
+          </Button>
+        }
+      />
 
       {loading ? (
         <Grid container spacing={1.5}>
@@ -81,29 +84,24 @@ export default function DraftsPage() {
           ))}
         </Grid>
       ) : drafts.length === 0 ? (
-        <Card sx={{ borderRadius: 2 }}>
-          <CardContent sx={{ p: 6, textAlign: "center" }}>
-            <Drafts sx={{ fontSize: 48, color: "text.secondary", mb: 1.5 }} />
-            <Typography variant="h6" color="text.secondary" sx={{ mb: 0.5 }}>
-              No drafts found
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Create a new post from the workspace to save drafts here
-            </Typography>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={Drafts}
+          title="No drafts yet"
+          description="Create a new post from the workspace — your drafts will appear here automatically."
+          actionLabel="Create Post"
+          onAction={() => navigate("/app/workspace")}
+        />
       ) : (
         <Grid container spacing={1.5}>
           {drafts.map((post) => (
             <Grid size={{ xs: 12 }} key={post.id}>
               <Card
                 sx={{
-                  borderRadius: 2,
-                  border: "1px solid",
-                  borderColor: "divider",
-                  transition: "border-color 0.15s ease",
+                  borderRadius: 3,
+                  transition: "all 0.25s ease",
                   "&:hover": {
-                    borderColor: alpha("#2563eb", 0.3),
+                    transform: "translateY(-2px)",
+                    boxShadow: (t) => t.customShadows.cardHover,
                   },
                 }}
               >

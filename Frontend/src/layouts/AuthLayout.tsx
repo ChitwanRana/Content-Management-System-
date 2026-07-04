@@ -1,37 +1,48 @@
 import { Box, Paper, Typography, useTheme, alpha } from "@mui/material";
-
-import { Outlet, useLocation } from "react-router-dom";
-
+import {
+  AutoAwesome,
+  Groups,
+  PermMedia,
+  TrendingUp,
+  Speed,
+} from "@mui/icons-material";
+import { Outlet } from "react-router-dom";
 import { motion } from "framer-motion";
-
 import ThemeToggle from "../theme/ThemeToggle";
+import Logo from "../components/ui/Logo";
+
+const ORB_CONFIG = [
+  { size: 280, top: "15%", left: "10%" },
+  { size: 200, top: "55%", left: "45%" },
+  { size: 320, top: "70%", left: "65%" },
+];
 
 const features = [
   {
-    title: "Intuitive Content Creation",
+    title: "Visual Content Builder",
     description: "Drag-and-drop editor with real-time preview",
-    emoji: "✨",
+    icon: AutoAwesome,
   },
   {
     title: "Team Collaboration",
-    description: "Work together with roles and permissions",
-    emoji: "🤝",
+    description: "Roles, permissions, and shared workflows",
+    icon: Groups,
   },
   {
-    title: "Powerful Media Management",
-    description: "Organize and optimize your assets seamlessly",
-    emoji: "🎨",
+    title: "Media Management",
+    description: "Organize and optimize assets seamlessly",
+    icon: PermMedia,
   },
 ];
 
+const stats = [
+  { label: "Active Users", value: "5K+", icon: TrendingUp },
+  { label: "Uptime", value: "99.9%", icon: Speed },
+];
+
 export default function AuthLayout() {
-  const location = useLocation();
-
   const theme = useTheme();
-
-  const isLoginPage = location.pathname === "/auth/login";
-
-  const isRegisterPage = location.pathname === "/auth/register";
+  const isDark = theme.palette.mode === "dark";
 
   return (
     <Box
@@ -48,66 +59,36 @@ export default function AuthLayout() {
           display: { xs: "none", lg: "flex" },
           flexDirection: "column",
           position: "relative",
-          background: theme.palette.mode === "dark" 
-            ? "linear-gradient(135deg, #0a0f1c 0%, #1a237e 50%, #311b92 100%)"
-            : "linear-gradient(135deg, #667eea 0%, #764ba2 50%, #6b21a8 100%)",
-          color: "white",
+          background: theme.customGradients.hero,
+          color: isDark ? "#fff" : theme.palette.text.primary,
           overflow: "hidden",
         }}
       >
         <Box
           sx={{
             position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            opacity: 0.1,
-            background: `radial-gradient(circle at 20% 50%, ${alpha("#fff", 0.3)} 0%, transparent 50%),
-                         radial-gradient(circle at 80% 80%, ${alpha("#fff", 0.3)} 0%, transparent 50%),
-                         radial-gradient(circle at 40% 20%, ${alpha("#fff", 0.2)} 0%, transparent 40%)`,
+            inset: 0,
+            background: theme.customGradients.mesh,
+            pointerEvents: "none",
           }}
         />
-        
-        <Box
-          sx={{
-            position: "absolute",
-            width: 300,
-            height: 300,
-            borderRadius: "50%",
-            background: alpha("#fff", 0.05),
-            top: "20%",
-            left: "10%",
-            animation: "pulse 10s ease-in-out infinite",
-          }}
-        />
-        
-        <Box
-          sx={{
-            position: "absolute",
-            width: 200,
-            height: 200,
-            borderRadius: "50%",
-            background: alpha("#fff", 0.05),
-            top: "50%",
-            left: "40%",
-            animation: "pulse 12s ease-in-out infinite 2s",
-          }}
-        />
-        
-        <Box
-          sx={{
-            position: "absolute",
-            width: 350,
-            height: 350,
-            borderRadius: "50%",
-            background: alpha("#fff", 0.05),
-            top: "60%",
-            left: "70%",
-            animation: "pulse 14s ease-in-out infinite 4s",
-          }}
-        
-        />
+
+        {ORB_CONFIG.map((orb, i) => (
+          <Box
+            key={i}
+            sx={{
+              position: "absolute",
+              width: orb.size,
+              height: orb.size,
+              borderRadius: "50%",
+              background: alpha(isDark ? "#6366F1" : "#818CF8", 0.08),
+              top: orb.top,
+              left: orb.left,
+              animation: `pulse-glow ${8 + i * 2}s ease-in-out infinite ${i * 2}s`,
+              filter: "blur(40px)",
+            }}
+          />
+        ))}
 
         <Box
           sx={{
@@ -116,122 +97,125 @@ export default function AuthLayout() {
             display: "flex",
             flexDirection: "column",
             justifyContent: "center",
-            px: 8,
+            flex: 1,
+            px: { lg: 6, xl: 10 },
             py: 6,
           }}
         >
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
+            <Box sx={{ mb: 5 }}>
+              <Logo size={40} />
+            </Box>
+
             <Typography
               variant="overline"
-              sx={{
-                letterSpacing: 3,
-                mb: 2,
-                display: "block",
-                opacity: 0.9,
-              }}
+              sx={{ letterSpacing: 3, mb: 2, display: "block", opacity: 0.7 }}
             >
-              WELCOME TO
+              Content Management System
             </Typography>
 
             <Typography
               variant="h2"
               fontWeight={800}
               sx={{
-                mb: 3,
-                fontSize: { xs: "2.5rem", md: "3.5rem", lg: "4rem" },
-                lineHeight: 1.2,
+                mb: 2.5,
+                fontSize: { lg: "2.75rem", xl: "3.25rem" },
+                lineHeight: 1.1,
+                letterSpacing: "-0.03em",
               }}
             >
-              CMS Platform
+              Create remarkable
+              <br />
+              digital experiences
             </Typography>
 
             <Typography
-              variant="h5"
+              variant="body1"
               sx={{
-                maxWidth: 500,
-                mb: 6,
-                opacity: 0.95,
-                fontWeight: 400,
-                lineHeight: 1.6,
+                maxWidth: 440,
+                mb: 5,
+                opacity: 0.75,
+                lineHeight: 1.75,
+                fontSize: "1.0625rem",
               }}
             >
-              Empowering content creators with intuitive tools 
-              for building remarkable digital experiences.
+              Empower your team with intuitive tools for building, publishing,
+              and managing content at scale.
             </Typography>
 
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-              {features.map((feature, index) => (
-                <motion.div
-                  key={feature.title}
-                  initial={{ opacity: 0, x: -30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.2 + index * 0.1, duration: 0.5 }}
-                >
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5, mb: 6 }}>
+              {features.map((feature, index) => {
+                const Icon = feature.icon;
+                return (
+                  <motion.div
+                    key={feature.title}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.15 + index * 0.1, duration: 0.5 }}
+                  >
+                    <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
+                      <Box
+                        sx={{
+                          width: 44,
+                          height: 44,
+                          borderRadius: 2.5,
+                          background: alpha(isDark ? "#fff" : "#6366F1", isDark ? 0.08 : 0.1),
+                          border: `1px solid ${alpha(isDark ? "#fff" : "#6366F1", 0.15)}`,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Icon sx={{ fontSize: 22, color: isDark ? "#818CF8" : "#6366F1" }} />
+                      </Box>
+                      <Box>
+                        <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 0.25 }}>
+                          {feature.title}
+                        </Typography>
+                        <Typography variant="body2" sx={{ opacity: 0.65, maxWidth: 320 }}>
+                          {feature.description}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  </motion.div>
+                );
+              })}
+            </Box>
+
+            <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+              {stats.map((stat) => {
+                const Icon = stat.icon;
+                return (
                   <Box
+                    key={stat.label}
                     sx={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 2,
+                      px: 3,
+                      py: 2,
+                      borderRadius: 3,
+                      background: alpha(isDark ? "#fff" : "#000", isDark ? 0.05 : 0.03),
+                      border: `1px solid ${alpha(isDark ? "#fff" : "#000", 0.08)}`,
+                      backdropFilter: "blur(8px)",
                     }}
                   >
-                    <Box
-                      sx={{
-                        width: 48,
-                        height: 48,
-                        borderRadius: 3,
-                        background: alpha("#fff", 0.15),
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: "1.5rem",
-                        backdropFilter: "blur(10px)",
-                      }}
-                    >
-                      {feature.emoji}
-                    </Box>
-                    <Box>
-                      <Typography
-                        variant="h6"
-                        fontWeight={600}
-                        sx={{ mb: 0.5 }}
-                      >
-                        {feature.title}
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        sx={{ opacity: 0.8, maxWidth: 300 }}
-                      >
-                        {feature.description}
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
+                      <Icon sx={{ fontSize: 16, opacity: 0.6 }} />
+                      <Typography variant="caption" sx={{ opacity: 0.6 }}>
+                        {stat.label}
                       </Typography>
                     </Box>
+                    <Typography variant="h5" fontWeight={800}>
+                      {stat.value}
+                    </Typography>
                   </Box>
-                </motion.div>
-              ))}
+                );
+              })}
             </Box>
           </motion.div>
-        </Box>
-
-        <Box
-          sx={{
-            position: "absolute",
-            bottom: 40,
-            left: 60,
-            display: "flex",
-            alignItems: "center",
-            gap: 3,
-            zIndex: 1,
-          }}
-        >
-          <Typography
-            variant="body2"
-            sx={{ opacity: 0.7 }}
-          >
-            Trusted by 5,000+ teams worldwide
-          </Typography>
         </Box>
       </Box>
 
@@ -243,40 +227,44 @@ export default function AuthLayout() {
           alignItems: "center",
           p: { xs: 3, md: 5 },
           position: "relative",
-          maxWidth: { xs: "100%", lg: "600px" },
+          minWidth: 0,
+          width: { xs: "100%", lg: "auto" },
         }}
       >
+        <Box sx={{ position: "absolute", top: 20, right: 20, zIndex: 2 }}>
+          <ThemeToggle />
+        </Box>
+
         <Box
           sx={{
             position: "absolute",
             top: 20,
-            right: 20,
+            left: 20,
+            display: { xs: "flex", lg: "none" },
+            zIndex: 2,
           }}
         >
-          <ThemeToggle />
+          <Logo size={28} />
         </Box>
 
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          style={{ width: "100%", maxWidth: 480 }}
+          style={{ width: "100%", maxWidth: 440 }}
         >
           <Paper
-            elevation={theme.palette.mode === "dark" ? 24 : 8}
+            elevation={0}
             sx={{
               width: "100%",
-              maxWidth: 480,
-              p: { xs: 4, md: 5 },
+              p: { xs: 3.5, md: 4.5 },
               borderRadius: 4,
-              background: theme.palette.mode === "dark"
-                ? alpha("#1e293b", 0.95)
-                : alpha("#ffffff", 0.98),
+              bgcolor: alpha(theme.palette.background.paper, 0.9),
               backdropFilter: "blur(20px)",
-              border: `1px solid ${alpha(
-                theme.palette.mode === "dark" ? "#fff" : "#000",
-                0.1
-              )}`,
+              border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
+              boxShadow: isDark
+                ? "0 8px 32px rgba(0,0,0,0.3)"
+                : "0 8px 32px rgba(0,0,0,0.06)",
             }}
           >
             <Outlet />

@@ -123,6 +123,7 @@ import { tokenService } from "../services/tokenService";
 const axiosInstance = axios.create({
   baseURL: `${import.meta.env.VITE_BASE_URL}/api/v1`,
   withCredentials: true,
+  timeout: 30000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -169,7 +170,14 @@ axiosInstance.interceptors.response.use(
       _retry?: boolean;
     };
 
-    console.error("AXIOS FULL ERROR", error);
+    const url = originalRequest?.url ?? "";
+    const isSilentAuthFailure =
+      url.includes("/auth/refresh") ||
+      (error.code === "ECONNABORTED" && url.includes("/auth/"));
+
+    if (!isSilentAuthFailure) {
+      console.error("AXIOS FULL ERROR", error);
+    }
 
     if (
       error.response?.status === 401 &&

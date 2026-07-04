@@ -5,6 +5,7 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  Typography,
 } from "@mui/material";
 
 interface ConfirmDialogProps {
@@ -27,34 +28,24 @@ export default function ConfirmDialog({
   onClose,
 }: ConfirmDialogProps) {
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="xs"
-      fullWidth
-    >
+    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
       <DialogTitle>
-        {title}
+        <Typography variant="h6" sx={{ fontWeight: 700 }}>
+          {title}
+        </Typography>
       </DialogTitle>
 
       <DialogContent>
-        <DialogContentText>
+        <DialogContentText sx={{ color: "text.secondary", lineHeight: 1.7 }}>
           {description}
         </DialogContentText>
       </DialogContent>
 
-      <DialogActions>
-        <Button
-          onClick={onClose}
-        >
+      <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
+        <Button onClick={onClose} variant="outlined" color="inherit">
           {cancelText}
         </Button>
-
-        <Button
-          color="error"
-          variant="contained"
-          onClick={onConfirm}
-        >
+        <Button color="error" variant="contained" onClick={onConfirm}>
           {confirmText}
         </Button>
       </DialogActions>

@@ -163,24 +163,18 @@ export function AuthProvider({ children }: Props) {
     }
   };
 
-  // SILENT REFRESH APPROACH: This safely checks cookies instead of localStorage
+  // Silent refresh — skip noisy logging on expected failures
   const restoreSession = async () => {
     try {
-      console.log("Attempting silent token refresh via cookies...");
-      
-      // 1. Force a silent refresh call to check if the HttpOnly cookie exists
       const refreshResponse = await authApi.refresh();
       const newAccessToken = refreshResponse.data.access_token;
-      
-      // 2. Save the fresh token inside RAM
+
       tokenService.setAccessToken(newAccessToken);
       setTokenStamp(newAccessToken);
 
-      // 3. Request user data now that the RAM token is active
       const currentUser = await authService.restoreSession();
       setUser(currentUser);
-    } catch (error) {
-      console.log("No valid session cookie found or refresh failed → clearing auth state");
+    } catch {
       tokenService.clearTokens();
       setUser(null);
       setTokenStamp(null);
@@ -189,8 +183,18 @@ export function AuthProvider({ children }: Props) {
 
   useEffect(() => {
     const initialize = async () => {
+      const timeoutMs = 6000;
       try {
-        await restoreSession();
+        await Promise.race([
+          restoreSession(),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("Session restore timeout")), timeoutMs),
+          ),
+        ]);
+      } catch {
+        tokenService.clearTokens();
+        setUser(null);
+        setTokenStamp(null);
       } finally {
         setIsInitializing(false);
       }
