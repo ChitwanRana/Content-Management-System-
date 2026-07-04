@@ -25,8 +25,8 @@ class User(Base):
     suspension_reason = Column(String, nullable=True)
 
     profile = relationship("Profile", back_populates="user", uselist=False, cascade="all, delete-orphan")
-    posts = relationship("Post", back_populates="author")
-    media = relationship("Media", back_populates="uploader")
+    posts = relationship("Post", back_populates="author",cascade="all, delete-orphan")
+    media = relationship("Media", back_populates="uploader",cascade="all, delete-orphan")
     
     
 class Profile(Base):

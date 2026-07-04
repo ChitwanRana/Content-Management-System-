@@ -44,8 +44,8 @@ class Post(Base):
     content = Column(JSONB, nullable=False)  
     status = Column(String, default="draft", index=True) 
     
-    author_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), index=True) # Indexed for foreign key optimizations
-    template_id = Column(UUID(as_uuid=True), ForeignKey("templates.id", ondelete="SET NULL"), index=True) # Indexed for foreign key optimizations
+    author_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True) 
+    template_id = Column(UUID(as_uuid=True), ForeignKey("templates.id", ondelete="SET NULL"), index=True) 
     
     published_at = Column(DateTime(timezone=True), nullable=True)
     is_deleted = Column(Boolean, default=False, index=True) # Indexed for fast soft-delete filtering
