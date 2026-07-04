@@ -9,10 +9,11 @@ from pydantic import BaseModel
 from app.db.debs import get_db
 from app.dependencies.auth import admin_only, get_auth_service
 from app.models.auth import User
-from app.models.cms import Post
+from app.models.cms import Post, Tag
 from app.models.interaction import Comment  
 from app.models.report import Report, ReportStatusEnum, ViolationTypeEnum
 from app.models.audit_log import AdminAuditLog
+from app.models.base import post_tags
 from fastapi.security import HTTPBearer
 
 from app.services.cms_service import CMSService
@@ -486,6 +487,7 @@ async def suspend_user(
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+
 @router.delete("/users/{user_id}")
 def delete_user(
     user_id: UUID,
@@ -498,10 +500,9 @@ def delete_user(
     if not user:
         raise HTTPException(404, "User not found")
     
+    user_email = user.email
     saved_violation_tag = reason if violation_type == ViolationTypeEnum.OTHER else violation_type.value
     
-    db.delete(user)
-
     audit_log_service.log_admin_event(
         db=db,
         admin_id=admin.id,
@@ -510,11 +511,21 @@ def delete_user(
         target_type="User",
         target_id=user_id,
         target_author_id=None,
-        meta_data={"deleted_user_email": user.email, "reason_text": reason}
+        meta_data={"deleted_user_email": user_email, "reason_text": reason}
     )
 
+    db.delete(user)
+    db.flush() 
+
+    # Clean up the unused ghost tags safely
+    db.query(Tag).filter(
+        ~Tag.id.in_(db.query(post_tags.c.tag_id))
+    ).delete(synchronize_session=False)
+
     db.commit()
+    
     return {"message": "User deleted successfully"}
+
 
 @router.patch("/posts/{post_id}/restore")
 async def restore_post(
