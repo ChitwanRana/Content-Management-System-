@@ -1,4 +1,4 @@
-import { Paper, Stack, Typography, Button } from "@mui/material";
+import { Paper, Stack, Typography, Button, Alert } from "@mui/material";
 
 import { useState } from "react";
 
@@ -19,9 +19,17 @@ export default function ImageBlock({ url, mediaId, postId, onChange }: Props) {
   return (
     <Paper sx={{ p: 2 }}>
       <Stack spacing={2}>
-        <Typography>Image Block</Typography>
+        <Typography variant="subtitle1" fontWeight="medium">
+          Image Block
+        </Typography>
 
-        <Stack direction="row" spacing={2}>
+        {!postId && (
+          <Alert severity="warning" sx={{ width: "100%" }}>
+            Save draft first before uploading media.
+          </Alert>
+        )}
+
+        <Stack direction="row" spacing={2} alignItems="center">
           <MediaUploader
             postId={postId}
             mediaId={mediaId}
@@ -29,7 +37,11 @@ export default function ImageBlock({ url, mediaId, postId, onChange }: Props) {
             onUploaded={onChange}
           />
 
-          <Button variant="outlined" onClick={() => setOpenLibrary(true)}>
+          <Button
+            variant="outlined"
+            onClick={() => setOpenLibrary(true)}
+            disabled={!postId}
+          >
             Choose From Library
           </Button>
         </Stack>

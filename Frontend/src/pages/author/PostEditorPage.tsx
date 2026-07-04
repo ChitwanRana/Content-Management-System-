@@ -29,8 +29,6 @@ import type { Category, Tag, Section, Template } from "../../types/cms.types";
 export default function PostEditorPage() {
   const navigate = useNavigate();
   const { postId } = useParams<{ postId: string }>();
-
-  // Track initial state safely via a function to avoid memory leaks
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(
     () => {
       const stored = sessionStorage.getItem("selectedTemplate");
@@ -38,7 +36,6 @@ export default function PostEditorPage() {
     },
   );
 
-  // FIX 1: Isolate new drafts dynamically by template ID so Template 1 & Template 2 never mix
   const storageKey = useMemo(() => {
     if (postId) return `cms-post-${postId}`;
     if (selectedTemplate?.id)
@@ -56,7 +53,6 @@ export default function PostEditorPage() {
   const [activeTab, setActiveTab] = useState(0);
   const [initialized, setInitialized] = useState(false);
 
-  // Fetch structural Taxonomies
   useEffect(() => {
     const loadTaxonomy = async () => {
       try {
@@ -73,7 +69,6 @@ export default function PostEditorPage() {
     void loadTaxonomy();
   }, []);
 
-  // Sync / Load Initial Workspace Data safely without race conditions
   useEffect(() => {
     const loadEditor = async () => {
       setInitialized(false); // Reset gatekeeper flag on storage key transformation shifts
@@ -97,7 +92,6 @@ export default function PostEditorPage() {
           return;
         }
 
-        // Fetch saved draft from database if local cache doesn't exist
         if (postId) {
           const post = await cmsService.getPost(postId);
           setTitle(post.title ?? "");
@@ -124,11 +118,9 @@ export default function PostEditorPage() {
     void loadEditor();
   }, [postId, storageKey]);
 
-  // FIX 2: Safe Auto-Save Hook with structural dependency safeguards
   useEffect(() => {
     if (!initialized) return;
 
-    // Prevent wiping out localStorage with uninitialized states if template data drops
     if (!postId && !selectedTemplate) return;
 
     const dataToSave = {
@@ -175,7 +167,6 @@ export default function PostEditorPage() {
 
         if (existing) {
           localStorage.setItem(`cms-post-${post.id}`, existing);
-          // FIX 3: Clear template-specific fallback key safely so it won't bleed into next workspace session
           localStorage.removeItem(
             `cms-unsaved-template-${selectedTemplate.id}`,
           );

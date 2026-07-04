@@ -1,9 +1,6 @@
 import { Box, Button, Alert, CircularProgress } from "@mui/material";
-
 import { useState } from "react";
-
 import toast from "react-hot-toast";
-
 import { mediaService } from "../../../services/mediaService";
 
 interface Props {
@@ -56,11 +53,6 @@ export default function MediaUploader({
 
   return (
     <Box>
-      {!postId && (
-        <Alert severity="warning">
-          Save draft first before uploading media.
-        </Alert>
-      )}
 
       <Button
         component="label"
