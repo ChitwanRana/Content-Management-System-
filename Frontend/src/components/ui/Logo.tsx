@@ -27,9 +27,9 @@ export default function Logo({ size = 32, showText = true, sx }: LogoProps) {
       >
         <defs>
           <linearGradient id="cms-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#6366F1" />
-            <stop offset="50%" stopColor="#8B5CF6" />
-            <stop offset="100%" stopColor="#3B82F6" />
+            <stop offset="0%" stopColor="#2DD4BF" />
+            <stop offset="50%" stopColor="#22D3EE" />
+            <stop offset="100%" stopColor="#A78BFA" />
           </linearGradient>
         </defs>
         <rect width="32" height="32" rx="8" fill="url(#cms-logo-grad)" />

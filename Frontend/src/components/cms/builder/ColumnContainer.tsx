@@ -1,25 +1,27 @@
 import {
   Paper,
   Stack,
-  Typography,
   Button,
-  IconButton,
   Box,
+  IconButton,
+  Tooltip,
+  alpha,
+  useTheme,
 } from "@mui/material";
-
-import DeleteIcon from "@mui/icons-material/Delete";
-import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
-
+import {
+  DeleteOutlined,
+  TextFields,
+  Image,
+  Videocam,
+  Add,
+} from "@mui/icons-material";
 import toast from "react-hot-toast";
-
 import TextBlock from "../blocks/TextBlock";
 import ImageBlock from "../blocks/ImageBlock";
 import VideoBlock from "../blocks/VideoBlock";
-
 import SortableBlock from "../dnd/SortableBlock";
-
+import BuilderEmptyHint from "./BuilderEmptyHint";
 import { mediaService } from "../../../services/mediaService";
-
 import type { Block, ColumnData, Template } from "../../../types/cms.types";
 
 interface Props {
@@ -37,24 +39,17 @@ export default function ColumnContainer({
   onDelete,
   onChange,
 }: Props) {
-  const addBlock = (type: "text" | "image" | "video") => {
-    const maxBlocks = template.schema.limits.max_blocks_per_column;
+  const theme = useTheme();
+  const maxBlocks = template.schema.limits.max_blocks_per_column;
 
+  const addBlock = (type: "text" | "image" | "video") => {
     if (column.blocks.length >= maxBlocks) {
       toast.error(`Maximum ${maxBlocks} blocks allowed`);
-
       return;
     }
-
-    const newBlock: Block = {
-      id: crypto.randomUUID(),
-      type,
-      data: {},
-    };
-
     onChange({
       ...column,
-      blocks: [...column.blocks, newBlock],
+      blocks: [...column.blocks, { id: crypto.randomUUID(), type, data: {} }],
     });
   };
 
@@ -62,12 +57,7 @@ export default function ColumnContainer({
     onChange({
       ...column,
       blocks: column.blocks.map((block) =>
-        block.id === blockId
-          ? {
-              ...block,
-              data,
-            }
-          : block,
+        block.id === blockId ? { ...block, data } : block,
       ),
     });
   };
@@ -80,13 +70,10 @@ export default function ColumnContainer({
     } catch {
       console.error("Media cleanup failed");
     }
-
     onChange({
       ...column,
       blocks: column.blocks.filter((current) => current.id !== block.id),
     });
-
-    toast.success("Block removed");
   };
 
   const renderBlock = (block: Block) => {
@@ -95,42 +82,31 @@ export default function ColumnContainer({
         return (
           <TextBlock
             value={block.data.text ?? ""}
-            onChange={(value) =>
-              updateBlock(block.id, {
-                text: value,
-              })
-            }
+            onChange={(value) => updateBlock(block.id, { text: value })}
           />
         );
-
       case "image":
         return (
           <ImageBlock
             url={block.data.url ?? ""}
+            mediaId={block.data.media_id}
             postId={postId}
             onChange={(media) =>
-              updateBlock(block.id, {
-                media_id: media.media_id,
-                url: media.url,
-              })
+              updateBlock(block.id, { media_id: media.media_id, url: media.url })
             }
           />
         );
-
       case "video":
         return (
           <VideoBlock
             url={block.data.url ?? ""}
+            mediaId={block.data.media_id}
             postId={postId}
             onChange={(media) =>
-              updateBlock(block.id, {
-                media_id: media.media_id,
-                url: media.url,
-              })
+              updateBlock(block.id, { media_id: media.media_id, url: media.url })
             }
           />
         );
-
       default:
         return null;
     }
@@ -140,83 +116,106 @@ export default function ColumnContainer({
     <Paper
       elevation={0}
       sx={{
-        p: 2.5,
-        borderRadius: 3,
-        border: "1px solid",
-        borderColor: "divider",
-        backgroundColor: "background.paper",
+        borderRadius: 2,
+        border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+        bgcolor: alpha(theme.palette.background.default, 0.3),
         width: "100%",
         minWidth: 0,
-        maxWidth: "100%",
         overflow: "hidden",
-        boxSizing: "border-box",
       }}
     >
-      <Stack spacing={2}>
-        <Stack direction="row" justifyContent="space-between">
-          <Typography>Column</Typography>
-
-          <IconButton color="error" onClick={onDelete}>
-            <DeleteIcon />
-          </IconButton>
-        </Stack>
-
-        <Typography variant="body2" color="text.secondary">
-          Blocks: {column.blocks.length}
-        </Typography>
-
-        <Stack direction="row" spacing={1}>
+      <Box
+        sx={{
+          px: 1.5,
+          py: 1,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          borderBottom: `1px solid ${alpha(theme.palette.divider, 0.35)}`,
+        }}
+      >
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, flexWrap: "wrap" }}>
           {template.schema.allowed_blocks.includes("text") && (
-            <Button variant="outlined" onClick={() => addBlock("text")}>
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => addBlock("text")}
+              disabled={column.blocks.length >= maxBlocks}
+              startIcon={<TextFields sx={{ fontSize: 16 }} />}
+              sx={{ textTransform: "none", fontSize: "0.75rem", borderRadius: 1.5, py: 0.35 }}
+            >
               Text
             </Button>
           )}
-
           {template.schema.allowed_blocks.includes("image") && (
-            <Button variant="outlined" onClick={() => addBlock("image")}>
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => addBlock("image")}
+              disabled={column.blocks.length >= maxBlocks}
+              startIcon={<Image sx={{ fontSize: 16 }} />}
+              sx={{ textTransform: "none", fontSize: "0.75rem", borderRadius: 1.5, py: 0.35 }}
+            >
               Image
             </Button>
           )}
-
           {template.schema.allowed_blocks.includes("video") && (
-            <Button variant="outlined" onClick={() => addBlock("video")}>
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => addBlock("video")}
+              disabled={column.blocks.length >= maxBlocks}
+              startIcon={<Videocam sx={{ fontSize: 16 }} />}
+              sx={{ textTransform: "none", fontSize: "0.75rem", borderRadius: 1.5, py: 0.35 }}
+            >
               Video
             </Button>
           )}
-        </Stack>
+        </Box>
+        <Tooltip title="Remove column">
+          <IconButton size="small" color="error" onClick={onDelete}>
+            <DeleteOutlined sx={{ fontSize: 16 }} />
+          </IconButton>
+        </Tooltip>
+      </Box>
 
-        {column.blocks.map((block) => (
-          <SortableBlock key={block.id} id={block.id}>
-            <Paper
-              elevation={0}
-              sx={{
-                p: 2,
-                borderRadius: 2,
-                border: "1px solid",
-                borderColor: "divider",
-                transition: "all .2s ease",
-                "&:hover": {
-                  boxShadow: 2,
-                },
-              }}
-            >
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                mb={2}
+      <Stack spacing={1.5} sx={{ p: 1.5 }}>
+        {column.blocks.length === 0 ? (
+          <BuilderEmptyHint
+            icon={<Add sx={{ fontSize: 24 }} />}
+            title="Empty column"
+            description="Use Text, Image, or Video above to add content."
+          />
+        ) : (
+          column.blocks.map((block) => (
+            <SortableBlock key={block.id} id={block.id}>
+              <Box
+                sx={{
+                  position: "relative",
+                  pt: 5,
+                  pr: 5,
+                  pb: 1.5,
+                  pl: 1.5,
+                  borderRadius: 1.5,
+                  border: `1px solid ${alpha(theme.palette.divider, 0.45)}`,
+                  bgcolor: "background.paper",
+                }}
               >
-                <DragIndicatorIcon />
-
-                <IconButton color="error" onClick={() => deleteBlock(block)}>
-                  <DeleteIcon />
-                </IconButton>
-              </Stack>
-
-              <Box>{renderBlock(block)}</Box>
-            </Paper>
-          </SortableBlock>
-        ))}
+                <Tooltip title="Remove block">
+                  <IconButton
+                    size="small"
+                    color="error"
+                    onClick={() => deleteBlock(block)}
+                    sx={{ position: "absolute", top: 8, right: 8, zIndex: 11 }}
+                  >
+                    <DeleteOutlined sx={{ fontSize: 16 }} />
+                  </IconButton>
+                </Tooltip>
+                <Box sx={{ minWidth: 0, overflow: "hidden" }}>{renderBlock(block)}</Box>
+              </Box>
+            </SortableBlock>
+          ))
+        )}
       </Stack>
     </Paper>
   );

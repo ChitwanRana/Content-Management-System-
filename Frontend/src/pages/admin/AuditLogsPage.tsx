@@ -2,7 +2,6 @@ import { useEffect, useState, useCallback } from "react";
 import {
   Box,
   Typography,
-  Card,
   Chip,
   useTheme,
   alpha,
@@ -23,8 +22,10 @@ import {
   AdminPanelSettings,
   Schedule,
 } from "@mui/icons-material";
+import PageHeader from "../../components/ui/PageHeader";
+import AdminCard from "../../components/ui/AdminCard";
+import EmptyState from "../../components/ui/EmptyState";
 import { adminService } from "../../services/adminService";
-import type { AuditLog } from "../../types/admin.types";
 
 export default function AuditLogsPage() {
   const theme = useTheme();
@@ -78,30 +79,22 @@ export default function AuditLogsPage() {
 
   return (
     <Box>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-          Audit Logs
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Track all administrative actions and compliance trail
-        </Typography>
-      </Box>
+      <PageHeader
+        title="Audit Logs"
+        subtitle={`${auditLogs.length} entries`}
+        description="Complete trail of administrative actions for compliance and accountability. Filter and paginate through the history below."
+      />
 
       {loading ? (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-          <Skeleton variant="rounded" height={400} sx={{ borderRadius: 2 }} />
-        </Box>
+        <Skeleton variant="rounded" height={420} sx={{ borderRadius: 3 }} />
       ) : auditLogs.length === 0 ? (
-        <Card sx={{ borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
-          <Box sx={{ p: 4, textAlign: "center" }}>
-            <AdminPanelSettings sx={{ fontSize: 48, color: "text.secondary", mb: 1.5 }} />
-            <Typography variant="h6" color="text.secondary">
-              No audit logs found
-            </Typography>
-          </Box>
-        </Card>
+        <EmptyState
+          icon={AdminPanelSettings}
+          title="No audit logs found"
+          description="Administrative actions will be recorded here as they occur."
+        />
       ) : (
-        <Card sx={{ borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
+        <AdminCard accent={theme.palette.primary.main}>
           <TableContainer>
             <Table size="small">
               <TableHead>
@@ -202,7 +195,7 @@ export default function AuditLogsPage() {
             onRowsPerPageChange={handleChangeRowsPerPage}
             sx={{ borderTop: `1px solid ${theme.palette.divider}` }}
           />
-        </Card>
+        </AdminCard>
       )}
     </Box>
   );

@@ -1,7 +1,6 @@
 import {
   Box,
   Typography,
-  Card,
   CardContent,
   Avatar,
   Chip,
@@ -42,6 +41,10 @@ import {
 import { toast } from "react-hot-toast"
 import { useEffect, useState, useCallback } from "react";
 
+import PageHeader from "../../components/ui/PageHeader";
+import FilterPanel from "../../components/ui/FilterPanel";
+import AdminCard from "../../components/ui/AdminCard";
+import EmptyState from "../../components/ui/EmptyState";
 import { adminService } from "../../services/adminService";
 import type { AdminAuthor, ViolationType } from "../../types/admin.types";
 import { VIOLATION_TYPE_OPTIONS } from "../../types/admin.types";
@@ -160,18 +163,14 @@ export default function UserManagementPage() {
 
   return (
     <Box>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-          User Management
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Manage user accounts, suspensions, and deletions
-        </Typography>
-      </Box>
+      <PageHeader
+        title="User Management"
+        subtitle={`${users.length} total users`}
+        description="Manage user accounts, review suspension status, and take action on policy violations."
+      />
 
-      <Card sx={{ mb: 2, borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
-        <CardContent sx={{ p: 2 }}>
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 2 }}>
+      <FilterPanel title="Search & Filter">
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 2 }}>
             <Tabs
               value={activeTab}
               onChange={(_e, newValue) => setActiveTab(newValue)}
@@ -201,43 +200,24 @@ export default function UserManagementPage() {
               sx={{ minWidth: 260 }}
             />
           </Box>
-        </CardContent>
-      </Card>
+      </FilterPanel>
 
       {loading ? (
-        <Grid container spacing={1.5}>
+        <Grid container spacing={2}>
           {Array.from({ length: 6 }).map((_, i) => (
             <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
-              <Skeleton variant="rounded" height={140} sx={{ borderRadius: 2 }} />
+              <Skeleton variant="rounded" height={160} sx={{ borderRadius: 3 }} />
             </Grid>
           ))}
         </Grid>
       ) : filteredUsers.length === 0 ? (
-        <Card sx={{ borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
-          <CardContent sx={{ p: 4, textAlign: "center" }}>
-            <Person sx={{ fontSize: 48, color: "text.secondary", mb: 1.5 }} />
-            <Typography variant="h6" color="text.secondary">
-              No users found
-            </Typography>
-          </CardContent>
-        </Card>
+        <EmptyState icon={Person} title="No users found" description="Try adjusting your search or filter tabs to find users." />
       ) : (
-        <Grid container spacing={1.5}>
+        <Grid container spacing={2}>
           {filteredUsers.map((user) => (
             <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={user.id}>
-              <Card
-                sx={{
-                  borderRadius: 2,
-                  border: `1px solid ${theme.palette.divider}`,
-                  bgcolor: "background.paper",
-                  transition: "border-color 0.15s ease",
-                  opacity: user.is_suspended ? 0.7 : 1,
-                  "&:hover": {
-                    borderColor: alpha("#2563eb", 0.3),
-                  },
-                }}
-              >
-                <CardContent sx={{ p: 2 }}>
+              <AdminCard dimmed={user.is_suspended} accent={user.is_suspended ? "#ef4444" : theme.palette.primary.main}>
+                <CardContent sx={{ p: 2.5, pt: 3 }}>
                   <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", mb: 1.5 }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                       <Avatar
@@ -306,7 +286,7 @@ export default function UserManagementPage() {
                     </Typography>
                   </Box>
                 </CardContent>
-              </Card>
+              </AdminCard>
             </Grid>
           ))}
         </Grid>

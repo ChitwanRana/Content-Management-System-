@@ -17,6 +17,7 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import PageHeader from "../../components/ui/PageHeader";
 import { useAuth } from "../../context/AuthContext";
 import { useThemeMode } from "../../context/ThemeContext";
 import { profileApi } from "../../api/profileApi";
@@ -55,23 +56,14 @@ export default function SettingsPage() {
   getAvatarUrl(user?.profile);
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 } }}>
+    <Box>
+      <PageHeader
+        title="Settings"
+        subtitle="Profile & preferences"
+        description="Update your display name and avatar, toggle appearance, or change your password via email OTP."
+      />
 
-      {/* HEADER */}
-      <Typography
-        variant="h4"
-        sx={{
-          fontWeight: 800,
-          mb: 4,
-          background: theme.customGradients.primary,
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-        }}
-      >
-        Settings
-      </Typography>
-
-      <Grid container spacing={4}>
+      <Grid container spacing={3}>
 
         {/* LEFT SIDE */}
         <Grid size={{ xs: 12, md: 6 }}>

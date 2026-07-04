@@ -13,6 +13,8 @@ import {
   Paper,
   Divider,
   useTheme,
+  Drawer,
+  IconButton,
 } from "@mui/material";
 import {
   Save,
@@ -20,11 +22,13 @@ import {
   Publish,
   Edit,
   Visibility,
+  Help,
 } from "@mui/icons-material";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import BuilderCanvas from "../../components/cms/builder/BuilderCanvas";
+import EditorTipsPanel from "../../components/cms/builder/EditorTipsPanel";
 import PreviewPanel from "../../components/cms/render/PreviewPanel";
 import { cmsService } from "../../services/cmsService";
 import type { Category, Tag, Section, Template } from "../../types/cms.types";
@@ -57,6 +61,7 @@ export default function PostEditorPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
   const [activeTab, setActiveTab] = useState(0);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
@@ -255,11 +260,23 @@ export default function PostEditorPage() {
             Post Editor
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {postId ? "Editing active draft" : "Create new post"}
-            {selectedTemplate && ` · ${selectedTemplate.name}`}
+            {postId ? "Editing draft" : "New post"}
           </Typography>
         </Box>
-        <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+        <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
+          {selectedTemplate && (
+            <IconButton
+              size="small"
+              onClick={() => setHelpOpen(true)}
+              sx={{
+                border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
+                borderRadius: 2,
+              }}
+              aria-label="Template info and tips"
+            >
+              <Help fontSize="small" />
+            </IconButton>
+          )}
           <Button
             variant="outlined"
             size="small"
@@ -288,7 +305,7 @@ export default function PostEditorPage() {
         </Box>
       </Paper>
 
-      <Card sx={{ borderRadius: 3, overflow: "hidden" }}>
+      <Card sx={{ borderRadius: 3, overflow: "hidden", maxWidth: 960, mx: "auto" }}>
         <Stack spacing={0} sx={{ width: "100%", minWidth: 0 }}>
           <Box sx={{ px: 3, pt: 2, borderBottom: 1, borderColor: "divider" }}>
             <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)}>
@@ -301,9 +318,10 @@ export default function PostEditorPage() {
             <TextField
               fullWidth
               label="Post Title"
+              placeholder="Give your post a compelling title…"
               value={title}
               slotProps={{ htmlInput: { maxLength: 200 } }}
-              helperText={`${title.length}/200 characters`}
+              helperText={`${title.length}/200 · min 5 characters to save`}
               onChange={(e) => setTitle(e.target.value)}
             />
 
@@ -350,35 +368,20 @@ export default function PostEditorPage() {
             <Divider />
 
             {activeTab === 0 && selectedTemplate && (
-              <Box
-                sx={{
-                  borderRadius: 3,
-                  border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
-                  p: { xs: 1.5, sm: 2, md: 3 },
-                  bgcolor: alpha(theme.palette.background.default, 0.5),
-                  width: "100%",
-                  minWidth: 0,
-                  overflow: "hidden",
-                }}
-              >
-                <BuilderCanvas
-                  sections={sections}
-                  template={selectedTemplate}
-                  postId={postId ?? null}
-                  onChange={setSections}
-                />
-              </Box>
+              <BuilderCanvas
+                sections={sections}
+                template={selectedTemplate}
+                postId={postId ?? null}
+                onChange={setSections}
+              />
             )}
 
             {activeTab === 1 && (
               <Box
                 sx={{
-                  borderRadius: 3,
-                  border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
-                  p: { xs: 1.5, sm: 2, md: 3 },
-                  bgcolor: alpha(theme.palette.background.default, 0.5),
-                  width: "100%",
-                  minWidth: 0,
+                  borderRadius: 2,
+                  border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+                  p: 2,
                   overflow: "auto",
                 }}
               >
@@ -388,6 +391,24 @@ export default function PostEditorPage() {
           </Stack>
         </Stack>
       </Card>
+
+      <Drawer
+        anchor="right"
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        PaperProps={{
+          sx: { width: { xs: "100%", sm: 360 }, p: 3 },
+        }}
+      >
+        {selectedTemplate && (
+          <EditorTipsPanel
+            template={selectedTemplate}
+            title={title}
+            sections={sections}
+            postId={postId ?? null}
+          />
+        )}
+      </Drawer>
     </Box>
   );
 }

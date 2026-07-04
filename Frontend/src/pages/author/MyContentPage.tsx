@@ -1,27 +1,13 @@
-import {
-  Box,
-  Card,
-  CardContent,
-  Typography,
-  Stack,
-  Button,
-  alpha,
-  Skeleton,
-  Grid,
-} from "@mui/material";
-import {
-  Article,
-  Delete,
-  Unpublished,
-} from "@mui/icons-material";
+import { Box, Button, Grid, Skeleton } from "@mui/material";
+import { Article } from "@mui/icons-material";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { cmsService } from "../../services/cmsService";
-import { getAvatarUrl } from "../../utils/avatar";
 import type { Post } from "../../types/cms.types";
 import PageHeader from "../../components/ui/PageHeader";
 import EmptyState from "../../components/ui/EmptyState";
+import ContentPostCard from "../../components/cms/feed/ContentPostCard";
 
 export default function MyContentPage() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -68,6 +54,7 @@ export default function MyContentPage() {
       <PageHeader
         title="My Content"
         subtitle={`${posts.length} published ${posts.length === 1 ? "post" : "posts"}`}
+        description="All your live articles in one place. Unpublish to move back to drafts, or delete permanently when you're done."
         action={
           <Button variant="contained" size="small" onClick={() => navigate("/app/workspace")}>
             Create Post
@@ -76,10 +63,10 @@ export default function MyContentPage() {
       />
 
       {loading ? (
-        <Grid container spacing={1.5}>
+        <Grid container spacing={2.5}>
           {Array.from({ length: 3 }).map((_, i) => (
-            <Grid size={{ xs: 12 }} key={i}>
-              <Skeleton variant="rounded" height={200} sx={{ borderRadius: 2 }} />
+            <Grid size={{ xs: 12, md: 6 }} key={i}>
+              <Skeleton variant="rounded" height={220} sx={{ borderRadius: 3 }} />
             </Grid>
           ))}
         </Grid>
@@ -92,130 +79,17 @@ export default function MyContentPage() {
           onAction={() => navigate("/app/workspace")}
         />
       ) : (
-        <Grid container spacing={1.5}>
-          {posts.map((post) => {
-            const authorAvatar = getAvatarUrl({
-              avatar_url: post.author_avatar_url,
-              avatar_id: post.author_avatar_id,
-            });
-            return (
-              <Grid size={{ xs: 12 }} key={post.id}>
-                <Card
-                  sx={{
-                    borderRadius: 3,
-                    transition: "all 0.25s ease",
-                    "&:hover": {
-                      transform: "translateY(-2px)",
-                      boxShadow: (t) => t.customShadows.cardHover,
-                      borderColor: (t) => alpha(t.palette.primary.main, 0.3),
-                    },
-                  }}
-                >
-                  <CardContent sx={{ p: 2 }}>
-                    {/* Header */}
-                    <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", mb: 1.5 }}>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                        <Box
-                          component="img"
-                          src={authorAvatar}
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = "none";
-                          }}
-                          sx={{
-                            width: 36,
-                            height: 36,
-                            borderRadius: "50%",
-                            objectFit: "cover",
-                            flexShrink: 0,
-                          }}
-                        />
-                        <Box>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                            {post.author_name ?? "Author"}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {new Date(post.updated_at).toLocaleDateString()}
-                          </Typography>
-                        </Box>
-                      </Box>
-
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-                        {post.is_deleted ? (
-                          <Typography variant="caption" sx={{ color: "warning.main", fontWeight: 500 }}>
-                            Removed
-                          </Typography>
-                        ) : (
-                          <Box sx={{ px: 1, py: 0.25, borderRadius: 1, bgcolor: alpha("#10b981", 0.1), color: "success.main" }}>
-                            <Typography variant="caption" sx={{ fontWeight: 600 }}>Published</Typography>
-                          </Box>
-                        )}
-                      </Box>
-                    </Box>
-
-                    {/* Title */}
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight: 600,
-                        mb: 1,
-                        fontSize: "1.05rem",
-                        display: "-webkit-box",
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden",
-                      }}
-                    >
-                      {post.title}
-                    </Typography>
-
-                    {/* Actions */}
-                    <Box
-                      sx={{
-                        display: "flex",
-                        justifyContent: "flex-end",
-                        gap: 0.75,
-                        mt: 1.5,
-                        pt: 1.5,
-                        borderTop: "1px solid",
-                        borderColor: "divider",
-                      }}
-                    >
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        color="inherit"
-                        startIcon={<Unpublished sx={{ fontSize: 16 }} />}
-                        onClick={() => handleUnpublish(post.id)}
-                        sx={{ fontSize: "0.75rem" }}
-                      >
-                        Move to Draft
-                      </Button>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        color="error"
-                        startIcon={<Delete sx={{ fontSize: 16 }} />}
-                        onClick={() => handleDelete(post.id)}
-                        sx={{ fontSize: "0.75rem" }}
-                      >
-                        Delete
-                      </Button>
-                      {!post.is_deleted && (
-                        <Button
-                          size="small"
-                          variant="text"
-                          onClick={() => navigate(`/app/posts/${post.id}`)}
-                          sx={{ fontSize: "0.75rem", fontWeight: 600 }}
-                        >
-                          View
-                        </Button>
-                      )}
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-            );
-          })}
+        <Grid container spacing={2.5}>
+          {posts.map((post) => (
+            <Grid size={{ xs: 12, md: 6 }} key={post.id}>
+              <ContentPostCard
+                variant="published"
+                post={post}
+                onUnpublish={handleUnpublish}
+                onDelete={handleDelete}
+              />
+            </Grid>
+          ))}
         </Grid>
       )}
     </Box>

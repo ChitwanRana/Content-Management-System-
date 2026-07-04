@@ -1,23 +1,21 @@
-import { Box, CssBaseline, useTheme, alpha, Tooltip, Typography } from "@mui/material";
+import { Box, CssBaseline, useTheme, alpha, Tooltip, Typography, Chip } from "@mui/material";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
-
 import {
   Dashboard,
   Article,
   Flag,
   History,
-  Menu as MenuIcon,
   ChevronLeft,
+  ChevronRight,
   Logout,
-  AdminPanelSettings,
   ManageAccounts,
   Category,
   Style,
   LightMode,
   DarkMode,
+  Shield,
 } from "@mui/icons-material";
-
 import { useAuth } from "../context/AuthContext";
 import { useThemeMode } from "../context/ThemeContext";
 import Logo from "../components/ui/Logo";
@@ -31,15 +29,123 @@ interface MenuItem {
   path: string;
 }
 
-const menuItems: MenuItem[] = [
+const overviewNav: MenuItem[] = [
   { label: "Dashboard", icon: Dashboard, path: "/admin/dashboard" },
+];
+
+const moderationNav: MenuItem[] = [
   { label: "Posts", icon: Article, path: "/admin/posts" },
   { label: "Reports", icon: Flag, path: "/admin/reports" },
   { label: "Audit Logs", icon: History, path: "/admin/audit-logs" },
+];
+
+const managementNav: MenuItem[] = [
   { label: "Templates", icon: Style, path: "/admin/templates" },
   { label: "Categories", icon: Category, path: "/admin/categories" },
   { label: "Users", icon: ManageAccounts, path: "/admin/users" },
 ];
+
+function NavSection({
+  title,
+  items,
+  sidebarOpen,
+  locationPath,
+  onNavigate,
+}: {
+  title: string;
+  items: MenuItem[];
+  sidebarOpen: boolean;
+  locationPath: string;
+  onNavigate: (path: string) => void;
+}) {
+  const theme = useTheme();
+
+  return (
+    <Box sx={{ mb: 1.5 }}>
+      {sidebarOpen && (
+        <Typography
+          variant="overline"
+          sx={{
+            display: "block",
+            px: 1.75,
+            mb: 1,
+            color: "text.disabled",
+            fontSize: "0.6875rem",
+            letterSpacing: 1,
+          }}
+        >
+          {title}
+        </Typography>
+      )}
+      {items.map((item) => {
+        const isActive = locationPath === item.path;
+        const Icon = item.icon;
+        const navBox = (
+          <Box
+            key={item.path}
+            onClick={() => onNavigate(item.path)}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: sidebarOpen ? 1.5 : 0,
+              justifyContent: sidebarOpen ? "flex-start" : "center",
+              px: sidebarOpen ? 1.75 : 0,
+              py: 1.1,
+              mb: 0.5,
+              borderRadius: 2,
+              cursor: "pointer",
+              position: "relative",
+              color: isActive ? theme.palette.primary.main : "text.secondary",
+              bgcolor: isActive ? alpha(theme.palette.primary.main, 0.1) : "transparent",
+              fontWeight: isActive ? 600 : 500,
+              border: isActive
+                ? `1px solid ${alpha(theme.palette.primary.main, 0.2)}`
+                : "1px solid transparent",
+              transition: "all 0.25s ease",
+              "&:hover": {
+                bgcolor: isActive
+                  ? alpha(theme.palette.primary.main, 0.14)
+                  : alpha(theme.palette.primary.main, 0.06),
+                color: isActive ? theme.palette.primary.main : "text.primary",
+                transform: sidebarOpen ? "translateX(2px)" : "none",
+              },
+              ...(isActive &&
+                sidebarOpen && {
+                  "&::before": {
+                    content: '""',
+                    position: "absolute",
+                    left: 0,
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    width: 3,
+                    height: "55%",
+                    borderRadius: "0 3px 3px 0",
+                    bgcolor: theme.palette.primary.main,
+                  },
+                }),
+            }}
+          >
+            <Icon sx={{ fontSize: 20, flexShrink: 0 }} />
+            {sidebarOpen && (
+              <Typography variant="body2" sx={{ fontWeight: "inherit", fontSize: "0.8125rem" }}>
+                {item.label}
+              </Typography>
+            )}
+          </Box>
+        );
+
+        if (!sidebarOpen) {
+          return (
+            <Tooltip key={item.path} title={item.label} placement="right" arrow>
+              {navBox}
+            </Tooltip>
+          );
+        }
+        return navBox;
+      })}
+    </Box>
+  );
+}
 
 export default function AdminLayout() {
   const theme = useTheme();
@@ -47,17 +153,10 @@ export default function AdminLayout() {
   const location = useLocation();
   const { user, logout } = useAuth();
   const { darkMode, toggleTheme } = useThemeMode();
-
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 1024) {
-        setSidebarOpen(false);
-      } else {
-        setSidebarOpen(true);
-      }
-    };
+    const handleResize = () => setSidebarOpen(window.innerWidth >= 1024);
     window.addEventListener("resize", handleResize);
     handleResize();
     return () => window.removeEventListener("resize", handleResize);
@@ -71,261 +170,187 @@ export default function AdminLayout() {
   return (
     <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "background.default" }}>
       <CssBaseline />
+
       {/* Sidebar */}
       <Box
         sx={{
           width: sidebarOpen ? DRAWER_WIDTH : DRAWER_WIDTH_COLLAPSED,
           flexShrink: 0,
-          bgcolor: alpha(theme.palette.background.paper, 0.85),
-          backdropFilter: "blur(12px)",
-          borderRight: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
-          display: "flex",
-          flexDirection: "column",
-          height: "100vh",
           position: "fixed",
           left: 0,
           top: 0,
-          transition: theme.transitions.create("width", {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.shorter,
-          }),
+          height: "100vh",
           zIndex: 1200,
+          transition: theme.transitions.create("width", { duration: 250 }),
         }}
       >
-        {/* Header */}
         <Box
           sx={{
-            p: 2,
+            width: sidebarOpen ? DRAWER_WIDTH : DRAWER_WIDTH_COLLAPSED,
+            height: "100vh",
             display: "flex",
-            alignItems: "center",
-            justifyContent: sidebarOpen ? "space-between" : "center",
-            minHeight: 64,
-            borderBottom: `1px solid ${theme.palette.divider}`,
+            flexDirection: "column",
+            bgcolor: alpha(theme.palette.background.paper, 0.88),
+            backdropFilter: "blur(16px)",
+            borderRight: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
+            overflow: "hidden",
           }}
         >
-          {sidebarOpen && (
-            <Box sx={{ display: "flex", alignItems: "center" }}>
-              <Logo size={26} showText={false} />
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, ml: 1.25, color: "text.primary" }}>
-                Admin
-              </Typography>
-            </Box>
-          )}
+          {/* Header */}
           <Box
-            onClick={() => setSidebarOpen(!sidebarOpen)}
             sx={{
+              height: 64,
+              px: sidebarOpen ? 2 : 0,
               display: "flex",
               alignItems: "center",
-              justifyContent: "center",
-              width: 28,
-              height: 28,
-              borderRadius: 1,
-              cursor: "pointer",
-              color: "text.secondary",
-              transition: "all 0.15s ease",
-              "&:hover": {
-                color: "text.primary",
-                bgcolor: alpha("#2563eb", 0.08),
-              },
+              justifyContent: sidebarOpen ? "space-between" : "center",
+              borderBottom: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
             }}
           >
-            {sidebarOpen ? <ChevronLeft fontSize="small" /> : <MenuIcon fontSize="small" />}
-          </Box>
-        </Box>
-
-        {/* Navigation */}
-        <Box
-          sx={{
-            flex: 1,
-            overflowY: "auto",
-            overflowX: "hidden",
-            px: 1.5,
-            py: 1,
-            "&::-webkit-scrollbar": {
-              width: 4,
-            },
-            "&::-webkit-scrollbar-track": {
-              background: "transparent",
-            },
-            "&::-webkit-scrollbar-thumb": {
-              borderRadius: 2,
-              bgcolor: alpha("#2563eb", 0.2),
-            },
-          }}
-        >
-          {menuItems.map((item) => {
-            const isActive = location.pathname === item.path;
-            const Icon = item.icon;
-            return (
-              <Tooltip
-                key={item.path}
-                title={!sidebarOpen ? item.label : ""}
-                placement="right"
-                arrow
-                disableHoverListener={sidebarOpen}
-              >
-                <Box
-                  onClick={() => navigate(item.path)}
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: sidebarOpen ? 1.5 : 0,
-                    justifyContent: sidebarOpen ? "flex-start" : "center",
-                    px: sidebarOpen ? 1.5 : 0,
-                    py: 1,
-                    mb: 0.25,
-                    borderRadius: 2,
-                    cursor: "pointer",
-                    transition: "all 0.25s ease",
-                    color: isActive ? theme.palette.primary.main : "text.secondary",
-                    bgcolor: isActive ? alpha(theme.palette.primary.main, 0.1) : "transparent",
-                    fontWeight: isActive ? 600 : 500,
-                    border: isActive
-                      ? `1px solid ${alpha(theme.palette.primary.main, 0.2)}`
-                      : "1px solid transparent",
-                    "&:hover": {
-                      bgcolor: isActive
-                        ? alpha(theme.palette.primary.main, 0.14)
-                        : alpha(theme.palette.primary.main, 0.06),
-                      color: isActive ? theme.palette.primary.main : "text.primary",
-                      transform: sidebarOpen ? "translateX(2px)" : "none",
-                    },
-                  }}
-                >
-                  <Icon sx={{ fontSize: 20, flexShrink: 0 }} />
-                  {sidebarOpen && (
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontWeight: "inherit",
-                        whiteSpace: "nowrap",
-                        fontSize: "0.875rem",
-                      }}
-                    >
-                      {item.label}
-                    </Typography>
-                  )}
+            {sidebarOpen && (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <Logo size={26} showText={false} />
+                <Box>
+                  <Typography variant="subtitle2" fontWeight={800} lineHeight={1.2}>
+                    CMS Admin
+                  </Typography>
+                  <Chip
+                    label="Admin"
+                    size="small"
+                    icon={<Shield sx={{ fontSize: "12px !important" }} />}
+                    sx={{
+                      height: 18,
+                      fontSize: "0.6rem",
+                      fontWeight: 700,
+                      mt: 0.25,
+                      bgcolor: alpha(theme.palette.primary.main, 0.12),
+                      color: "primary.main",
+                    }}
+                  />
                 </Box>
-              </Tooltip>
-            );
-          })}
-        </Box>
-
-        {/* Bottom Section */}
-        <Box
-          sx={{
-            p: 1.5,
-            borderTop: `1px solid ${theme.palette.divider}`,
-          }}
-        >
-          {/* Theme Toggle */}
-          <Tooltip title={!sidebarOpen ? (darkMode ? "Light Mode" : "Dark Mode") : ""} placement="right" arrow>
+              </Box>
+            )}
             <Box
-              onClick={toggleTheme}
+              onClick={() => setSidebarOpen(!sidebarOpen)}
               sx={{
+                width: 32,
+                height: 32,
+                borderRadius: 2,
                 display: "flex",
                 alignItems: "center",
-                justifyContent: sidebarOpen ? "flex-start" : "center",
-                gap: sidebarOpen ? 1.5 : 0,
-                px: sidebarOpen ? 1.5 : 0,
-                py: 1,
-                borderRadius: 1.5,
+                justifyContent: "center",
                 cursor: "pointer",
                 color: "text.secondary",
-                transition: "all 0.15s ease",
+                border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+                transition: "all 0.2s ease",
                 "&:hover": {
-                  bgcolor: alpha("#0f172a", 0.04),
-                  color: "text.primary",
+                  bgcolor: alpha(theme.palette.primary.main, 0.1),
+                  color: "primary.main",
                 },
               }}
             >
-              {darkMode ? <LightMode sx={{ fontSize: 20 }} /> : <DarkMode sx={{ fontSize: 20 }} />}
-              {sidebarOpen && (
-                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: "0.875rem" }}>
-                  {darkMode ? "Light Mode" : "Dark Mode"}
-                </Typography>
-              )}
+              {sidebarOpen ? <ChevronLeft sx={{ fontSize: 18 }} /> : <ChevronRight sx={{ fontSize: 18 }} />}
             </Box>
-          </Tooltip>
+          </Box>
 
-          {/* Logout */}
-          <Tooltip title={!sidebarOpen ? "Sign Out" : ""} placement="right" arrow>
+          {/* Nav */}
+          <Box sx={{ flex: 1, overflowY: "auto", py: 2, px: sidebarOpen ? 1.5 : 1 }}>
+            <NavSection
+              title="Overview"
+              items={overviewNav}
+              sidebarOpen={sidebarOpen}
+              locationPath={location.pathname}
+              onNavigate={navigate}
+            />
+            <NavSection
+              title="Moderation"
+              items={moderationNav}
+              sidebarOpen={sidebarOpen}
+              locationPath={location.pathname}
+              onNavigate={navigate}
+            />
+            <NavSection
+              title="Management"
+              items={managementNav}
+              sidebarOpen={sidebarOpen}
+              locationPath={location.pathname}
+              onNavigate={navigate}
+            />
+          </Box>
+
+          {/* Footer */}
+          <Box sx={{ p: 1.5, borderTop: `1px solid ${alpha(theme.palette.divider, 0.5)}` }}>
+            <Tooltip title={!sidebarOpen ? (darkMode ? "Light Mode" : "Dark Mode") : ""} placement="right">
+              <Box
+                onClick={toggleTheme}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: sidebarOpen ? "flex-start" : "center",
+                  gap: sidebarOpen ? 1.5 : 0,
+                  px: sidebarOpen ? 1.5 : 0,
+                  py: 1,
+                  borderRadius: 2,
+                  cursor: "pointer",
+                  color: "text.secondary",
+                  mb: 0.5,
+                  "&:hover": { bgcolor: alpha(theme.palette.primary.main, 0.06), color: "text.primary" },
+                }}
+              >
+                {darkMode ? <LightMode sx={{ fontSize: 20 }} /> : <DarkMode sx={{ fontSize: 20 }} />}
+                {sidebarOpen && (
+                  <Typography variant="body2" fontWeight={500} fontSize="0.8125rem">
+                    {darkMode ? "Light Mode" : "Dark Mode"}
+                  </Typography>
+                )}
+              </Box>
+            </Tooltip>
+
+            <Tooltip title={!sidebarOpen ? "Sign Out" : ""} placement="right">
+              <Box
+                onClick={handleLogout}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: sidebarOpen ? "flex-start" : "center",
+                  gap: sidebarOpen ? 1.5 : 0,
+                  px: sidebarOpen ? 1.5 : 0,
+                  py: 1,
+                  borderRadius: 2,
+                  cursor: "pointer",
+                  color: "text.secondary",
+                  mb: 1,
+                  "&:hover": { bgcolor: alpha(theme.palette.error.main, 0.08), color: "error.main" },
+                }}
+              >
+                <Logout sx={{ fontSize: 20 }} />
+                {sidebarOpen && (
+                  <Typography variant="body2" fontWeight={500} fontSize="0.8125rem">
+                    Sign Out
+                  </Typography>
+                )}
+              </Box>
+            </Tooltip>
+
             <Box
-              onClick={handleLogout}
               sx={{
                 display: "flex",
                 alignItems: "center",
-                justifyContent: sidebarOpen ? "flex-start" : "center",
-                gap: sidebarOpen ? 1.5 : 0,
-                px: sidebarOpen ? 1.5 : 0,
-                py: 1,
-                borderRadius: 1.5,
-                cursor: "pointer",
-                color: "text.secondary",
-                transition: "all 0.15s ease",
-                "&:hover": {
-                  bgcolor: alpha("#ef4444", 0.08),
-                  color: "error.main",
-                },
-              }}
-            >
-              <Logout sx={{ fontSize: 20 }} />
-              {sidebarOpen && (
-                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: "0.875rem" }}>
-                  Sign Out
-                </Typography>
-              )}
-            </Box>
-          </Tooltip>
-
-          {/* User Profile */}
-          <Tooltip
-            title={
-              !sidebarOpen
-                ? ""
-                : (
-                  <Box sx={{ px: 0.5 }}>
-                    <Typography variant="caption" sx={{ fontWeight: 600, display: "block" }}>
-                      {user?.profile?.name || "Admin User"}
-                    </Typography>
-                    <Typography variant="caption" sx={{ opacity: 0.7, display: "block" }}>
-                      {user?.email}
-                    </Typography>
-                    <Typography variant="caption" sx={{ opacity: 0.7 }}>
-                      Role: {user?.role || "admin"}
-                    </Typography>
-                  </Box>
-                )
-            }
-            placement="right"
-            arrow
-            disableHoverListener={!sidebarOpen}
-          >
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
                 gap: sidebarOpen ? 1.5 : 0,
                 justifyContent: sidebarOpen ? "flex-start" : "center",
                 px: sidebarOpen ? 1.5 : 0,
-                py: 1,
-                mt: 1,
-                borderRadius: 1.5,
-                bgcolor: alpha("#2563eb", 0.06),
-                border: `1px solid ${alpha("#2563eb", 0.12)}`,
-                transition: "all 0.15s ease",
-                cursor: "pointer",
-                "&:hover": {
-                  bgcolor: alpha("#2563eb", 0.1),
-                },
+                py: 1.25,
+                borderRadius: 2,
+                bgcolor: alpha(theme.palette.primary.main, 0.06),
+                border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}`,
               }}
             >
               <Box
                 sx={{
-                  width: 28,
-                  height: 28,
+                  width: 30,
+                  height: 30,
                   borderRadius: "50%",
-                  bgcolor: theme.palette.primary.main,
+                  background: theme.customGradients.primary,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -335,59 +360,36 @@ export default function AdminLayout() {
                   flexShrink: 0,
                 }}
               >
-                {user?.profile?.name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || "A"}
+                {user?.profile?.name?.charAt(0)?.toUpperCase() || "A"}
               </Box>
               {sidebarOpen && (
-                <Box sx={{ minWidth: 0, flex: 1, overflow: "hidden" }}>
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: "0.8125rem",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {user?.profile?.name || "Admin User"}
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="body2" fontWeight={700} fontSize="0.8125rem" noWrap>
+                    {user?.profile?.name || "Admin"}
                   </Typography>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontSize: "0.6875rem",
-                      color: "text.secondary",
-                      textTransform: "capitalize",
-                      display: "block",
-                    }}
-                  >
+                  <Typography variant="caption" color="text.secondary" textTransform="capitalize">
                     {user?.role || "admin"}
                   </Typography>
                 </Box>
               )}
             </Box>
-          </Tooltip>
+          </Box>
         </Box>
       </Box>
 
-      {/* Main Content */}
+      {/* Main */}
       <Box
         component="main"
         sx={{
           flexGrow: 1,
           ml: sidebarOpen ? `${DRAWER_WIDTH}px` : `${DRAWER_WIDTH_COLLAPSED}px`,
-          transition: theme.transitions.create("margin-left", {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.shorter,
-          }),
+          transition: theme.transitions.create("margin-left", { duration: 250 }),
           minHeight: "100vh",
-          display: "flex",
-          flexDirection: "column",
         }}
       >
         <Box
           sx={{
-            flex: 1,
-            p: { xs: 2, sm: 3 },
+            p: { xs: 2, sm: 3, md: 4 },
             maxWidth: 1400,
             mx: "auto",
             width: "100%",

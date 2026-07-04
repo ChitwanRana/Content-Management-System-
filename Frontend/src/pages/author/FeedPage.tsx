@@ -5,8 +5,6 @@ import {
   CircularProgress,
   TextField,
   MenuItem,
-  Paper,
-  alpha,
   Skeleton,
   InputAdornment,
 } from "@mui/material";
@@ -16,6 +14,8 @@ import {
   Public,
 } from "@mui/icons-material";
 import PageHeader from "../../components/ui/PageHeader";
+import PageIntro from "../../components/ui/PageIntro";
+import FilterPanel from "../../components/ui/FilterPanel";
 import EmptyState from "../../components/ui/EmptyState";
 import { useEffect, useState, useCallback } from "react";
 import toast from "react-hot-toast";
@@ -79,19 +79,19 @@ export default function FeedPage() {
   );
 
   return (
-    <Box sx={{ maxWidth: 800, mx: "auto" }}>
+    <Box sx={{ maxWidth: 860, mx: "auto" }}>
       <PageHeader
         title="Global Feed"
-        subtitle="Discover published content from the community"
+        subtitle="Community published posts"
+        description="Explore what other authors have published. Search by title, sort by popularity, and engage with comments and likes."
       />
 
-      <Paper
-        sx={{
-          p: 3,
-          mb: 3,
-          borderRadius: 3,
-        }}
-      >
+      <PageIntro icon={<Public sx={{ fontSize: 22 }} />}>
+        The feed shows all published posts from the community. Like and comment on posts you enjoy,
+        or use Discover to filter by category and tags.
+      </PageIntro>
+
+      <FilterPanel title="Search & Sort" icon={<Search sx={{ fontSize: 18, color: "primary.main" }} />}>
         <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
           <TextField
             fullWidth
@@ -132,16 +132,16 @@ export default function FeedPage() {
             <MenuItem value="popular">Popular</MenuItem>
           </TextField>
         </Box>
-      </Paper>
+      </FilterPanel>
 
       {loading ? (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} variant="rounded" height={200} sx={{ borderRadius: 2 }} />
+            <Skeleton key={i} variant="rounded" height={240} sx={{ borderRadius: 3 }} />
           ))}
         </Box>
       ) : (
-        <Stack spacing={2}>
+        <Stack spacing={2.5}>
           {filteredPosts.map((post) => (
             <PostCardItem key={post.id} post={post} />
           ))}

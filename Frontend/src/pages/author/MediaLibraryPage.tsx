@@ -169,23 +169,27 @@ import {
   Card,
   CardMedia,
   Box,
-  Typography,
   alpha,
   Skeleton,
   IconButton,
   Tooltip,
+  useTheme,
 } from "@mui/material";
 import {
   PermMedia,
   Image,
   PlayArrow,
-  DeleteOutlined, // 🚀 Imported delete icon
+  DeleteOutlined,
 } from "@mui/icons-material";
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { mediaService } from "../../services/mediaService";
-import toast from "react-hot-toast"; // Added for clear transactional feedback
+import PageHeader from "../../components/ui/PageHeader";
+import PageIntro from "../../components/ui/PageIntro";
+import EmptyState from "../../components/ui/EmptyState";
 
 export default function MediaLibraryPage() {
+  const theme = useTheme();
   const [media, setMedia] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -224,14 +228,16 @@ export default function MediaLibraryPage() {
 
   return (
     <Box>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-          Media Library
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {media.length} {media.length === 1 ? "item" : "items"} in your library
-        </Typography>
-      </Box>
+      <PageHeader
+        title="Media Library"
+        subtitle={`${media.length} ${media.length === 1 ? "asset" : "assets"}`}
+        description="All images and videos uploaded through the post editor live here. Hover a card to delete assets you no longer need."
+      />
+
+      <PageIntro icon={<PermMedia sx={{ fontSize: 20 }} />}>
+        Upload media directly inside a post using image or video blocks. Files are stored
+        securely in cloud storage and can be reused across multiple articles.
+      </PageIntro>
 
       {loading ? (
         <Grid container spacing={1.5}>
@@ -242,17 +248,13 @@ export default function MediaLibraryPage() {
           ))}
         </Grid>
       ) : media.length === 0 ? (
-        <Card sx={{ borderRadius: 2 }}>
-          <CardMedia sx={{ p: 6, textAlign: "center" }}>
-            <PermMedia sx={{ fontSize: 48, color: "text.secondary", mb: 1.5 }} />
-            <Typography variant="h6" color="text.secondary" sx={{ mb: 0.5 }}>
-              No media yet
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Upload images or videos in the post editor
-            </Typography>
-          </CardMedia>
-        </Card>
+        <EmptyState
+          icon={PermMedia}
+          title="No media yet"
+          description="Upload images or videos while editing a post — they'll appear here automatically."
+          actionLabel="Open Workspace"
+          onAction={() => window.location.assign("/app/workspace")}
+        />
       ) : (
         <Grid container spacing={1.5}>
           {media.map((item) => (
@@ -274,7 +276,7 @@ export default function MediaLibraryPage() {
                     transition: "all 0.2s ease",
                   },
                   "&:hover": {
-                    borderColor: alpha("#2563eb", 0.3),
+                    borderColor: alpha(theme.palette.primary.main, 0.3),
                     boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
                     "& .delete-btn": {
                       opacity: 1, // 🚀 Shows cleanly on parent card mouse hover

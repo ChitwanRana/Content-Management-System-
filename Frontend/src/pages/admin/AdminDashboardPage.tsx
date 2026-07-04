@@ -23,6 +23,8 @@ import { adminService } from "../../services/adminService";
 import type { DashboardStats } from "../../types/admin.types";
 import PageHeader from "../../components/ui/PageHeader";
 import StatCard from "../../components/ui/StatCard";
+import PageIntro from "../../components/ui/PageIntro";
+import { Shield } from "@mui/icons-material";
 import { colors } from "../../theme/tokens";
 
 export default function AdminDashboardPage() {
@@ -51,7 +53,7 @@ export default function AdminDashboardPage() {
       title: "Total Users",
       value: stats?.totalAuthors || 0,
       icon: People,
-      accent: colors.dark.accent.indigo,
+      accent: colors.dark.accent.teal,
       path: "/admin/users",
     },
     {
@@ -88,8 +90,14 @@ export default function AdminDashboardPage() {
     <Box>
       <PageHeader
         title="Dashboard"
-        subtitle="Overview of your content management system"
+        subtitle="System overview"
+        description="Monitor platform health at a glance. Jump to any section using the stat cards or quick actions below."
       />
+
+      <PageIntro icon={<Shield sx={{ fontSize: 22 }} />}>
+        Use the dashboard to monitor platform health. Stat cards link directly to each section —
+        review pending reports first if the count is non-zero.
+      </PageIntro>
 
       <Grid container spacing={2.5} sx={{ mb: 4 }}>
         {statCards.map((stat) => (

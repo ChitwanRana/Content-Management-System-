@@ -1,6 +1,5 @@
 import {
   Box,
-  Paper,
   Typography,
   TextField,
   Autocomplete,
@@ -20,6 +19,10 @@ import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { cmsService } from "../../services/cmsService";
 import PostCardItem from "../../components/cms/feed/PostCardItem";
+import PageHeader from "../../components/ui/PageHeader";
+import PageIntro from "../../components/ui/PageIntro";
+import FilterPanel from "../../components/ui/FilterPanel";
+import EmptyState from "../../components/ui/EmptyState";
 import type { Category, Post, Tag } from "../../types/cms.types";
 
 export default function CategoriesPage() {
@@ -83,24 +86,20 @@ export default function CategoriesPage() {
 
   return (
     <Box>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-          Discover Content
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Explore published posts by category and tags
-        </Typography>
-      </Box>
+      <PageHeader
+        title="Discover Content"
+        subtitle="Browse by category and tags"
+        description="Filter the community feed to find posts that match your interests. Combine categories and tags to narrow results."
+      />
 
-      <Paper
-        sx={{
-          p: 3,
-          mb: 3,
-          borderRadius: 2,
-          border: "1px solid",
-          borderColor: "divider",
-          transition: "box-shadow 0.2s ease",
-        }}
+      <PageIntro icon={<Explore sx={{ fontSize: 20 }} />}>
+        Categories and tags are assigned by authors when publishing. Use the filters below
+        to explore content organized around topics you care about.
+      </PageIntro>
+
+      <FilterPanel
+        title="Browse & Filter"
+        icon={<Search sx={{ fontSize: 18, color: "primary.main" }} />}
       >
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <TextField
@@ -212,33 +211,20 @@ export default function CategoriesPage() {
             />
           </Box>
         </Box>
-      </Paper>
+      </FilterPanel>
 
       {loading ? (
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" }, gap: 2 }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(3, 1fr)" }, gap: 2.5 }}>
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} variant="rounded" height={280} sx={{ borderRadius: 2 }} />
+            <Skeleton key={i} variant="rounded" height={300} sx={{ borderRadius: 3 }} />
           ))}
         </Box>
       ) : filteredPosts.length === 0 ? (
-        <Paper
-          sx={{
-            p: 8,
-            textAlign: "center",
-            borderRadius: 2,
-            border: "1px solid",
-            borderColor: "divider",
-            bgcolor: alpha(theme.palette.background.default, 0.5),
-          }}
-        >
-          <Explore sx={{ fontSize: 64, color: "text.secondary", mb: 2, opacity: 0.5 }} />
-          <Typography variant="h6" color="text.secondary" sx={{ mb: 1 }}>
-            No posts found
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Try adjusting your search or filters to find what you're looking for
-          </Typography>
-        </Paper>
+        <EmptyState
+          icon={Explore}
+          title="No posts found"
+          description="Try adjusting your search or filters to find content that matches your interests."
+        />
       ) : (
         <Box
           sx={{
@@ -246,10 +232,10 @@ export default function CategoriesPage() {
             gridTemplateColumns: {
               xs: "1fr",
               sm: "repeat(2, 1fr)",
-              md: "repeat(3, 1fr)",
+              lg: "repeat(3, 1fr)",
             },
             gridAutoRows: "1fr",
-            gap: 2,
+            gap: 2.5,
           }}
         >
           {filteredPosts.map((post) => (

@@ -2,9 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import {
   Box,
   Typography,
-  Card,
   CardContent,
-  Avatar,
   Chip,
   IconButton,
   useTheme,
@@ -25,7 +23,6 @@ import {
   Skeleton,
   Divider,
   Grid,
-  Paper,
 } from "@mui/material";
 import {
   Article,
@@ -40,6 +37,10 @@ import {
   Category,
   FilterList,
 } from "@mui/icons-material";
+import PageHeader from "../../components/ui/PageHeader";
+import FilterPanel from "../../components/ui/FilterPanel";
+import AdminCard from "../../components/ui/AdminCard";
+import EmptyState from "../../components/ui/EmptyState";
 import { adminService } from "../../services/adminService";
 import type { AdminPost, ViolationType } from "../../types/admin.types";
 import { VIOLATION_TYPE_OPTIONS } from "../../types/admin.types";
@@ -150,22 +151,13 @@ export default function PostsPage() {
 
   return (
     <Box>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-          Posts Moderation
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Review and moderate all posts in the system
-        </Typography>
-      </Box>
+      <PageHeader
+        title="Posts Moderation"
+        subtitle={`${posts.length} posts`}
+        description="Review and moderate all posts in the system. Filter by status or deletion state, then take action on individual posts."
+      />
 
-      <Paper sx={{ p: 2, mb: 2, borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}>
-          <FilterList sx={{ fontSize: 18, color: "primary.main" }} />
-          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-            Filters
-          </Typography>
-        </Box>
+      <FilterPanel title="Filters" icon={<FilterList sx={{ fontSize: 18, color: "primary.main" }} />}>
         <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
           <FormControl size="small" sx={{ minWidth: 140 }}>
             <InputLabel>Status</InputLabel>
@@ -192,40 +184,25 @@ export default function PostsPage() {
             </Select>
           </FormControl>
         </Box>
-      </Paper>
+      </FilterPanel>
 
       {loading ? (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} variant="rounded" height={100} sx={{ borderRadius: 2 }} />
+            <Skeleton key={i} variant="rounded" height={120} sx={{ borderRadius: 3 }} />
           ))}
         </Box>
       ) : posts.length === 0 ? (
-        <Card sx={{ borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
-          <CardContent sx={{ p: 4, textAlign: "center" }}>
-            <Article sx={{ fontSize: 48, color: "text.secondary", mb: 1.5 }} />
-            <Typography variant="h6" color="text.secondary">
-              No posts found
-            </Typography>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={Article}
+          title="No posts found"
+          description="No posts match your current filters. Try adjusting the status or deletion filters above."
+        />
       ) : (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {posts.map((post) => (
-            <Card
-              key={post.id}
-              sx={{
-                borderRadius: 2,
-                border: `1px solid ${theme.palette.divider}`,
-                bgcolor: "background.paper",
-                transition: "border-color 0.15s ease",
-                opacity: post.is_deleted ? 0.7 : 1,
-                "&:hover": {
-                  borderColor: alpha("#2563eb", 0.3),
-                },
-              }}
-            >
-              <CardContent sx={{ p: 2 }}>
+            <AdminCard key={post.id} dimmed={post.is_deleted} accent={post.is_deleted ? "#ef4444" : theme.palette.primary.main}>
+              <CardContent sx={{ p: 2.5, pt: 3 }}>
                 <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
                   <Box
                     sx={{
@@ -308,7 +285,7 @@ export default function PostsPage() {
                   </Box>
                 </Box>
               </CardContent>
-            </Card>
+            </AdminCard>
           ))}
         </Box>
       )}

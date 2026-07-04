@@ -57,19 +57,19 @@ const sharedTypography = {
 
 function buildComponentOverrides(mode: "light" | "dark") {
   const isDark = mode === "dark";
-  const primary = isDark ? colors.dark.accent.indigo : "#6366F1";
+  const primary = isDark ? colors.dark.accent.teal : "#0D9488";
   const borderColor = isDark ? colors.dark.border.default : colors.light.border.default;
-  const inputBg = isDark ? alpha(colors.dark.card.default, 0.6) : alpha(colors.light.bg.subtle, 0.8);
-  const rowHover = isDark ? alpha("#6366F1", 0.06) : alpha("#6366F1", 0.04);
-  const rowAlt = isDark ? alpha("#FFFFFF", 0.02) : alpha("#6366F1", 0.02);
+  const inputBg = isDark ? alpha(colors.dark.card.default, 0.5) : alpha(colors.light.bg.subtle, 0.7);
+  const rowHover = isDark ? alpha("#2DD4BF", 0.05) : alpha("#0D9488", 0.04);
+  const rowAlt = isDark ? alpha("#FFFFFF", 0.015) : alpha("#0D9488", 0.02);
 
   return {
     MuiCssBaseline: {
       styleOverrides: {
         body: {
           scrollbarColor: isDark
-            ? "rgba(99,102,241,0.3) transparent"
-            : "rgba(99,102,241,0.2) transparent",
+            ? "rgba(45,212,191,0.25) transparent"
+            : "rgba(13,148,136,0.2) transparent",
         },
       },
     },
@@ -88,10 +88,10 @@ function buildComponentOverrides(mode: "light" | "dark") {
         contained: {
           background: gradients.primary,
           backgroundSize: "200% 200%",
-          boxShadow: isDark ? shadows.glow : "0 2px 8px rgba(99,102,241,0.25)",
+          boxShadow: isDark ? shadows.glow : "0 2px 12px rgba(13,148,136,0.2)",
           "&:hover": {
             backgroundPosition: "100% 50%",
-            boxShadow: isDark ? "0 4px 20px rgba(99,102,241,0.35)" : "0 4px 16px rgba(99,102,241,0.3)",
+            boxShadow: isDark ? "0 4px 24px rgba(45,212,191,0.25)" : "0 4px 20px rgba(13,148,136,0.25)",
             transform: "translateY(-1px)",
           },
         },
@@ -440,14 +440,14 @@ function createAppTheme(mode: "light" | "dark") {
     ? {
         mode: "dark" as const,
         primary: {
-          main: colors.dark.accent.indigo,
-          light: "#818CF8",
-          dark: "#4F46E5",
-          contrastText: "#FFFFFF",
+          main: colors.dark.accent.teal,
+          light: "#5EEAD4",
+          dark: "#14B8A6",
+          contrastText: "#0A0A0F",
         },
         secondary: {
           main: colors.dark.accent.violet,
-          light: "#A78BFA",
+          light: "#C4B5FD",
           dark: "#7C3AED",
         },
         background: {
@@ -472,15 +472,15 @@ function createAppTheme(mode: "light" | "dark") {
     : {
         mode: "light" as const,
         primary: {
-          main: "#6366F1",
-          light: "#818CF8",
-          dark: "#4F46E5",
+          main: "#0D9488",
+          light: "#14B8A6",
+          dark: "#0F766E",
           contrastText: "#FFFFFF",
         },
         secondary: {
-          main: "#8B5CF6",
+          main: "#7C3AED",
           light: "#A78BFA",
-          dark: "#7C3AED",
+          dark: "#6D28D9",
         },
         background: {
           default: colors.light.bg.default,

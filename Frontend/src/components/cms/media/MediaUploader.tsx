@@ -1,4 +1,5 @@
-import { Box, Button, Alert, CircularProgress } from "@mui/material";
+import { Button, CircularProgress } from "@mui/material";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { mediaService } from "../../../services/mediaService";
@@ -8,6 +9,9 @@ interface Props {
   mediaId?: string;
   accept: string;
   onUploaded: (media: { media_id: string; url: string }) => void;
+  variant?: "contained" | "outlined" | "text";
+  size?: "small" | "medium" | "large";
+  startIcon?: ReactNode;
 }
 
 export default function MediaUploader({
@@ -15,25 +19,23 @@ export default function MediaUploader({
   mediaId,
   accept,
   onUploaded,
+  variant = "contained",
+  size = "medium",
+  startIcon,
 }: Props) {
   const [uploading, setUploading] = useState(false);
 
   const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-
-    if (!file) {
-      return;
-    }
+    if (!file) return;
 
     if (!postId) {
       toast.error("Save draft first");
-
       return;
     }
 
     try {
       setUploading(true);
-
       const response = mediaId
         ? await mediaService.updateMedia(mediaId, file)
         : await mediaService.uploadMedia(postId, file);
@@ -52,23 +54,22 @@ export default function MediaUploader({
   };
 
   return (
-    <Box>
-
-      <Button
-        component="label"
-        variant="contained"
-        disabled={!postId || uploading}
-      >
-        {uploading ? (
-          <CircularProgress size={20} />
-        ) : mediaId ? (
-          "Replace Media"
-        ) : (
-          "Upload Media"
-        )}
-
-        <input hidden type="file" accept={accept} onChange={handleUpload} />
-      </Button>
-    </Box>
+    <Button
+      component="label"
+      variant={variant}
+      size={size}
+      startIcon={uploading ? undefined : startIcon}
+      disabled={!postId || uploading}
+      sx={{ borderRadius: 2 }}
+    >
+      {uploading ? (
+        <CircularProgress size={18} color="inherit" />
+      ) : mediaId ? (
+        "Replace"
+      ) : (
+        "Upload"
+      )}
+      <input hidden type="file" accept={accept} onChange={handleUpload} />
+    </Button>
   );
 }

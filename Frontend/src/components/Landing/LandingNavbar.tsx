@@ -21,7 +21,6 @@ import ThemeToggle from "../../theme/ThemeToggle";
 const navLinks = [
   { label: "Features", href: "#features" },
   { label: "Workflow", href: "#workflow" },
-  { label: "Pricing", href: "#pricing" },
   { label: "FAQ", href: "#faq" },
 ];
 

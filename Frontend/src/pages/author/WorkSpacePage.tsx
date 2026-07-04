@@ -9,16 +9,11 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Add,
-  Article,
-  Drafts,
-  AutoAwesome,
-  ArrowForward,
-} from "@mui/icons-material";
+import { Add, Article, Drafts, ArrowForward } from "@mui/icons-material";
 import TemplateSelectionDialog from "../../components/cms/template/TemplateSelectionDialog";
 import type { Template } from "../../types/cms.types";
 import PageHeader from "../../components/ui/PageHeader";
+import PageIntro from "../../components/ui/PageIntro";
 
 export default function WorkspacePage() {
   const navigate = useNavigate();
@@ -34,17 +29,15 @@ export default function WorkspacePage() {
   const quickLinks = [
     {
       label: "My Content",
-      desc: "View all published posts",
+      desc: "Browse everything you've published and track performance.",
       path: "/app/my-content",
       icon: Article,
-      color: theme.palette.primary.main,
     },
     {
       label: "My Drafts",
-      desc: "Continue editing drafts",
+      desc: "Pick up where you left off with saved drafts.",
       path: "/app/drafts",
       icon: Drafts,
-      color: theme.palette.secondary.main,
     },
   ];
 
@@ -58,98 +51,25 @@ export default function WorkspacePage() {
 
       <PageHeader
         title="Workspace"
-        subtitle="Create, edit, and publish content using flexible templates"
+        subtitle="Your creative home base"
+        description="Start a new article from a template, or jump back into content you've already been working on."
         action={
-          <Button
-            variant="contained"
-            startIcon={<Add />}
-            onClick={() => setOpenTemplateDialog(true)}
-          >
-            Create New Post
+          <Button variant="contained" startIcon={<Add />} onClick={() => setOpenTemplateDialog(true)}>
+            New Post
           </Button>
         }
       />
 
-      {/* Hero card */}
-      <Card
-        sx={{
-          mb: 4,
-          borderRadius: 4,
-          overflow: "hidden",
-          position: "relative",
-          background: theme.customGradients.card,
-        }}
-      >
-        <Box
-          sx={{
-            position: "absolute",
-            inset: 0,
-            background: theme.customGradients.mesh,
-            pointerEvents: "none",
-          }}
-        />
-        <CardContent
-          sx={{
-            p: { xs: 4, md: 6 },
-            textAlign: "center",
-            position: "relative",
-          }}
-        >
-          <Box
-            sx={{
-              width: 64,
-              height: 64,
-              borderRadius: 4,
-              background: theme.customGradients.primary,
-              color: "#fff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              mx: "auto",
-              mb: 3,
-              boxShadow: `0 8px 24px ${alpha(theme.palette.primary.main, 0.35)}`,
-            }}
-          >
-            <AutoAwesome sx={{ fontSize: 32 }} />
-          </Box>
+      <PageIntro icon={<Add sx={{ fontSize: 20 }} />}>
+        Choose a layout template first — each template defines how many sections, columns,
+        and block types your post can contain. You can always save as a draft and return later.
+      </PageIntro>
 
-          <Typography
-            variant="h4"
-            sx={{ fontWeight: 800, letterSpacing: "-0.025em", mb: 1.5 }}
-          >
-            Start creating
-          </Typography>
-
-          <Typography
-            variant="body1"
-            color="text.secondary"
-            sx={{ maxWidth: 480, mx: "auto", mb: 4, lineHeight: 1.7 }}
-          >
-            Choose a template and build your next great piece with our visual
-            drag-and-drop editor.
-          </Typography>
-
-          <Button
-            variant="contained"
-            size="large"
-            startIcon={<Add />}
-            onClick={() => setOpenTemplateDialog(true)}
-            sx={{ borderRadius: 3, px: 4 }}
-          >
-            Create New Post
-          </Button>
-        </CardContent>
-      </Card>
-
-      {/* Quick links */}
-      <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2, fontWeight: 600 }}>
-        Quick Access
-      </Typography>
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: 2,
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gap: 2.5,
         }}
       >
         {quickLinks.map((item) => {
@@ -163,33 +83,37 @@ export default function WorkspacePage() {
                 borderRadius: 3,
                 transition: "all 0.25s ease",
                 "&:hover": {
-                  transform: "translateY(-2px)",
+                  transform: "translateY(-3px)",
                   boxShadow: theme.customShadows.cardHover,
-                  borderColor: alpha(item.color, 0.4),
+                  borderColor: alpha(theme.palette.primary.main, 0.3),
                 },
               }}
             >
-              <CardContent sx={{ p: 3, display: "flex", alignItems: "center", gap: 2 }}>
+              <CardContent sx={{ p: 3 }}>
                 <Box
                   sx={{
-                    p: 1.5,
-                    borderRadius: 2.5,
-                    bgcolor: alpha(item.color, 0.12),
-                    color: item.color,
-                    display: "flex",
+                    p: 1.25,
+                    borderRadius: 2,
+                    bgcolor: alpha(theme.palette.primary.main, 0.1),
+                    color: "primary.main",
+                    display: "inline-flex",
+                    mb: 2,
                   }}
                 >
-                  <Icon sx={{ fontSize: 24 }} />
+                  <Icon sx={{ fontSize: 22 }} />
                 </Box>
-                <Box sx={{ flex: 1 }}>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                    {item.label}
+                <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 0.75 }}>
+                  {item.label}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65, mb: 2 }}>
+                  {item.desc}
+                </Typography>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "primary.main" }}>
+                  <Typography variant="caption" fontWeight={600}>
+                    Open
                   </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {item.desc}
-                  </Typography>
+                  <ArrowForward sx={{ fontSize: 14 }} />
                 </Box>
-                <ArrowForward sx={{ fontSize: 18, color: "text.disabled" }} />
               </CardContent>
             </Card>
           );

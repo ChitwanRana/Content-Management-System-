@@ -5,14 +5,16 @@ import {
   Grid,
   Stack,
   Typography,
-  useTheme,
+  Chip,
   alpha,
-  Chip,
+  useTheme,
 } from "@mui/material";
-
+import { Person, Email, CalendarToday, VerifiedUser } from "@mui/icons-material";
 import { motion } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
 import { getAvatarUrl } from "../../utils/avatar";
+import PageHeader from "../../components/ui/PageHeader";
+import PageIntro from "../../components/ui/PageIntro";
 
 export default function ProfilePage() {
   const { user } = useAuth();
@@ -20,192 +22,193 @@ export default function ProfilePage() {
 
   if (!user) return null;
 
+  const detailItems = [
+    {
+      label: "Account Status",
+      value: user.is_active ? "Active" : "Inactive",
+      highlight: user.is_active,
+      icon: VerifiedUser,
+    },
+    {
+      label: "Verification",
+      value: user.is_verified ? "Verified" : "Not Verified",
+      highlight: user.is_verified,
+      icon: VerifiedUser,
+    },
+    {
+      label: "Joined Date",
+      value: new Date(user.created_at).toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }),
+      icon: CalendarToday,
+    },
+    {
+      label: "User Role",
+      value: user.role,
+      icon: Person,
+    },
+  ];
+
   return (
-    <Box sx={{ p: { xs: 2, md: 4 } }}>
-      <Grid container spacing={4}>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <Card
-              sx={{
-                p: 4,
-                borderRadius: 4,
-                textAlign: "center",
-                backdropFilter: "blur(20px)",
-                background:
-                  theme.palette.mode === "dark"
-                    ? alpha("#111827", 0.85)
-                    : alpha("#ffffff", 0.95),
-                border: `1px solid ${alpha(
-                  theme.palette.mode === "dark" ? "#fff" : "#000",
-                  0.08
-                )}`,
-              }}
-            >
-              <Stack spacing={3} alignItems="center">
-                <Box
-                  sx={{
-                    width: 120,
-                    height: 120,
-                    borderRadius: "50%",
-                    background: theme.customGradients.primary,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    boxShadow: `0 10px 30px ${alpha(
-                      theme.palette.primary.main,
-                      0.4
-                    )}`,
-                  }}
+    <Box>
+      <PageHeader
+        title="Profile"
+        subtitle="Your account"
+        description="View your account information, role, and membership status."
+      />
+
+      <PageIntro icon={<Person sx={{ fontSize: 22 }} />}>
+        This is your public-facing profile within the CMS. Account settings like password and
+        notifications can be managed from the Settings page.
+      </PageIntro>
+
+      <Grid container spacing={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <Card
+              sx={{
+                p: 4,
+                borderRadius: 4,
+                textAlign: "center",
+                border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+                bgcolor: alpha(theme.palette.background.paper, 0.8),
+              }}
+            >
+              <Stack spacing={3} alignItems="center">
+                <Box
+                  sx={{
+                    width: 120,
+                    height: 120,
+                    borderRadius: "50%",
+                    background: theme.customGradients.primary,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    boxShadow: `0 10px 30px ${alpha(theme.palette.primary.main, 0.35)}`,
+                  }}
                 >
-                  <Avatar
-                    src={getAvatarUrl(user.profile)}
-                    sx={{ width: 100, height: 100 }}
-                  >
-                    {user.profile?.name?.[0]}
-                  </Avatar>
-                </Box>
-                <Typography
-                  variant="h5"
-                  sx={{ fontWeight: 800, letterSpacing: "-0.02em" }}
-                >
-                  {user.profile?.name}
-                </Typography>
+                  <Avatar
+                    src={getAvatarUrl(user.profile)}
+                    sx={{ width: 100, height: 100 }}
+                  >
+                    {user.profile?.name?.[0]}
+                  </Avatar>
+                </Box>
 
+                <Box>
+                  <Typography variant="h5" sx={{ fontWeight: 800, letterSpacing: "-0.02em" }}>
+                    {user.profile?.name}
+                  </Typography>
+                  <Stack direction="row" alignItems="center" justifyContent="center" gap={0.5} mt={0.5}>
+                    <Email sx={{ fontSize: 14, color: "text.secondary" }} />
+                    <Typography variant="body2" color="text.secondary">
+                      {user.email}
+                    </Typography>
+                  </Stack>
+                </Box>
 
-                <Typography sx={{ color: "text.secondary" }}>
-                  {user.email}
-                </Typography>
+                <Chip
+                  label={user.role}
+                  sx={{
+                    fontWeight: 700,
+                    background: theme.customGradients.primary,
+                    color: "#fff",
+                  }}
+                />
+              </Stack>
+            </Card>
+          </motion.div>
+        </Grid>
 
-                <Chip
-                  label={user.role}
-                  sx={{
-                    fontWeight: 700,
-                    background: theme.customGradients.primary,
-                    color: "#fff",
-                  }}
-                />
-              </Stack>
-            </Card>
-          </motion.div>
-        </Grid>
-
-
-        <Grid size={{ xs: 12, md: 8 }}>
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <Card
-              sx={{
-                p: { xs: 3, md: 4 },
-                borderRadius: 4,
-                backdropFilter: "blur(20px)",
-                background:
-                  theme.palette.mode === "dark"
-                    ? alpha("#111827", 0.85)
-                    : alpha("#ffffff", 0.95),
-                border: `1px solid ${alpha(
-                  theme.palette.mode === "dark" ? "#fff" : "#000",
-                  0.08
-                )}`,
-              }}
-            >
-              <Typography
+        <Grid size={{ xs: 12, md: 8 }}>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <Card
+              sx={{
+                p: { xs: 3, md: 4 },
+                borderRadius: 4,
+                border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+                bgcolor: alpha(theme.palette.background.paper, 0.8),
+              }}
+            >
+              <Typography
+                variant="h6"
                 sx={{
-                  fontSize: "1.5rem",
                   fontWeight: 800,
-                  mb: 3,
+                  mb: 3,
                   background: theme.customGradients.primary,
                   WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
+                  WebkitTextFillColor: "transparent",
                 }}
               >
-                Account Details
-              </Typography>
-              <Grid container spacing={3}>
-                {[                  {
-                    label: "Account Status",
-                    value: user.is_active ? "Active" : "Inactive",
-                    highlight: user.is_active,
-                  },
-                  {
-                    label: "Verification",
-                    value: user.is_verified ? "Verified" : "Not Verified",
-                    highlight: user.is_verified,
-                  },
-                  {
-                    label: "Joined Date",
-                    value: new Date(user.created_at).toLocaleDateString(),
-                  },
-                  {
-                    label: "User Role",
-                    value: user.role,
-                  },
-                ].map((item, i) => (
-                  <Grid key={item.label} size={{ xs: 12, sm: 6 }}>
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.3 + i * 0.1 }}
-                    >
-                      <Box
-                        sx={{
-                          p: 3,
-                          borderRadius: 3,
-                          background: alpha(
-                            theme.palette.primary.main,
-                            0.04
-                          ),
-                          border: `1px solid ${alpha(
-                            theme.palette.primary.main,
-                            0.12
-                          )}`,
-                          transition: "all 0.25s ease",
-                          "&:hover": {
-                            transform: "translateY(-4px)",
-                            background: alpha(
-                              theme.palette.primary.main,
-                              0.08
-                            ),
-                          },
-                        }}
+                Account Details
+              </Typography>
+
+              <Grid container spacing={3}>
+                {detailItems.map((item, i) => {
+                  const Icon = item.icon;
+                  return (
+                    <Grid key={item.label} size={{ xs: 12, sm: 6 }}>
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.3 + i * 0.1 }}
                       >
-                        <Typography
-                          sx={{
-                            fontSize: "0.75rem",
-                            textTransform: "uppercase",
-                            letterSpacing: 1,
-                            color: "text.secondary",
-                            mb: 1,
-                          }}
-                        >
-                          {item.label}
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontSize: "1.1rem",
-                            fontWeight: 700,
-                            color: item.highlight
-                              ? "success.main"
-                              : "text.primary",
-                          }}
-                        >
-                          {item.value}
-                        </Typography>
-                      </Box>
-                    </motion.div>
-                  </Grid>
-                ))}
-              </Grid>
-            </Card>
-          </motion.div>
-        </Grid>
-      </Grid>
+                        <Box
+                          sx={{
+                            p: 3,
+                            borderRadius: 3,
+                            background: alpha(theme.palette.primary.main, 0.04),
+                            border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}`,
+                            transition: "all 0.25s ease",
+                            "&:hover": {
+                              transform: "translateY(-4px)",
+                              background: alpha(theme.palette.primary.main, 0.08),
+                            },
+                          }}
+                        >
+                          <Stack direction="row" alignItems="center" gap={1} mb={1}>
+                            <Icon sx={{ fontSize: 16, color: "primary.main", opacity: 0.8 }} />
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                textTransform: "uppercase",
+                                letterSpacing: 1,
+                                color: "text.secondary",
+                                fontWeight: 600,
+                              }}
+                            >
+                              {item.label}
+                            </Typography>
+                          </Stack>
+                          <Typography
+                            sx={{
+                              fontSize: "1.1rem",
+                              fontWeight: 700,
+                              color: item.highlight ? "success.main" : "text.primary",
+                            }}
+                          >
+                            {item.value}
+                          </Typography>
+                        </Box>
+                      </motion.div>
+                    </Grid>
+                  );
+                })}
+              </Grid>
+            </Card>
+          </motion.div>
+        </Grid>
+      </Grid>
     </Box>
   );
 }

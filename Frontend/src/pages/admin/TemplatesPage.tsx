@@ -2,7 +2,6 @@ import { useEffect, useState, useCallback } from "react";
 import {
   Box,
   Typography,
-  Card,
   CardContent,
   Button,
   Dialog,
@@ -22,6 +21,9 @@ import {
   Delete,
   ViewList,
 } from "@mui/icons-material";
+import PageHeader from "../../components/ui/PageHeader";
+import AdminCard from "../../components/ui/AdminCard";
+import EmptyState from "../../components/ui/EmptyState";
 import { adminService } from "../../services/adminService";
 import type { Template } from "../../types/admin.types";
 
@@ -89,61 +91,44 @@ export default function TemplatesPage() {
 
   return (
     <Box>
-      <Box sx={{ mb: 3, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-            Templates Management
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Create and manage post templates
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          size="small"
-          startIcon={<Add sx={{ fontSize: 18 }} />}
-          onClick={() => setCreateDialogOpen(true)}
-        >
-          Create Template
-        </Button>
-      </Box>
+      <PageHeader
+        title="Templates Management"
+        subtitle={`${templates.length} templates`}
+        description="Create and manage post templates that define allowed blocks, sections, and layout limits for authors."
+        action={
+          <Button
+            variant="contained"
+            size="small"
+            startIcon={<Add sx={{ fontSize: 18 }} />}
+            onClick={() => setCreateDialogOpen(true)}
+          >
+            Create Template
+          </Button>
+        }
+      />
 
       {loading ? (
-        <Grid container spacing={1.5}>
+        <Grid container spacing={2}>
           {Array.from({ length: 4 }).map((_, i) => (
             <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
-              <Skeleton variant="rounded" height={120} sx={{ borderRadius: 2 }} />
+              <Skeleton variant="rounded" height={140} sx={{ borderRadius: 3 }} />
             </Grid>
           ))}
         </Grid>
       ) : templates.length === 0 ? (
-        <Card sx={{ borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
-          <CardContent sx={{ p: 4, textAlign: "center" }}>
-            <ViewList sx={{ fontSize: 48, color: "text.secondary", mb: 1.5 }} />
-            <Typography variant="h6" color="text.secondary" sx={{ mb: 0.5 }}>
-              No templates yet
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Create your first template to get started
-            </Typography>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={ViewList}
+          title="No templates yet"
+          description="Create your first template to define how authors structure their posts."
+          actionLabel="Create Template"
+          onAction={() => setCreateDialogOpen(true)}
+        />
       ) : (
-        <Grid container spacing={1.5}>
+        <Grid container spacing={2}>
           {templates.map((template) => (
             <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={template.id}>
-              <Card
-                sx={{
-                  borderRadius: 2,
-                  border: `1px solid ${theme.palette.divider}`,
-                  bgcolor: "background.paper",
-                  transition: "border-color 0.15s ease",
-                  "&:hover": {
-                    borderColor: alpha("#2563eb", 0.3),
-                  },
-                }}
-              >
-                <CardContent sx={{ p: 2 }}>
+              <AdminCard accent="#A78BFA">
+                <CardContent sx={{ p: 2.5, pt: 3 }}>
                   <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1.5 }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                       <Box
@@ -191,7 +176,7 @@ export default function TemplatesPage() {
                     </Typography>
                   </Box>
                 </CardContent>
-              </Card>
+              </AdminCard>
             </Grid>
           ))}
         </Grid>

@@ -1,77 +1,77 @@
-/** Premium design tokens — visual only, no business logic */
+/** Premium design tokens — visual only */
 export const colors = {
   dark: {
     bg: {
-      default: "#09090B",
-      elevated: "#111827",
-      subtle: "#18181B",
+      default: "#0A0A0F",
+      elevated: "#12121A",
+      subtle: "#18181F",
     },
     card: {
-      default: "#1E1E24",
-      elevated: "#20232A",
+      default: "#16161E",
+      elevated: "#1C1C26",
     },
     border: {
-      default: "#374151",
-      subtle: "rgba(55, 65, 81, 0.5)",
+      default: "#2A2A38",
+      subtle: "rgba(42, 42, 56, 0.6)",
     },
     text: {
-      primary: "#FFFFFF",
-      secondary: "#D1D5DB",
-      muted: "#6B7280",
+      primary: "#F4F4F5",
+      secondary: "#A1A1AA",
+      muted: "#71717A",
     },
     accent: {
-      indigo: "#6366F1",
-      violet: "#8B5CF6",
-      blue: "#3B82F6",
-      emerald: "#10B981",
-      cyan: "#06B6D4",
-      amber: "#F59E0B",
-      rose: "#F43F5E",
+      teal: "#2DD4BF",
+      cyan: "#22D3EE",
+      violet: "#A78BFA",
+      blue: "#38BDF8",
+      emerald: "#34D399",
+      amber: "#FBBF24",
+      rose: "#FB7185",
     },
   },
   light: {
     bg: {
-      default: "#F8FAFC",
+      default: "#FAFAFA",
       elevated: "#FFFFFF",
-      subtle: "#F1F5F9",
+      subtle: "#F4F4F5",
     },
     card: {
       default: "#FFFFFF",
-      elevated: "#FAFBFC",
+      elevated: "#FAFAFA",
     },
     border: {
-      default: "#E2E8F0",
-      subtle: "rgba(226, 232, 240, 0.8)",
+      default: "#E4E4E7",
+      subtle: "rgba(228, 228, 231, 0.9)",
     },
     text: {
-      primary: "#0F172A",
-      secondary: "#475569",
-      muted: "#94A3B8",
+      primary: "#18181B",
+      secondary: "#52525B",
+      muted: "#A1A1AA",
     },
   },
 } as const;
 
 export const shadows = {
-  sm: "0 1px 2px rgba(0, 0, 0, 0.25)",
-  md: "0 4px 12px rgba(0, 0, 0, 0.2)",
-  lg: "0 8px 24px rgba(0, 0, 0, 0.25)",
-  glow: "0 0 20px rgba(99, 102, 241, 0.15)",
-  cardHover: "0 8px 32px rgba(0, 0, 0, 0.3)",
+  sm: "0 1px 2px rgba(0, 0, 0, 0.2)",
+  md: "0 4px 16px rgba(0, 0, 0, 0.12)",
+  lg: "0 12px 40px rgba(0, 0, 0, 0.18)",
+  glow: "0 0 32px rgba(45, 212, 191, 0.12)",
+  cardHover: "0 12px 40px rgba(0, 0, 0, 0.22)",
 } as const;
 
 export const transitions = {
   fast: "150ms cubic-bezier(0.4, 0, 0.2, 1)",
   normal: "250ms cubic-bezier(0.4, 0, 0.2, 1)",
-  slow: "350ms cubic-bezier(0.4, 0, 0.2, 1)",
+  slow: "400ms cubic-bezier(0.4, 0, 0.2, 1)",
 } as const;
 
 export const gradients = {
-  primary: "linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #3B82F6 100%)",
-  primarySubtle: "linear-gradient(135deg, rgba(99,102,241,0.15) 0%, rgba(139,92,246,0.1) 100%)",
-  hero: "linear-gradient(135deg, #09090B 0%, #111827 40%, #1E1B4B 100%)",
-  heroLight: "linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 50%, #F0FDF4 100%)",
-  card: "linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(139,92,246,0.04) 100%)",
-  accent: "linear-gradient(135deg, #10B981 0%, #06B6D4 100%)",
+  primary: "linear-gradient(135deg, #2DD4BF 0%, #22D3EE 50%, #A78BFA 100%)",
+  primarySubtle: "linear-gradient(135deg, rgba(45,212,191,0.12) 0%, rgba(167,139,250,0.08) 100%)",
+  hero: "linear-gradient(160deg, #0A0A0F 0%, #12121A 45%, #0F172A 100%)",
+  heroLight: "linear-gradient(160deg, #FAFAFA 0%, #F0FDFA 40%, #F5F3FF 100%)",
+  card: "linear-gradient(135deg, rgba(45,212,191,0.06) 0%, rgba(167,139,250,0.04) 100%)",
+  accent: "linear-gradient(135deg, #34D399 0%, #2DD4BF 100%)",
   mesh:
-    "radial-gradient(ellipse at 20% 50%, rgba(99,102,241,0.15) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.12) 0%, transparent 50%), radial-gradient(ellipse at 60% 80%, rgba(59,130,246,0.08) 0%, transparent 50%)",
+    "radial-gradient(ellipse at 15% 40%, rgba(45,212,191,0.14) 0%, transparent 55%), radial-gradient(ellipse at 85% 15%, rgba(167,139,250,0.1) 0%, transparent 50%), radial-gradient(ellipse at 70% 85%, rgba(34,211,238,0.08) 0%, transparent 45%)",
 } as const;

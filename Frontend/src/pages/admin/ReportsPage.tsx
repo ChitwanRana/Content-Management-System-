@@ -2,7 +2,6 @@ import { useEffect, useState, useCallback } from "react";
 import {
   Box,
   Typography,
-  Card,
   CardContent,
   Chip,
   Button,
@@ -34,6 +33,9 @@ import {
   Visibility,
   Email,
 } from "@mui/icons-material";
+import PageHeader from "../../components/ui/PageHeader";
+import AdminCard from "../../components/ui/AdminCard";
+import EmptyState from "../../components/ui/EmptyState";
 import { adminService } from "../../services/adminService";
 import type { AdminReport, ReportedContent } from "../../types/admin.types";
 
@@ -145,58 +147,41 @@ export default function ReportsPage() {
 
   return (
     <Box>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-          Reports Management
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Review and take action on reported content
-        </Typography>
-      </Box>
+      <PageHeader
+        title="Reports Management"
+        subtitle={`${reports.length} reports`}
+        description="Review user-submitted reports on posts, comments, and profiles. Dismiss false positives or resolve valid violations."
+      />
 
       {loading ? (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} variant="rounded" height={120} sx={{ borderRadius: 2 }} />
+            <Skeleton key={i} variant="rounded" height={140} sx={{ borderRadius: 3 }} />
           ))}
         </Box>
       ) : reports.length === 0 ? (
-        <Card
-          sx={{
-            borderRadius: 2,
-            border: `1px solid ${theme.palette.divider}`,
-            bgcolor: "background.paper",
-          }}
-        >
-          <CardContent sx={{ p: 4, textAlign: "center" }}>
-            <Flag sx={{ fontSize: 48, color: "text.secondary", mb: 1.5 }} />
-            <Typography variant="h6" color="text.secondary">
-              No reports found
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              All reports have been processed
-            </Typography>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={Flag}
+          title="No reports found"
+          description="All reports have been processed. New reports will appear here when users flag content."
+        />
       ) : (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {reports.map((report) => {
             const TargetIcon = getTargetIcon(report.target_type);
             const isExpanded = expandedReports.has(report.id);
             return (
-              <Card
+              <AdminCard
                 key={report.id}
-                sx={{
-                  borderRadius: 2,
-                  border: `1px solid ${theme.palette.divider}`,
-                  bgcolor: "background.paper",
-                  transition: "border-color 0.15s ease",
-                  "&:hover": {
-                    borderColor: alpha("#2563eb", 0.3),
-                  },
-                }}
+                accent={
+                  report.status === "PENDING"
+                    ? "#f59e0b"
+                    : report.status === "RESOLVED"
+                      ? "#10b981"
+                      : theme.palette.text.secondary
+                }
               >
-                <CardContent sx={{ p: 2 }}>
+                <CardContent sx={{ p: 2.5, pt: 3 }}>
                   <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
                     <Box
                       sx={{
@@ -340,7 +325,7 @@ export default function ReportsPage() {
                     </Grid>
                   </Collapse>
                 </CardContent>
-              </Card>
+              </AdminCard>
             );
           })}
         </Box>

@@ -36,8 +36,8 @@ export default function AuthorLayout() {
           component="main"
           sx={{
             flexGrow: 1,
-            p: { xs: 2, sm: 3, md: 4 },
-            maxWidth: isEditor ? "100%" : 1280,
+            p: { xs: 2.5, sm: 3.5, md: 5 },
+            maxWidth: isEditor ? "100%" : 1080,
             width: "100%",
             mx: "auto",
             overflow: "hidden",

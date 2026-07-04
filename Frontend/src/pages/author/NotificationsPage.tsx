@@ -2,79 +2,73 @@ import {
   Box,
   Card,
   CardContent,
-  Typography,
   Button,
   alpha,
 } from "@mui/material";
-import {
-  Notifications as NotificationsIcon,
-  MarkEmailRead,
-} from "@mui/icons-material";
+import { Notifications as NotificationsIcon, MarkEmailRead } from "@mui/icons-material";
 import { formatDistanceToNow } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import { useNotifications } from "../../context/NotificationContext";
 import { handleNotificationNavigation } from "../../services/notificationNavigation";
+import PageHeader from "../../components/ui/PageHeader";
+import PageIntro from "../../components/ui/PageIntro";
+import EmptyState from "../../components/ui/EmptyState";
 
 export default function NotificationsPage() {
   const navigate = useNavigate();
   const { notifications, markAllAsRead } = useNotifications();
-
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   return (
     <Box>
-      <Box sx={{ mb: 3, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 2 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-            Notifications
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {unreadCount > 0 ? `${unreadCount} unread notification${unreadCount !== 1 ? "s" : ""}` : "You're all caught up"}
-          </Typography>
-        </Box>
-        {unreadCount > 0 && (
-          <Button
-            variant="contained"
-            size="small"
-            startIcon={<MarkEmailRead sx={{ fontSize: 18 }} />}
-            onClick={() => markAllAsRead()}
-          >
-            Mark All Read
-          </Button>
-        )}
-      </Box>
+      <PageHeader
+        title="Notifications"
+        subtitle={unreadCount > 0 ? `${unreadCount} unread` : "All caught up"}
+        description="Stay in the loop on comments, likes, moderation updates, and team activity. Click any notification to jump to the relevant post."
+        action={
+          unreadCount > 0 ? (
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<MarkEmailRead sx={{ fontSize: 18 }} />}
+              onClick={() => markAllAsRead()}
+            >
+              Mark all read
+            </Button>
+          ) : undefined
+        }
+      />
+
+      <PageIntro icon={<NotificationsIcon sx={{ fontSize: 20 }} />}>
+        Notifications arrive in real time via WebSocket. Unread items are highlighted so you
+        never miss important engagement on your content.
+      </PageIntro>
 
       {notifications.length === 0 ? (
-        <Card sx={{ borderRadius: 2 }}>
-          <CardContent sx={{ p: 6, textAlign: "center" }}>
-            <NotificationsIcon sx={{ fontSize: 48, color: "text.secondary", mb: 1.5 }} />
-            <Typography variant="h6" color="text.secondary" sx={{ mb: 0.5 }}>
-              No notifications
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              New notifications will appear here
-            </Typography>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={NotificationsIcon}
+          title="No notifications yet"
+          description="When someone interacts with your posts or an admin takes action, you'll see it here."
+        />
       ) : (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
           {notifications.map((notification) => (
             <Card
               key={notification.id}
+              onClick={() => handleNotificationNavigation(notification, navigate)}
               sx={{
-                borderRadius: 2,
-                border: "1px solid",
-                borderColor: notification.is_read ? "divider" : alpha("#2563eb", 0.2),
-                bgcolor: notification.is_read ? "background.paper" : alpha("#2563eb", 0.03),
+                borderRadius: 3,
                 cursor: "pointer",
-                transition: "all 0.15s ease",
+                transition: "all 0.2s ease",
+                bgcolor: notification.is_read ? "background.paper" : alpha("#2DD4BF", 0.04),
+                borderColor: notification.is_read ? "divider" : alpha("#2DD4BF", 0.2),
                 "&:hover": {
-                  borderColor: alpha("#2563eb", 0.3),
+                  transform: "translateX(4px)",
+                  borderColor: alpha("#2DD4BF", 0.35),
                 },
               }}
-              onClick={() => handleNotificationNavigation(notification, navigate)}
             >
-              <CardContent sx={{ p: 2 }}>
+              <CardContent sx={{ p: 2.5, "&:last-child": { pb: 2.5 } }}>
                 <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
                   {!notification.is_read && (
                     <Box
@@ -88,20 +82,19 @@ export default function NotificationsPage() {
                       }}
                     />
                   )}
-                  <Box sx={{ flex: 1 }}>
-                    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 0.5 }}>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                        {notification.title}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {formatDistanceToNow(new Date(notification.created_at), {
-                          addSuffix: true,
-                        })}
-                      </Typography>
-                    </Box>
-                    <Typography variant="body2" color="text.secondary">
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Box
+                      component="span"
+                      sx={{ fontWeight: notification.is_read ? 500 : 700, fontSize: "0.875rem" }}
+                    >
                       {notification.message}
-                    </Typography>
+                    </Box>
+                    <Box
+                      component="span"
+                      sx={{ display: "block", fontSize: "0.75rem", color: "text.secondary", mt: 0.5 }}
+                    >
+                      {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })}
+                    </Box>
                   </Box>
                 </Box>
               </CardContent>
