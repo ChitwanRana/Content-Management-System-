@@ -28,6 +28,7 @@ azure-storage-blob
 tzdata
 
 # RAG (LOCKED + LIGHT)
+numpy==1.26.4
 sentence-transformers==2.6.1
 faiss-cpu==1.7.4
 
