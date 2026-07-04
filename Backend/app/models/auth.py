@@ -24,10 +24,6 @@ class User(Base):
     suspended_until = Column(DateTime, nullable=True)
     suspension_reason = Column(String, nullable=True)
 
-    # otp_code = Column(String, nullable=True)
-    # otp_expires_at = Column(DateTime, nullable=True)
-
-    # uselist=False ensures the 1-to-1 mapping on the 'User' side
     profile = relationship("Profile", back_populates="user", uselist=False, cascade="all, delete-orphan")
     posts = relationship("Post", back_populates="author")
     media = relationship("Media", back_populates="uploader")

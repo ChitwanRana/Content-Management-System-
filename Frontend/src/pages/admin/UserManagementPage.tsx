@@ -39,7 +39,7 @@ import {
   CheckCircle,
   Warning,
 } from "@mui/icons-material";
-
+import { toast } from "react-hot-toast"
 import { useEffect, useState, useCallback } from "react";
 
 import { adminService } from "../../services/adminService";
@@ -135,11 +135,14 @@ export default function UserManagementPage() {
         reason,
         violation_type: violationType,
       });
+      toast.success("User deleted successfully");
       setDeleteDialogOpen(false);
       resetDialog();
       loadUsers();
     } catch (error) {
       console.error("Failed to delete user:", error);
+      toast.error("Failed to delete user");
+
     } finally {
       setActionLoading(false);
     }

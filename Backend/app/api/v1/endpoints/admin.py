@@ -501,8 +501,7 @@ def delete_user(
     saved_violation_tag = reason if violation_type == ViolationTypeEnum.OTHER else violation_type.value
     
     db.delete(user)
-    db.commit()
-    
+
     audit_log_service.log_admin_event(
         db=db,
         admin_id=admin.id,
@@ -510,9 +509,11 @@ def delete_user(
         violation_type=saved_violation_tag,
         target_type="User",
         target_id=user_id,
-        target_author_id=user_id,
+        target_author_id=None,
         meta_data={"deleted_user_email": user.email, "reason_text": reason}
     )
+
+    db.commit()
     return {"message": "User deleted successfully"}
 
 @router.patch("/posts/{post_id}/restore")
