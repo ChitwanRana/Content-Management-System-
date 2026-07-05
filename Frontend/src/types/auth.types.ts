@@ -26,6 +26,7 @@ export interface RegisterRequest {
   password: string;
   name: string;
   role: "author";
+  captcha_token: string;
 }
 
 export interface VerifyOtpRequest {
