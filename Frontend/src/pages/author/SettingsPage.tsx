@@ -7,7 +7,6 @@ import {
   Divider,
   Grid,
   Stack,
-  Switch,
   TextField,
   Typography,
   useTheme,
@@ -19,14 +18,12 @@ import { useNavigate } from "react-router-dom";
 
 import PageHeader from "../../components/ui/PageHeader";
 import { useAuth } from "../../context/AuthContext";
-import { useThemeMode } from "../../context/ThemeContext";
 import { profileApi } from "../../api/profileApi";
 import { AVATARS } from "../../types/avatar.types";
 import { getAvatarUrl } from "../../utils/avatar";
 
 export default function SettingsPage() {
   const { user } = useAuth();
-  const { darkMode, toggleTheme } = useThemeMode();
   const theme = useTheme();
   const navigate = useNavigate();
 
@@ -164,7 +161,7 @@ export default function SettingsPage() {
 
                 <Box>
                   <Typography color="text.secondary">Email</Typography>
-                  <Typography>{user?.email}</Typography>
+                  <Chip label={user?.email}/>
                 </Box>
 
                 <Box>
@@ -180,21 +177,7 @@ export default function SettingsPage() {
                   />
                 </Box>
               </Stack>
-            </Card>
-
-            {/* APPEARANCE */}
-            <Card sx={cardStyle(theme)}>
-              <Stack direction="row" justifyContent="space-between">
-                <Box>
-                  <Typography fontWeight={700}>Dark Mode</Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Toggle theme
-                  </Typography>
-                </Box>
-
-                <Switch checked={darkMode} onChange={toggleTheme} />
-              </Stack>
-            </Card>
+            </Card>     
 
             {/* SECURITY */}
             <Card sx={cardStyle(theme)}>
