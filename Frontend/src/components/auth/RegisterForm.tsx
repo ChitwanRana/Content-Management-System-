@@ -59,6 +59,7 @@ const validationSchema = Yup.object({
   confirmPassword: Yup.string()
     .oneOf([Yup.ref("password")], "Passwords must match")
     .required("Please confirm your password"),
+    captchaToken: Yup.string().required("Please complete the CAPTCHA verification"),
 });
 
 export default function RegisterForm() {
@@ -187,20 +188,6 @@ export default function RegisterForm() {
                 }}
               />
             </motion.div>
-            <Captcha
-              onVerify={(token) => setFieldValue("captchaToken", token)}
-              onExpire={() => setFieldValue("captchaToken", "")}
-            />
-            {touched.captchaToken && errors.captchaToken && (
-              <Typography
-                variant="caption"
-                color="error"
-                sx={{ display: "block", textAlign: "center", mt: -0.5 }}
-              >
-                {errors.captchaToken}
-              </Typography>
-            )}
-
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -336,7 +323,19 @@ export default function RegisterForm() {
                 }}
               />
             </motion.div>
-
+            <Captcha
+              onVerify={(token) => setFieldValue("captchaToken", token)}
+              onExpire={() => setFieldValue("captchaToken", "")}
+            />
+            {touched.captchaToken && errors.captchaToken && (
+              <Typography
+                variant="caption"
+                color="error"
+                sx={{ display: "block", textAlign: "center", mt: -0.5 }}
+              >
+                {errors.captchaToken}
+              </Typography>
+            )}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
