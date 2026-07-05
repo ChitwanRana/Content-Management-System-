@@ -12,12 +12,14 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 
 import { authApi } from "../../api/authApi";
+import { Captcha } from "./captcha";
 
 interface RegisterValues {
   name: string;
   email: string;
   password: string;
   confirmPassword: string;
+  captchaToken: string;
 }
 
 const validationSchema = Yup.object({
@@ -56,23 +58,28 @@ export default function RegisterForm() {
         email: "",
         password: "",
         confirmPassword: "",
+        captchaToken: "",
       }}
       validationSchema={validationSchema}
       validateOnChange={true}
       validateOnBlur={true}
-      onSubmit={async (values: RegisterValues, { setSubmitting }: FormikHelpers<RegisterValues>) => {
+      onSubmit={async (values: RegisterValues, { setSubmitting, setFieldValue }: FormikHelpers<RegisterValues>) => {
         try {
           await authApi.register({
             name: values.name,
             email: values.email,
             password: values.password,
             role: "author",
+            captcha_token: values.captchaToken,
           });
 
           toast.success("Verification code sent to your email");
           navigate(`/auth/verify-otp?email=${encodeURIComponent(values.email)}`);
         } catch (error: unknown) {
           console.error(error);
+
+          setFieldValue("captchaToken","");
+
           const err = error as { response?: { data?: { detail?: string; error?: { message?: string } } } };
           toast.error(
             err?.response?.data?.detail ||
@@ -91,6 +98,7 @@ export default function RegisterForm() {
         handleChange,
         handleSubmit,
         isSubmitting,
+        setFieldValue
       }) => (
         <Box component="form" onSubmit={handleSubmit}>
           <Stack spacing={3}>
@@ -154,6 +162,15 @@ export default function RegisterForm() {
                 }}
               />
             </motion.div>
+            <Captcha
+            onVerify={(token) => setFieldValue("captchaToken", token)}
+            onExpire={() => setFieldValue("captchaToken", "")}/>
+            {touched.captchaToken && errors.captchaToken && (
+            <Typography variant="caption" color="error" sx={{ display: 
+            "block", textAlign: "center", mt: -0.5 }}>
+            {errors.captchaToken}
+            </Typography>
+            )}
 
             <motion.div
               initial={{ opacity: 0, x: -20 }}

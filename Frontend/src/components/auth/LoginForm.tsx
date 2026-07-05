@@ -21,6 +21,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import GoogleLoginButton from "./GoogleLoginButton";
+import { Captcha } from "./captcha";
 
 interface LoginFormProps {
   adminOnly?: boolean;
@@ -31,6 +32,7 @@ const validationSchema = Yup.object({
     .email("Enter a valid email address")
     .required("Email is required"),
   password: Yup.string().required("Password is required"),
+  captchaToken: Yup.string().required("Please complete the captcha challenge"), 
 });
 
 export default function LoginForm({ adminOnly = false }: LoginFormProps) {
@@ -42,11 +44,11 @@ export default function LoginForm({ adminOnly = false }: LoginFormProps) {
 
   return (
     <Formik
-      initialValues={{ email: "", password: "" }}
+      initialValues={{ email: "", password: "", captchaToken: "" }}
       validationSchema={validationSchema}
-      onSubmit={async (values, { setSubmitting }) => {
+      onSubmit={async (values, { setSubmitting, setFieldValue }) => {
         try {
-          const currentUser = await login(values.email, values.password);
+          const currentUser = await login(values.email, values.password, values.captchaToken);
           const role = currentUser.role;
 
           if (adminOnly && role !== "admin") {
@@ -60,6 +62,9 @@ export default function LoginForm({ adminOnly = false }: LoginFormProps) {
           toast.success("Welcome back!");
         } catch (error: any) {
           console.error("LOGIN ERROR", error);
+
+          setFieldValue("captchaToken", "");
+
           const isTimeout =
             error?.code === "ECONNABORTED" ||
             error?.message?.includes("timeout");
@@ -84,6 +89,7 @@ export default function LoginForm({ adminOnly = false }: LoginFormProps) {
         handleChange,
         handleSubmit,
         isSubmitting,
+        setFieldValue
       }) => (
         <Box component="form" onSubmit={handleSubmit}>
           <Stack spacing={2.5}>
@@ -212,6 +218,17 @@ export default function LoginForm({ adminOnly = false }: LoginFormProps) {
                 </motion.div>
               )}
             </AnimatePresence>
+            <Box>
+              <Captcha
+                onVerify={(token) => setFieldValue("captchaToken", token)}
+                onExpire={() => setFieldValue("captchaToken", "")}
+              />
+              {touched.captchaToken && errors.captchaToken && (
+                <Typography variant="caption" color="error" sx={{ display: "block", textAlign: "center", mt: 0.5 }}>
+                  {errors.captchaToken}
+                </Typography>
+              )}
+            </Box>
 
             <Button
               type="submit"
