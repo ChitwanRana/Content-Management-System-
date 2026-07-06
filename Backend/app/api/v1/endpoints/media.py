@@ -10,6 +10,8 @@ from app.models.media import Media
 from app.models.cms import Post
 from app.services.blob_service import upload_file
 
+MAX_VIDEO_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
+
 router = APIRouter(prefix="/media", tags=["Media"], dependencies=[Depends(HTTPBearer())])
 
 @router.post("/")
@@ -23,6 +25,13 @@ def upload_media(
 
     if file.content_type not in allowed_types:
         raise HTTPException(status_code=400, detail="Invalid file type")
+
+    if file.content_type and file.content_type.startswith("video/"):
+        file.file.seek(0, 2)
+        size = file.file.tell()
+        file.file.seek(0)
+        if size > MAX_VIDEO_SIZE_BYTES:
+            raise HTTPException(status_code=400, detail="Video file size must not exceed 5 MB")
 
     # Verify post exists
     post = db.query(Post).filter(Post.id == post_id).first()
@@ -93,6 +102,13 @@ def update_media(
     if media.uploaded_by != current_user.id:
         raise HTTPException(status_code=403, detail="Not allowed")
     
+    if file.content_type and file.content_type.startswith("video/"):
+        file.file.seek(0, 2)
+        size = file.file.tell()
+        file.file.seek(0)
+        if size > MAX_VIDEO_SIZE_BYTES:
+            raise HTTPException(status_code=400, detail="Video file size must not exceed 5 MB")
+
     # Safe check for post status assuming relationship exists
     post = db.query(Post).filter(Post.id == media.post_id).first()
     if post and post.status != "draft":

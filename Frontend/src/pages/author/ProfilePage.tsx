@@ -176,13 +176,13 @@ export default function ProfilePage() {
                             },
                           }}
                         >
-                          <Stack direction="row" alignItems="center" gap={1} mb={1}>
-                            <Icon sx={{ fontSize: 16, color: "primary.main", opacity: 0.8 }} />
+                          <Stack direction="row" alignItems="center" spacing={1.5} mb={1.5}>
+                            <Icon sx={{ fontSize: 18, color: "primary.main", opacity: 0.85 }} />
                             <Typography
-                              variant="caption"
+                              variant="body2"
                               sx={{
                                 textTransform: "uppercase",
-                                letterSpacing: 1,
+                                letterSpacing: 0.8,
                                 color: "text.secondary",
                                 fontWeight: 600,
                               }}
@@ -192,9 +192,10 @@ export default function ProfilePage() {
                           </Stack>
                           <Typography
                             sx={{
-                              fontSize: "1.1rem",
+                              fontSize: "1.05rem",
                               fontWeight: 700,
                               color: item.highlight ? "success.main" : "text.primary",
+                              pl: 0.5,
                             }}
                           >
                             {item.value}

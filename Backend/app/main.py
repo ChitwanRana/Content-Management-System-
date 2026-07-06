@@ -6,10 +6,22 @@ from app.db import base
 from app.middleware.auth_middleware import AuthMiddleware
 from app.core.config import settings
 from app.api.api_router import api_router
+from app.db.database import SessionLocal
 
 app = FastAPI(title="CMS Backend", version="1.0.0")
 
 token_auth_scheme = HTTPBearer()
+
+@app.on_event("startup")
+def seed_default_data():
+    db = SessionLocal()
+    try:
+        from app.db.seed import seed_templates
+        seed_templates(db)
+    except Exception as e:
+        print(f"Seed error (non-fatal): {e}")
+    finally:
+        db.close()
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):

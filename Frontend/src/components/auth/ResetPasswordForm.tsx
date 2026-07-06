@@ -33,6 +33,10 @@ const validationSchema = Yup.object({
       "Password must contain at least one special character (@, $, !, %, *, ?, &, or #)"
     )
     .required("Password required"),
+
+  confirmPassword: Yup.string()
+    .oneOf([Yup.ref("newPassword")], "Passwords must match")
+    .required("Confirm your password"),
 });
 
 
@@ -69,6 +73,7 @@ export default function ResetPasswordForm() {
       initialValues={{
         otp: "",
         newPassword: "",
+        confirmPassword: "",
       }}
       validationSchema={validationSchema}
       onSubmit={async (
@@ -184,6 +189,29 @@ export default function ResetPasswordForm() {
               helperText={
                 touched.newPassword
                   ? errors.newPassword
+                  : ""
+              }
+            />
+
+            <TextField
+              label="Confirm Password"
+              type="password"
+              name="confirmPassword"
+              fullWidth
+              autoComplete="new-password"
+              value={
+                values.confirmPassword
+              }
+              onChange={handleChange}
+              error={
+                touched.confirmPassword &&
+                Boolean(
+                  errors.confirmPassword
+                )
+              }
+              helperText={
+                touched.confirmPassword
+                  ? errors.confirmPassword
                   : ""
               }
             />

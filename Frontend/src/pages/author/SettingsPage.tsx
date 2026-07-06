@@ -57,7 +57,7 @@ export default function SettingsPage() {
       <PageHeader
         title="Settings"
         subtitle="Profile & preferences"
-        description="Update your display name and avatar, toggle appearance, or change your password via email OTP."
+        description="Update your display name and avatar, or change your password via email OTP."
       />
 
       <Grid container spacing={3}>

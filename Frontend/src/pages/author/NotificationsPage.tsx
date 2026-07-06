@@ -16,8 +16,15 @@ import EmptyState from "../../components/ui/EmptyState";
 
 export default function NotificationsPage() {
   const navigate = useNavigate();
-  const { notifications, markAllAsRead } = useNotifications();
+  const { notifications, markAsRead, markAllAsRead } = useNotifications();
   const unreadCount = notifications.filter((n) => !n.is_read).length;
+
+  const handleNotificationClick = async (notification: typeof notifications[0]) => {
+    if (!notification.is_read) {
+      await markAsRead(notification.id);
+    }
+    handleNotificationNavigation(notification, navigate);
+  };
 
   return (
     <Box>
@@ -55,7 +62,7 @@ export default function NotificationsPage() {
           {notifications.map((notification) => (
             <Card
               key={notification.id}
-              onClick={() => handleNotificationNavigation(notification, navigate)}
+              onClick={() => handleNotificationClick(notification)}
               sx={{
                 borderRadius: 3,
                 cursor: "pointer",

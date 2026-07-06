@@ -190,6 +190,7 @@ export default function ContentPostCard(props: Props) {
         position: "relative",
         cursor: variant === "feed" ? "pointer" : "default",
         transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+        maxWidth: variant === "feed" ? 380 : "none",
         "&::before": {
           content: '""',
           position: "absolute",
