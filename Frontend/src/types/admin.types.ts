@@ -148,8 +148,10 @@ export interface ResolveReportPayload {
 }
 
 export interface DashboardStats {
+  totalAdmins: number;
   totalAuthors: number;
   totalPosts: number;
+  activePosts: number;
   pendingReports: number;
   totalAuditLogs: number;
 }

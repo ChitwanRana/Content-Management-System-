@@ -528,6 +528,29 @@ def delete_user(
     return {"message": "User deleted successfully"}
 
 
+@router.get("/stats")
+def get_dashboard_stats(
+    db: Session = Depends(get_db),
+    admin = Depends(admin_only)
+):
+    """Fetch aggregated dashboard statistics."""
+    total_users = db.query(User).count()
+    total_authors = db.query(User).filter(User.role == UserRole.AUTHOR).count()
+    total_posts = db.query(Post).count()
+    active_posts = db.query(Post).filter(Post.is_deleted == False).count()
+    pending_reports = db.query(Report).filter(Report.status == ReportStatusEnum.PENDING).count()
+    total_audit_logs = db.query(AdminAuditLog).count()
+
+    return {
+        "totalUsers": total_users,
+        "totalAuthors": total_authors,
+        "totalPosts": total_posts,
+        "activePosts": active_posts,
+        "pendingReports": pending_reports,
+        "totalAuditLogs": total_audit_logs,
+    }
+
+
 @router.patch("/posts/{post_id}/restore")
 async def restore_post(
     post_id: UUID,

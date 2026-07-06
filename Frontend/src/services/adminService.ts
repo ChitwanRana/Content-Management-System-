@@ -136,18 +136,7 @@ export const adminService = {
   },
 
   async getDashboardStats(): Promise<DashboardStats> {
-    const [authors, posts, reports, auditLogs] = await Promise.all([
-      this.getAuthors(),
-      this.getPosts(),
-      this.getReports({ status: "PENDING" }),
-      this.getAuditLogs({ limit: 1 }),
-    ]);
-
-    return {
-      totalAuthors: authors.length,
-      totalPosts: posts.filter((p) => !p.is_deleted).length,
-      pendingReports: reports.length,
-      totalAuditLogs: auditLogs.length,
-    };
+    const response = await adminApi.getDashboardStats();
+    return unwrapResponse(response);
   },
 };

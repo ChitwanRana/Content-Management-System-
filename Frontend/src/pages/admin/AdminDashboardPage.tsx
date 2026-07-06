@@ -10,6 +10,8 @@ import {
   Skeleton,
   Grid,
   Button,
+  IconButton,
+  Tooltip,
 } from "@mui/material";
 import {
   People,
@@ -18,6 +20,8 @@ import {
   History,
   AdminPanelSettings,
   ArrowForward,
+  Refresh,
+  PersonAdd,
 } from "@mui/icons-material";
 import { adminService } from "../../services/adminService";
 import type { DashboardStats } from "../../types/admin.types";
@@ -35,10 +39,13 @@ export default function AdminDashboardPage() {
 
   const loadStats = useCallback(async () => {
     try {
+      setLoading(true);
       const data = await adminService.getDashboardStats();
+      console.log("[Dashboard] Stats loaded:", data);
       setStats(data);
     } catch (error) {
-      console.error("Failed to load stats:", error);
+      console.error("[Dashboard] Failed to load stats:", error);
+      setStats(null);
     } finally {
       setLoading(false);
     }
@@ -51,28 +58,42 @@ export default function AdminDashboardPage() {
   const statCards = [
     {
       title: "Total Users",
-      value: stats?.totalAuthors || 0,
+      value: stats?.totalUsers ?? "–",
       icon: People,
       accent: colors.dark.accent.teal,
       path: "/admin/users",
     },
     {
-      title: "Active Posts",
-      value: stats?.totalPosts || 0,
+      title: "Total Authors",
+      value: stats?.totalAuthors ?? "–",
+      icon: PersonAdd,
+      accent: colors.dark.accent.emerald,
+      path: "/admin/users",
+    },
+    {
+      title: "Total Posts",
+      value: stats?.totalPosts ?? "–",
       icon: Article,
       accent: colors.dark.accent.violet,
       path: "/admin/posts",
     },
     {
+      title: "Active Posts",
+      value: stats?.activePosts ?? "–",
+      icon: Article,
+      accent: colors.dark.accent.blue,
+      path: "/admin/posts",
+    },
+    {
       title: "Pending Reports",
-      value: stats?.pendingReports || 0,
+      value: stats?.pendingReports ?? "–",
       icon: Flag,
       accent: colors.dark.accent.amber,
       path: "/admin/reports",
     },
     {
       title: "Audit Logs",
-      value: stats?.totalAuditLogs || 0,
+      value: stats?.totalAuditLogs ?? "–",
       icon: History,
       accent: colors.dark.accent.cyan,
       path: "/admin/audit-logs",
@@ -92,6 +113,13 @@ export default function AdminDashboardPage() {
         title="Dashboard"
         subtitle="System overview"
         description="Monitor platform health at a glance. Jump to any section using the stat cards or quick actions below."
+        action={
+          <Tooltip title="Refresh stats">
+            <IconButton onClick={() => loadStats()} disabled={loading}>
+              <Refresh sx={{ fontSize: 20 }} />
+            </IconButton>
+          </Tooltip>
+        }
       />
 
       <PageIntro icon={<Shield sx={{ fontSize: 22 }} />}>
@@ -101,7 +129,7 @@ export default function AdminDashboardPage() {
 
       <Grid container spacing={2.5} sx={{ mb: 4 }}>
         {statCards.map((stat) => (
-          <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={stat.title}>
+          <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={stat.title}>
             {loading ? (
               <Skeleton variant="rounded" height={120} sx={{ borderRadius: 3 }} />
             ) : (

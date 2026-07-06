@@ -161,11 +161,8 @@ export default function CategoriesPage() {
                       <Delete sx={{ fontSize: 18 }} />
                     </IconButton>
                   </Box>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                     {category.name}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary" sx={{ fontFamily: "monospace", fontSize: "0.7rem" }}>
-                    {category.id.substring(0, 8)}...
                   </Typography>
                 </CardContent>
               </Card>

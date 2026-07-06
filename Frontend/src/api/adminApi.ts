@@ -14,6 +14,7 @@ import type {
   ResolveReportPayload,
   Template,
   Category,
+  DashboardStats,
 } from "../types/admin.types";
 
 const BASE_PATH = "/admin";
@@ -100,7 +101,8 @@ export const adminApi = {
   deleteTemplate: (templateId: string) =>
     axiosInstance.delete<{ message: string }>(`/templates/${templateId}`),
 
-  // Categories (under /taxonomy, not /admin)
+  // Dashboard Stats
+  getDashboardStats: () => axiosInstance.get<DashboardStats>(`${BASE_PATH}/stats`),
   getCategories: () => axiosInstance.get<Category[]>("/taxonomy/categories"),
 
   createCategory: (payload: { name: string }) =>

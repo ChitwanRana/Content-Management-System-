@@ -254,8 +254,9 @@ export default function UserManagementPage() {
 
                   <Box sx={{ display: "flex", gap: 0.5, mb: 1, flexWrap: "wrap" }}>
                     <Chip
-                      label="User"
+                      label={user.role}
                       size="small"
+                      color={user.role === "admin" ? "primary" : "default"}
                       sx={{ height: 20, fontSize: "0.7rem" }}
                     />
                     <Chip

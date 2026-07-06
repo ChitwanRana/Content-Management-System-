@@ -214,7 +214,7 @@ export default function CategoriesPage() {
       </FilterPanel>
 
       {loading ? (
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" }, gap: 2.5 }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" }, gridAutoRows: "1fr", gap: 2.5 }}>
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} variant="rounded" height={300} sx={{ borderRadius: 3 }} />
           ))}

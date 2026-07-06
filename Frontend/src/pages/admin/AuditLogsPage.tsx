@@ -13,6 +13,7 @@ import {
   TableRow,
   TablePagination,
   Skeleton,
+  IconButton,
 } from "@mui/material";
 import {
   Delete,
@@ -21,11 +22,13 @@ import {
   Cancel,
   AdminPanelSettings,
   Schedule,
+  ContentCopy,
 } from "@mui/icons-material";
 import PageHeader from "../../components/ui/PageHeader";
 import AdminCard from "../../components/ui/AdminCard";
 import EmptyState from "../../components/ui/EmptyState";
 import { adminService } from "../../services/adminService";
+import toast from "react-hot-toast";
 
 export default function AuditLogsPage() {
   const theme = useTheme();
@@ -167,9 +170,34 @@ export default function AuditLogsPage() {
                           </Typography>
                         </TableCell>
                         <TableCell>
-                          <Typography variant="body2" sx={{ fontFamily: "monospace", fontSize: "0.75rem" }}>
-                            {log.target_id ? log.target_id.substring(0, 8) + "..." : "N/A"}
-                          </Typography>
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                fontFamily: "monospace",
+                                fontSize: "0.75rem",
+                                maxWidth: 180,
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                              }}
+                              title={log.target_id || "N/A"}
+                            >
+                              {log.target_id || "N/A"}
+                            </Typography>
+                            {log.target_id && (
+                              <IconButton
+                                size="small"
+                                onClick={() => {
+                                  navigator.clipboard.writeText(log.target_id!);
+                                  toast.success("Copied to clipboard");
+                                }}
+                                sx={{ p: 0.25, ml: 0.5 }}
+                              >
+                                <ContentCopy sx={{ fontSize: 14 }} />
+                              </IconButton>
+                            )}
+                          </Box>
                         </TableCell>
                         <TableCell>
                           <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
