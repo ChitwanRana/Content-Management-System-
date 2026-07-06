@@ -21,7 +21,7 @@ def upload_media(
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
-    allowed_types = ["image/jpeg", "image/png", "video/mp4"]
+    allowed_types = ["image/jpeg", "image/png", "video/mp4", "video/webm"]
 
     if file.content_type not in allowed_types:
         raise HTTPException(status_code=400, detail="Invalid file type")
