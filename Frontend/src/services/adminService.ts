@@ -98,6 +98,11 @@ export const adminService = {
     return unwrapResponse(response)?.message || "Done";
   },
 
+  async unsuspendUser(userId: string): Promise<string> {
+    const response = await adminApi.unsuspendUser(userId);
+    return unwrapResponse(response)?.message || "User unsuspended successfully";
+  },
+
   async deleteUser(userId: string, payload: DeleteUserPayload): Promise<string> {
     const response = await adminApi.deleteUser(userId, payload);
     return unwrapResponse(response)?.message || "Done";

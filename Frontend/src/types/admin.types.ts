@@ -147,6 +147,12 @@ export interface ResolveReportPayload {
   reason: string;
 }
 
+export interface AdminActionResponse {
+  success: boolean;
+  message?: string;
+  data?: Record<string, unknown>;
+}
+
 export interface DashboardStats {
   totalAdmins: number;
   totalAuthors: number;

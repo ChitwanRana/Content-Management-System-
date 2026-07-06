@@ -16,6 +16,8 @@ from app.core.security import (
 )
 from app.schemas.auth import AuthRegister, AuthLogin, VerifyOTP
 from app.models.auth import User
+from app.models.cms import Post
+from app.models.interaction import Comment,PostLike
 from app.utils.websocket_manager import notification_manager
 from app.services.notification_service import create_and_send_notification
 from app.utils.google_auth import verify_google_token
@@ -137,8 +139,23 @@ class AuthService:
                 user.is_suspended = False
                 user.suspended_until = None
                 user.suspension_reason = None
-                self.repo.db.commit()
 
+                 # RESTORE POSTS: Make them visible on the feed again
+                self.repo.db.query(Post).filter(Post.author_id == user.id).update(
+                    {"is_deleted": False}, 
+                    synchronize_session=False
+                )
+
+                # RESTORE COMMENTS: Strip away the suspension tracking prefix tag
+                user_comments = self.repo.db.query(Comment).filter(Comment.user_id == user.id).all()
+
+
+                for comment in user_comments:
+                    if "user has been suspended" in comment.content.lower():
+                        comment.content = comment.content.replace("[Content hidden. User has been suspended.]", "")
+                        comment.content = comment.content.strip()
+
+                self.repo.db.commit()
 
         token_data = {
             "sub": str(user.id),
@@ -201,7 +218,7 @@ class AuthService:
             if user.is_suspended:
                 current_time = datetime.now(timezone.utc).replace(tzinfo=None)
             
-                if user.suspended_until and user.suspended_until > current_time:
+            if user.suspended_until and user.suspended_until > current_time:
                     time_left = user.suspended_until - current_time
                     hours_left = max(1, int(time_left.total_seconds() / 3600))
                     unit = "hour" if hours_left == 1 else "hours"
@@ -209,12 +226,28 @@ class AuthService:
                     status_code=403, 
                     detail=f"Account suspended. Try again in {hours_left} {unit}."
                 )
-                else:
+            else:
                 # Suspension has safely expired
-                    user.is_suspended = False
-                    user.suspended_until = None
-                    user.suspension_reason = None
-                    self.repo.db.commit()
+                user.is_suspended = False
+                user.suspended_until = None
+                user.suspension_reason = None
+
+                 # RESTORE POSTS: Make them visible on the feed again
+                self.repo.db.query(Post).filter(Post.author_id == user.id).update(
+                    {"is_deleted": False}, 
+                    synchronize_session=False
+                )
+
+                # RESTORE COMMENTS: Strip away the suspension tracking prefix tag
+                user_comments = self.repo.db.query(Comment).filter(Comment.user_id == user.id).all()
+
+
+                for comment in user_comments:
+                    if "user has been suspended" in comment.content.lower():
+                        comment.content = comment.content.replace("[Content hidden. User has been suspended.]", "")
+                        comment.content = comment.content.strip()
+
+                self.repo.db.commit()
 
 
         token_data = {
@@ -292,7 +325,7 @@ class AuthService:
 
         # Swapped to use bg_tasks to keep the API responsive
         bg_tasks.add_task(
-            send_otp_email,
+            send_resetpassotp_email,
             email,
             "OTP to Reset Password",
             {
@@ -339,7 +372,26 @@ class AuthService:
         user.suspension_reason = reason
         
         user.suspended_until = (datetime.now(timezone.utc) + timedelta(hours=hours)).replace(tzinfo=None)
+        
+         # SOFT DELETE CONTENT: Mark all posts published by the suspended user as deleted
+        db.query(Post).filter(Post.author_id == target_user_id).update(
+            {"is_deleted": True}, 
+            synchronize_session=False
+        )
 
+        # SAFE MASKING: Loops through and appends a prefix so text is NEVER lost
+        comments = db.query(Comment).filter(Comment.user_id == target_user_id).all()
+        for comment in comments:
+            if not comment.content.startswith("[Content hidden. User has been suspended.]"):
+                # Keeps the original comment.content safe at the end!
+                comment.content = f"[Content hidden. User has been suspended.] {comment.content}"
+
+
+        # 4. REDUCE LIKE COUNT: Wipe the records completely out of the composite key table
+        # This will automatically lower the count results for feed metrics
+        db.query(PostLike).filter(PostLike.user_id == target_user_id).delete(
+            synchronize_session=False
+        )
         db.commit()
         db.refresh(user)
         
@@ -347,7 +399,7 @@ class AuthService:
        
         # Dispatched via background tasks to prevent blocking API responses
         bg_tasks.add_task(
-            send_otp_email,
+            send_suspension_email,
             user.email,
            "Account Suspended Notice",
             {
@@ -370,3 +422,37 @@ class AuthService:
                 "until": user.suspended_until.isoformat()
             }
         }
+    
+    async def manually_unsuspend_user(self, db: Session, target_user_id: UUID) -> dict:
+        """
+        Call this function whenever an admin lifts a suspension manually,
+        or call it from your admin API routes to guarantee complete data restoration.
+        """
+
+        user = db.query(User).filter(User.id == target_user_id).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        user.is_suspended = False
+        user.suspended_until = None
+        user.suspension_reason = None
+
+        # RESTORE POSTS: Re-activate all soft-deleted posts instantly
+        db.query(Post).filter(Post.author_id == target_user_id).update(
+            {"is_deleted": False}, 
+            synchronize_session=False
+        )
+
+        # RESTORE COMMENTS: Loop through and pull the mask away in memory
+        user_comments = db.query(Comment).filter(Comment.user_id == target_user_id).all()
+        for comment in user_comments:
+            if "user has been suspended" in comment.content.lower():
+                # Handle the variation with the trailing space first
+                comment.content = comment.content.replace("[Content hidden. User has been suspended.] ", "")
+                # Handle the variation without the trailing space
+                comment.content = comment.content.replace("[Content hidden. User has been suspended.]", "")
+                comment.content = comment.content.strip()
+
+        db.commit()
+        return {"success": True, "message": "User and all related assets successfully restored."}
+

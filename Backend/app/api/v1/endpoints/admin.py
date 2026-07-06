@@ -488,6 +488,35 @@ async def suspend_user(
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+@router.post("/users/{user_id}/unsuspend", status_code=status.HTTP_200_OK)
+async def unsuspend_user(
+    user_id: UUID,
+    db: Session = Depends(get_db),
+    admin = Depends(admin_only),
+    auth_service: AuthService = Depends(get_auth_service)
+):
+    try:
+        result = await auth_service.manually_unsuspend_user(
+            db=db, 
+            target_user_id=user_id
+        )
+
+        audit_log_service.log_admin_event(
+            db=db,
+            admin_id=admin.id,
+            action="USER_UNSUSPENDED",
+            violation_type="ADMIN_REINSTATEMENT",
+            target_type="User",
+            target_id=user_id,
+            target_author_id=user_id,
+            meta_data={"note": "Account suspension manually revoked by administrator."}
+        )
+        
+        return result
+    except HTTPException as he:
+        raise he
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 @router.delete("/users/{user_id}")
 def delete_user(

@@ -12,6 +12,7 @@ import type {
   DeleteCommentPayload,
   DismissReportPayload,
   ResolveReportPayload,
+  AdminActionResponse,
   Template,
   Category,
   DashboardStats,
@@ -86,6 +87,9 @@ export const adminApi = {
       null,
       { params: payload }
     ),
+
+  unsuspendUser: (userId: string) =>
+    axiosInstance.post<AdminActionResponse>(`${BASE_PATH}/users/${userId}/unsuspend`),
 
   deleteUser: (userId: string, payload: DeleteUserPayload) =>
     axiosInstance.delete<{ message: string }>(`${BASE_PATH}/users/${userId}`, {

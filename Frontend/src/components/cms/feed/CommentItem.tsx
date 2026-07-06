@@ -28,21 +28,21 @@ export default function CommentItem({
   });
 
   const isMyComment = comment.user_id === currentUserId;
-  
-  console.log("COMMENT_USER",comment.user_id)
-    console.log("CURRENT_USER",currentUserId)
-    console.log("IS MY COMMENT", comment.user_id===currentUserId)
+  const isSuspendedUser = comment.content.includes("User has been suspended");
 
   return (
     <Paper
       variant="outlined"
       sx={{
         p: 2,
+        backgroundColor: isSuspendedUser ? "action.hover" : "background.paper",
+        borderColor: isSuspendedUser ? "divider" : "outlined.border",
       }}
     >
       <Stack direction="row" spacing={2}>
-        <Avatar src={authorAvatar}>{comment.user_detail?.name?.[0]}</Avatar>
-
+        <Avatar src={authorAvatar}>
+       {isSuspendedUser ? "#" : (comment.user_detail?.name?.[0] || "?")}        
+       </Avatar>
         <Stack flex={1}>
           <Stack
             direction="row"
@@ -50,8 +50,11 @@ export default function CommentItem({
             alignItems="center"
           >
             <Stack>
-              <Typography fontWeight={600}>
-                {comment.user_detail?.name}
+              <Typography 
+                fontWeight={600}
+                sx={{ color: isSuspendedUser ? "text.secondary" : "text.primary" }}
+              >
+              {isSuspendedUser ? "Suspended User" : (comment.user_detail?.name || "Anonymous")}
               </Typography>
 
               <Typography variant="caption" color="text.secondary">
@@ -60,19 +63,35 @@ export default function CommentItem({
             </Stack>
 
             <Stack direction="row">
-              {isMyComment ? (
-                <IconButton color="error" onClick={() => onDelete(comment)}>
-                  <DeleteOutlined />
-                </IconButton>
-              ) : (
-                <IconButton onClick={() => onReport(comment)}>
-                  <FlagOutlinedIcon />
-                </IconButton>
+              {/* Hide action controls if the user is suspended to block reports/deletes */}
+              {!isSuspendedUser && (
+                isMyComment ? (
+                  <IconButton color="error" onClick={() => onDelete(comment)}>
+                    <DeleteOutlined />
+                  </IconButton>
+                ) : (
+                  <IconButton onClick={() => onReport(comment)}>
+                    <FlagOutlinedIcon />
+                  </IconButton>
+                )
               )}
             </Stack>
           </Stack>
 
-          <Typography>{comment.content}</Typography>
+          <Typography
+            sx={{
+              mt: 1,
+              fontSize: "14px",
+              lineHeight: 1.6,
+              filter: isSuspendedUser ? "blur(4px)" : "none",
+              userSelect: isSuspendedUser ? "none" : "auto",
+              transition: "filter 0.3s ease",
+              color: isSuspendedUser ? "text.secondary" : "text.primary",
+            }}
+            title={isSuspendedUser ? "Hidden due to account suspension" : undefined}
+          >
+            {comment.content}
+          </Typography>
         </Stack>
       </Stack>
     </Paper>
