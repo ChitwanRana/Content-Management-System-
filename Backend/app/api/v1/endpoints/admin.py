@@ -10,6 +10,7 @@ from app.db.debs import get_db
 from app.dependencies.auth import admin_only, get_auth_service
 from app.models.auth import User
 from app.models.cms import Post, Tag
+from app.models.interaction import PostLike
 from app.models.interaction import Comment  
 from app.models.report import Report, ReportStatusEnum, ViolationTypeEnum
 from app.models.audit_log import AdminAuditLog
@@ -131,31 +132,6 @@ def get_all_posts(
         }
         for post in posts
     ]
-
-# @router.get("/drafts")
-# async def list_draft_posts(
-#     skip: int = 0,
-#     limit: int = 10,
-#     db: Session = Depends(get_db),
-#     user = Depends(get_current_user)
-# ):
-#     # ✅ admin check
-#     if user.role != UserRole.ADMIN:
-#         raise HTTPException(status_code=403, detail="Admin only access")
-
-#     posts = db.query(Post)\
-#         .filter(Post.status == "draft")\
-#         .offset(skip)\
-#         .limit(limit)\
-#         .all()
-
-#     return {
-#         "success": True,
-#         "data": posts,
-#         "message": "Draft posts fetched (admin only)"
-#     }
-
-# --- Compliance Trail Audit Logs ---
 
 @router.get("/audit-logs", response_model=List[AuditLogResponse])
 def get_admin_audit_logs(
@@ -342,7 +318,6 @@ def resolve_report_manually(
     db.commit()
     return {"message": "Report status marked as resolved manually."}
 
-# --- Destructive Moderation Controls ---
 
 @router.patch("/posts/{post_id}/soft-delete")
 async def soft_delete_post(
@@ -544,6 +519,21 @@ def delete_user(
         meta_data={"deleted_user_email": user_email, "reason_text": reason}
     )
 
+    # Permanently deletes of likes made by this user
+    db.query(PostLike).filter(PostLike.user_id == user_id).delete(
+        synchronize_session=False
+    )
+    # Permanently deletes all comments written by this user across the entire platform
+    db.query(Comment).filter(Comment.user_id == user_id).delete(
+        synchronize_session=False
+    )
+
+    # PURGE INTERACTIONS LEFT BY *OTHERS* ON THIS USER'S POSTS
+    user_post_ids = db.query(Post.id).filter(Post.author_id == user_id).subquery()
+    # Wipes out comment/like records targeting this user's posts to prevent constraint crashes
+    db.query(PostLike).filter(PostLike.post_id.in_(user_post_ids)).delete(synchronize_session=False)
+    db.query(Comment).filter(Comment.post_id.in_(user_post_ids)).delete(synchronize_session=False)
+
     db.delete(user)
     db.flush() 
 
@@ -554,7 +544,7 @@ def delete_user(
 
     db.commit()
     
-    return {"message": "User deleted successfully"}
+    return {"message": "User and all related contents deleted successfully"}
 
 
 @router.get("/stats")
