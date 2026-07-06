@@ -28,7 +28,7 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 
 import { authApi } from "../../api/authApi";
-import { Captcha } from "./captcha";
+import { Captcha } from "./Captcha";
 
 interface RegisterValues {
   name: string;

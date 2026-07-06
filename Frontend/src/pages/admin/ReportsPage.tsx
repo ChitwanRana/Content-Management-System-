@@ -132,6 +132,39 @@ export default function ReportsPage() {
     }
   };
 
+  const getViolationLabel = (type: string) => {
+    const map: Record<string, string> = {
+      NONE: "None",
+      ADULT_CONTENT: "Adult Content",
+      ABUSIVE_LANGUAGE: "Abusive Language",
+      SPAM: "Spam",
+      MULTIPLE_VIOLATIONS: "Multiple Violations",
+      HATE_SPEECH: "Hate Speech",
+      OTHER: "Other",
+    };
+    return map[type] ?? type.replace(/_/g, " ");
+  };
+
+  const getViolationColor = (type: string) => {
+    switch (type) {
+      case "ADULT_CONTENT": return "error";
+      case "ABUSIVE_LANGUAGE": return "warning";
+      case "HATE_SPEECH": return "error";
+      case "SPAM": return "info";
+      case "MULTIPLE_VIOLATIONS": return "error";
+      default: return "default";
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case "PENDING": return <Schedule sx={{ fontSize: 14 }} />;
+      case "RESOLVED": return <CheckCircle sx={{ fontSize: 14 }} />;
+      case "DISMISSED": return <Cancel sx={{ fontSize: 14 }} />;
+      default: return <Warning sx={{ fontSize: 14 }} />;
+    }
+  };
+
   const getTargetIcon = (type: string) => {
     switch (type) {
       case "POST":
@@ -201,18 +234,23 @@ export default function ReportsPage() {
                         <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                           {report.target_type}
                         </Typography>
+                      </Box>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.5, flexWrap: "wrap" }}>
                         <Chip
                           size="small"
+                          icon={getStatusIcon(report.status)}
                           label={report.status}
                           color={getStatusColor(report.status)}
-                          sx={{ height: 20, fontSize: "0.7rem", fontWeight: 600 }}
+                          sx={{ height: 22, fontSize: "0.7rem", fontWeight: 600 }}
+                        />
+                        <Chip
+                          size="small"
+                          label={getViolationLabel(report.violation_type)}
+                          color={getViolationColor(report.violation_type) as any}
+                          variant="outlined"
+                          sx={{ height: 22, fontSize: "0.7rem", fontWeight: 600 }}
                         />
                       </Box>
-                      <Chip
-                        size="small"
-                        label={report.violation_type.replace(/_/g, " ")}
-                        sx={{ height: 20, fontSize: "0.7rem", mr: 1 }}
-                      />
                       {report.details && (
                         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontSize: "0.8125rem" }}>
                           {report.details}

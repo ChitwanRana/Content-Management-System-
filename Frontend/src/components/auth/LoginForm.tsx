@@ -21,7 +21,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import GoogleLoginButton from "./GoogleLoginButton";
-import { Captcha } from "./captcha";
+import { Captcha } from "./Captcha";
 
 interface LoginFormProps {
   adminOnly?: boolean;

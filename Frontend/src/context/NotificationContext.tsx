@@ -4,6 +4,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useCallback,
   type ReactNode,
 } from "react";
 
@@ -30,7 +31,7 @@ export function NotificationProvider({ children }: Props) {
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
 
-  const refreshNotifications = async () => {
+  const refreshNotifications = useCallback(async () => {
     try {
       const response = await notificationApi.getNotifications();
 
@@ -38,11 +39,9 @@ export function NotificationProvider({ children }: Props) {
     } catch (error) {
       console.error("FAILED TO LOAD NOTIFICATIONS", error);
     }
-  };
+  }, []);
 
-  const markAsRead = async (notificationId: string) => {
-    await notificationApi.markAsRead(notificationId);
-
+  const markAsRead = useCallback(async (notificationId: string) => {
     setNotifications((prev) =>
       prev.map((n) =>
         n.id === notificationId
@@ -53,18 +52,39 @@ export function NotificationProvider({ children }: Props) {
           : n,
       ),
     );
-  };
 
-  const markAllAsRead = async () => {
-    await notificationApi.markAllAsRead();
+    try {
+      await notificationApi.markAsRead(notificationId);
+    } catch (error) {
+      console.error("FAILED TO MARK NOTIFICATION AS READ", error);
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.id === notificationId
+            ? {
+                ...n,
+                is_read: false,
+              }
+            : n,
+        ),
+      );
+    }
+  }, []);
 
+  const markAllAsRead = useCallback(async () => {
     setNotifications((prev) =>
       prev.map((n) => ({
         ...n,
         is_read: true,
       })),
     );
-  };
+
+    try {
+      await notificationApi.markAllAsRead();
+    } catch (error) {
+      console.error("FAILED TO MARK ALL AS READ", error);
+      await refreshNotifications();
+    }
+  }, [refreshNotifications]);
 
   useEffect(() => {
     if (!user) {
@@ -84,9 +104,12 @@ export function NotificationProvider({ children }: Props) {
     return () => {
       notificationSocket.disconnect();
     };
-  }, [user]);
+  }, [user, refreshNotifications]);
 
-  const unreadCount = notifications.filter((n) => !n.is_read).length;
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => !n.is_read).length,
+    [notifications],
+  );
 
   const value = useMemo<NotificationContextType>(
     () => ({
@@ -96,7 +119,7 @@ export function NotificationProvider({ children }: Props) {
       markAllAsRead,
       refreshNotifications,
     }),
-    [notifications],
+    [notifications, unreadCount, markAsRead, markAllAsRead, refreshNotifications],
   );
 
   return (
