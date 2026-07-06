@@ -120,11 +120,14 @@ export default function UserManagementPage() {
         violation_type: violationType,
         hours: suspendHours,
       });
+      toast.success("User suspended successfully");
       setSuspendDialogOpen(false);
       resetDialog();
       loadUsers();
-    } catch (error) {
-      console.error("Failed to suspend user:", error);
+    } catch (error:any) {
+      const backendError = error.response?.data?.detail || error.message;
+      console.error("Failed to suspend user:", backendError);
+      toast.error("Failed to suspend user");
     } finally {
       setActionLoading(false);
     }

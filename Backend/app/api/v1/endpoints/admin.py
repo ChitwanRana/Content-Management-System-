@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
 from sqlalchemy.orm import Session
 from uuid import UUID
 from datetime import datetime, timedelta
@@ -457,6 +457,7 @@ async def delete_comment(
 async def suspend_user(
     user_id: UUID,
     reason: str, 
+    background_tasks:BackgroundTasks,
     violation_type: ViolationTypeEnum = ViolationTypeEnum.OTHER,
     hours: int = 24,
     db: Session = Depends(get_db),
@@ -469,7 +470,7 @@ async def suspend_user(
             target_user_id=user_id, 
             reason=reason, 
             hours=hours, 
-            admin_user=admin
+            bg_tasks=background_tasks
         )
         saved_violation_tag = reason if violation_type == ViolationTypeEnum.OTHER else violation_type.value
 

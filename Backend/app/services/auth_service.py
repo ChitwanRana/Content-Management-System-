@@ -4,10 +4,10 @@ from fastapi import HTTPException, BackgroundTasks
 from uuid import UUID
 from typing import Any
 from sqlalchemy.orm import Session
-
+from fastapi import BackgroundTasks
 from app.repository.auth_repo import AuthRepository
 from app.utils.redis_client import redis_client
-from app.utils.email import send_otp_email
+from app.utils.email import send_otp_email,send_resendotp_email,send_resetpassotp_email,send_suspension_email
 from app.core.security import (
     hash_password,
     verify_password,
@@ -60,7 +60,7 @@ class AuthService:
             {
                 "title": "Verify Your Account",
                 "name": data.name,
-                "message": "Use the following OTP",
+                "message": "Thank you for joining our CMS platform. Use the following verification OTP to activate your account registration profile safely.",
                 "otp": otp
             }
         )
@@ -122,13 +122,23 @@ class AuthService:
             raise HTTPException(status_code=403, detail="Email not verified")
 
         if user.is_suspended:
-            if user.suspended_until and user.suspended_until > datetime.now(timezone.utc):
-                raise HTTPException(status_code=403, detail="Account suspended")
+            current_time = datetime.now(timezone.utc).replace(tzinfo=None)
+            
+            if user.suspended_until and user.suspended_until > current_time:
+                    time_left = user.suspended_until - current_time
+                    hours_left = max(1, int(time_left.total_seconds() / 3600))
+                    unit = "hour" if hours_left == 1 else "hours"
+                    raise HTTPException(
+                    status_code=403, 
+                    detail=f"Account suspended. Try again in {hours_left} {unit}."
+                )
             else:
+                # Suspension has safely expired
                 user.is_suspended = False
                 user.suspended_until = None
                 user.suspension_reason = None
                 self.repo.db.commit()
+
 
         token_data = {
             "sub": str(user.id),
@@ -188,14 +198,24 @@ class AuthService:
             except Exception:
                 pass  
 
-        if user.is_suspended:
-            if user.suspended_until and user.suspended_until > datetime.now(timezone.utc):
-                raise HTTPException(status_code=403, detail="Account suspended")
-            else:
-                user.is_suspended = False
-                user.suspended_until = None
-                user.suspension_reason = None
-                self.repo.db.commit()
+            if user.is_suspended:
+                current_time = datetime.now(timezone.utc).replace(tzinfo=None)
+            
+                if user.suspended_until and user.suspended_until > current_time:
+                    time_left = user.suspended_until - current_time
+                    hours_left = max(1, int(time_left.total_seconds() / 3600))
+                    unit = "hour" if hours_left == 1 else "hours"
+                    raise HTTPException(
+                    status_code=403, 
+                    detail=f"Account suspended. Try again in {hours_left} {unit}."
+                )
+                else:
+                # Suspension has safely expired
+                    user.is_suspended = False
+                    user.suspended_until = None
+                    user.suspension_reason = None
+                    self.repo.db.commit()
+
 
         token_data = {
             "sub": str(user.id),
@@ -246,13 +266,13 @@ class AuthService:
         await redis_client.set_pending_registration(email, pending_data, ttl=300)
 
         bg_tasks.add_task(
-            send_otp_email,
+            send_resendotp_email,
             email,
             "Resend OTP",
             {
-                "title": "OTP Resent",
+                "title": "Your new verification OTP",
                 "name": pending_data["name"],
-                "message": "Here is your new OTP",
+                "message": "We received an application requesting a fresh validation code. Please process your verification step using the code generated below.",
                 "otp": new_otp
             }
         )
@@ -278,7 +298,7 @@ class AuthService:
             {
                 "title": "Reset Your Password",
                 "name": email.split('@')[0],
-                "message": "Use the following code to reset your password",
+                "message": "Use the following OTP to reset your password",
                 "otp": otp
             }
         )
@@ -318,22 +338,24 @@ class AuthService:
         user.is_suspended = True
         user.suspension_reason = reason
         
-        # Updated from datetime.utcnow() to modern offset-aware datetime object
-        user.suspended_until = datetime.now(timezone.utc) + timedelta(hours=hours)
+        user.suspended_until = (datetime.now(timezone.utc) + timedelta(hours=hours)).replace(tzinfo=None)
 
         db.commit()
         db.refresh(user)
-
+        
+        unit = "hour" if hours == 1 else "hours"
+       
         # Dispatched via background tasks to prevent blocking API responses
         bg_tasks.add_task(
             send_otp_email,
             user.email,
-            "Account Suspended",
+           "Account Suspended Notice",
             {
-                "title": "Account Suspended",
-                "name": user.email.split('@')[0],
-                "message": f"Your account has been suspended for: {reason}",
-                "otp": f"Duration: {hours} hours"
+                "title": "Account Access Restricted",
+                "name": "User",
+                "message": "An administrative review flag has temporarily limited your user platform interaction rights due to a policy compliance mismatch.",
+                "reason": reason,
+                "duration": f"{hours} {unit}"
             }
         )
 

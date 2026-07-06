@@ -9,13 +9,9 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 TEMPLATES_DIR = BASE_DIR / "templates"
 
-def send_otp_email(
-    to_email: str,
-    subject: str,
-    context: dict,
-):
+def _send_core_email(to_email: str, subject: str, context: dict):
     """
-    Renders an HTML template and sends an email via SMTP.
+    Renders the unified email.html template and sends the email via SMTP.
     """
     try:
         # 1. Setup Jinja2 Environment
@@ -47,3 +43,23 @@ def send_otp_email(
 
     except Exception as e:
         print(f"ERROR: Failed to send email to {to_email}. Reason: {str(e)}")
+
+
+def send_otp_email(to_email: str, subject: str, context: dict):
+    """Handles initial user registration verification emails."""
+    _send_core_email(to_email, subject, context)
+
+
+def send_resendotp_email(to_email: str, subject: str, context: dict):
+    """Handles manually re-requested registration code emails."""
+    _send_core_email(to_email, subject, context)
+
+
+def send_resetpassotp_email(to_email: str, subject: str, context: dict):
+    """Handles account password reset recovery token emails."""
+    _send_core_email(to_email, subject, context)
+
+
+def send_suspension_email(to_email: str, subject: str, context: dict):
+    """Handles administrative user ban and restriction notification emails."""
+    _send_core_email(to_email, subject, context)
