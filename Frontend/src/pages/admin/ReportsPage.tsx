@@ -236,6 +236,9 @@ export default function ReportsPage() {
                         </Typography>
                       </Box>
                       <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.5, flexWrap: "wrap" }}>
+                        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                          Status:
+                        </Typography>
                         <Chip
                           size="small"
                           icon={getStatusIcon(report.status)}
@@ -243,6 +246,10 @@ export default function ReportsPage() {
                           color={getStatusColor(report.status)}
                           sx={{ height: 22, fontSize: "0.7rem", fontWeight: 600 }}
                         />
+                        <Box component="span" sx={{ width: 8 }} />
+                        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                          Violation:
+                        </Typography>
                         <Chip
                           size="small"
                           label={getViolationLabel(report.violation_type)}

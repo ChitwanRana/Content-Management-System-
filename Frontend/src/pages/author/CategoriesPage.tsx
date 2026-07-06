@@ -234,11 +234,14 @@ export default function CategoriesPage() {
               sm: "repeat(2, 1fr)",
               md: "repeat(3, 1fr)",
             },
+            gridAutoRows: "1fr",
             gap: 2.5,
           }}
         >
           {filteredPosts.map((post) => (
-            <PostCardItem key={post.id} post={post} />
+            <Box key={post.id} sx={{ minWidth: 0 }}>
+              <PostCardItem post={post} />
+            </Box>
           ))}
         </Box>
       )}
