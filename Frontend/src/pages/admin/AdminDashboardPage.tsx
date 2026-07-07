@@ -112,7 +112,6 @@ export default function AdminDashboardPage() {
       <PageHeader
         title="Dashboard"
         subtitle="System overview"
-        description="Monitor platform health at a glance. Jump to any section using the stat cards or quick actions below."
         action={
           <Tooltip title="Refresh stats">
             <IconButton onClick={() => loadStats()} disabled={loading}>
@@ -123,8 +122,8 @@ export default function AdminDashboardPage() {
       />
 
       <PageIntro icon={<Shield sx={{ fontSize: 22 }} />}>
-        Use the dashboard to monitor platform health. Stat cards link directly to each section —
-        review pending reports first if the count is non-zero.
+      Monitor platform health at a glance. 
+      Jump to any section using the stat cards or quick actions below.
       </PageIntro>
 
       <Grid container spacing={2.5} sx={{ mb: 4 }}>
