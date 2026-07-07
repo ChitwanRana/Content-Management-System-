@@ -29,12 +29,6 @@ async def create_report(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """
-    Submit a moderation violation report against a Post, Comment, or User.
-    Rate limited to 5 submissions every 5 minutes.
-    
-    Swagger will display native form fields and dropdown boxes instead of a JSON editor!
-    """
     repo = ReportRepository(db)
     service = ReportService(repo)
     
@@ -45,9 +39,7 @@ async def create_report(
         violation_type=violation_type,
         details=details
     )
-    
     return await service.file_new_report(current_user_id=current_user.id, report_data=report_in)
-
 
 
 @router.get("/report-status", response_model=List[UserReportStatusResponse])
@@ -58,7 +50,6 @@ def get_my_reports_status(
     current_user: User = Depends(get_current_user)
 ):
 
-    # Restricting the query strictly to reports where reporter_id matches the token holder
     user_reports = (
         db.query(Report)
         .filter(Report.reporter_id == current_user.id)
