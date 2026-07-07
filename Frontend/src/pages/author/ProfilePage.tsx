@@ -9,7 +9,12 @@ import {
   alpha,
   useTheme,
 } from "@mui/material";
-import { Person, Email, CalendarToday, VerifiedUser } from "@mui/icons-material";
+import {
+  Person,
+  Email,
+  CalendarToday,
+  VerifiedUser,
+} from "@mui/icons-material";
 import { motion } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
 import { getAvatarUrl } from "../../utils/avatar";
@@ -53,15 +58,11 @@ export default function ProfilePage() {
 
   return (
     <Box>
-      <PageHeader
-        title="Profile"
-        subtitle="Your account"
-        description="View your account information, role, and membership status."
-      />
+      <PageHeader title="Profile" subtitle="Your account" />
 
       <PageIntro icon={<Person sx={{ fontSize: 22 }} />}>
-        This is your public-facing profile within the CMS. Account settings like password and
-        notifications can be managed from the Settings page.
+        This is your public-facing profile within the CMS.View your account
+        information, role, and membership status.
       </PageIntro>
 
       <Grid container spacing={4}>
@@ -80,7 +81,7 @@ export default function ProfilePage() {
                 bgcolor: alpha(theme.palette.background.paper, 0.8),
               }}
             >
-              <Stack spacing={3} alignItems="center">
+              <Stack spacing={3} alignItems="center" justifyContent="center">
                 <Box
                   sx={{
                     width: 120,
@@ -101,17 +102,26 @@ export default function ProfilePage() {
                   </Avatar>
                 </Box>
 
-                <Box>
-                  <Typography variant="h5" sx={{ fontWeight: 800, letterSpacing: "-0.02em" }}>
+                <Stack spacing={1} alignItems="center" width="100%">
+                  <Typography
+                    variant="h5"
+                    sx={{ fontWeight: 800, letterSpacing: "-0.02em" }}
+                  >
                     {user.profile?.name}
                   </Typography>
-                  <Stack direction="row" alignItems="center" justifyContent="center" gap={0.5} mt={0.5}>
-                    <Email sx={{ fontSize: 14, color: "text.secondary" }} />
+
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="center"
+                    spacing={1.5}
+                  >
+                    <Email sx={{ fontSize: 16, color: "text.secondary" }} />
                     <Typography variant="body2" color="text.secondary">
                       {user.email}
                     </Typography>
                   </Stack>
-                </Box>
+                </Stack>
 
                 <Chip
                   label={user.role}
@@ -119,6 +129,8 @@ export default function ProfilePage() {
                     fontWeight: 700,
                     background: theme.customGradients.primary,
                     color: "#fff",
+                    width: "100%",
+                    maxWidth: 200,
                   }}
                 />
               </Stack>
@@ -172,12 +184,26 @@ export default function ProfilePage() {
                             transition: "all 0.25s ease",
                             "&:hover": {
                               transform: "translateY(-4px)",
-                              background: alpha(theme.palette.primary.main, 0.08),
+                              background: alpha(
+                                theme.palette.primary.main,
+                                0.08,
+                              ),
                             },
                           }}
                         >
-                          <Stack direction="row" alignItems="center" spacing={1.5} mb={1.5}>
-                            <Icon sx={{ fontSize: 18, color: "primary.main", opacity: 0.85 }} />
+                          <Stack
+                            direction="row"
+                            alignItems="center"
+                            spacing={1.5}
+                            mb={1.5}
+                          >
+                            <Icon
+                              sx={{
+                                fontSize: 18,
+                                color: "primary.main",
+                                opacity: 0.85,
+                              }}
+                            />
                             <Typography
                               variant="body2"
                               sx={{
@@ -194,7 +220,9 @@ export default function ProfilePage() {
                             sx={{
                               fontSize: "1.05rem",
                               fontWeight: 700,
-                              color: item.highlight ? "success.main" : "text.primary",
+                              color: item.highlight
+                                ? "success.main"
+                                : "text.primary",
                               pl: 0.5,
                             }}
                           >

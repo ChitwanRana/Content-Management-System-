@@ -31,7 +31,6 @@ export default function NotificationsPage() {
       <PageHeader
         title="Notifications"
         subtitle={unreadCount > 0 ? `${unreadCount} unread` : "All caught up"}
-        description="Stay in the loop on comments, likes, moderation updates, and team activity. Click any notification to jump to the relevant post."
         action={
           unreadCount > 0 ? (
             <Button
@@ -47,8 +46,8 @@ export default function NotificationsPage() {
       />
 
       <PageIntro icon={<NotificationsIcon sx={{ fontSize: 20 }} />}>
-        Notifications arrive in real time via WebSocket. Unread items are highlighted so you
-        never miss important engagement on your content.
+        Unread items are highlighted so you never miss important engagement on your content.
+        Stay in the loop on comments, likes and moderation updates. 
       </PageIntro>
 
       {notifications.length === 0 ? (

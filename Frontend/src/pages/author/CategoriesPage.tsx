@@ -89,12 +89,11 @@ export default function CategoriesPage() {
       <PageHeader
         title="Discover Content"
         subtitle="Browse by category and tags"
-        description="Filter the community feed to find posts that match your interests. Combine categories and tags to narrow results."
       />
 
       <PageIntro icon={<Explore sx={{ fontSize: 20 }} />}>
-        Categories and tags are assigned by authors when publishing. Use the filters below
-        to explore content organized around topics you care about.
+      Filter the community feed to find posts that match your interests. 
+      Combine categories and tags to narrow results.
       </PageIntro>
 
       <FilterPanel
