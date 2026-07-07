@@ -30,6 +30,7 @@ export default function SettingsPage() {
   const [name, setName] = useState(user?.profile?.name ?? "");
   const [selectedAvatar, setSelectedAvatar] = useState(user?.profile?.avatar_id ?? "");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [filePreview, setFilePreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const handleSave = async () => {
@@ -47,17 +48,18 @@ export default function SettingsPage() {
     setLoading(false);
   };
    
-  const previewAvatar = selectedAvatar ? getAvatarUrl({
-    avatar_id: selectedAvatar,
-  }):
-  getAvatarUrl(user?.profile);
+  const previewAvatar = filePreview 
+    ? filePreview 
+    : selectedAvatar 
+      ? getAvatarUrl({ avatar_id: selectedAvatar })
+      : getAvatarUrl(user?.profile);
 
   return (
     <Box>
       <PageHeader
         title="Settings"
         subtitle="Profile & preferences"
-        description="Update your display name and avatar, or change your password via email OTP."
+        description="Update your avatar, change your password via email OTP."
       />
 
       <Grid container spacing={3}>
@@ -80,16 +82,25 @@ export default function SettingsPage() {
                   fullWidth
                   label="Full Name"
                   value={name}
+                  disabled
                   onChange={(e) => setName(e.target.value)}
                 />
               </Stack>
 
               <Divider />
 
-              {/* AVATAR GRID */}
-              <Box>
-                <Typography fontWeight={600} mb={1}>
-                  Choose Avatar
+              {/* PREDEFINED AVATAR SELECTION */}
+              <Box 
+                sx={{ 
+                  p: 2, 
+                  borderRadius: 2, 
+                  bgcolor: selectedAvatar ? alpha(theme.palette.primary.main, 0.04) : 'transparent',
+                  border: selectedAvatar ? `1px solid ${alpha(theme.palette.primary.main, 0.15)}` : '1px solid transparent',
+                  transition: '0.2s'
+                }}
+              >
+                <Typography fontWeight={600} mb={1.5} color="text.primary">
+                  Choose an Avatar
                 </Typography>
 
                 <Grid container spacing={2}>
@@ -114,6 +125,7 @@ export default function SettingsPage() {
                         onClick={() => {
                           setSelectedAvatar(avatar.id);
                           setSelectedFile(null);
+                          setFilePreview(null);
                         }}
                       />
                     </Grid>
@@ -121,30 +133,61 @@ export default function SettingsPage() {
                 </Grid>
               </Box>
 
-              {/* UPLOAD */}
-              <Box>
-                <Button component="label" variant="outlined">
-                  Upload Image
-                  <input
-                    hidden
-                    type="file"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        setSelectedFile(file);
-                        setSelectedAvatar("");
-                      }
-                    }}
-                  />
-                </Button>
+              {/* SEPARATION DIVIDER */}
+              <Divider sx={{ my: 1 }}>
+                <Chip label="OR" size="small" sx={{ fontSize: '0.75rem', fontWeight: 'bold', px: 1 }} />
+              </Divider>
 
-                {selectedFile && (
-                  <Typography mt={1}>{selectedFile.name}</Typography>
-                )}
+              {/* CUSTOM IMAGE UPLOAD */}
+              <Box 
+                sx={{ 
+                  p: 2, 
+                  borderRadius: 2, 
+                  bgcolor: selectedFile ? alpha(theme.palette.primary.main, 0.04) : 'transparent',
+                  border: selectedFile ? `1px solid ${alpha(theme.palette.primary.main, 0.15)}` : '1px solid transparent',
+                  transition: '0.2s'
+                }}
+              >
+                <Typography fontWeight={600} mb={1.5} color="text.primary">
+                  Upload From Device
+                </Typography>
+
+                <Stack direction="row" alignItems="center" spacing={2}>
+                  <Button component="label" variant="outlined">
+                    Select File
+                    <input
+                      hidden
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          setSelectedFile(file);
+                          setFilePreview(URL.createObjectURL(file));
+                          setSelectedAvatar("");
+                        }
+                      }}
+                    />
+                  </Button>
+
+                  {selectedFile && (
+                    <Box>
+                      <Typography variant="body2" fontWeight={500} color="text.primary" noWrap sx={{ maxWidth: 200 }}>
+                        {selectedFile.name}
+                      </Typography>
+                    </Box>
+                  )}
+                </Stack>
               </Box>
 
-              <Button variant="contained" onClick={handleSave} disabled={loading}>
-                Save Changes
+              <Button 
+                variant="contained" 
+                onClick={handleSave} 
+                disabled={loading || (!selectedAvatar && !selectedFile)}
+                size="large"
+                sx={{ mt: 1 }}
+              >
+                {loading ? "Saving..." : "Save Changes"}
               </Button>
             </Stack>
           </Card>

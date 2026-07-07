@@ -7,6 +7,7 @@ import avatar6 from "../assets/avatars/avatar6.png";
 import avatar7 from "../assets/avatars/avatar7.png";
 import avatar8 from "../assets/avatars/avatar8.png";
 import avatar9 from "../assets/avatars/avatar9.png";
+import avatar10 from "../assets/avatars/avatar10.png";
 
 export const avatarMap = {
   avatar1,
@@ -18,6 +19,7 @@ export const avatarMap = {
   avatar7,
   avatar8,
   avatar9,
+  avatar10
 };
 
 export const AVATARS = [
@@ -30,4 +32,6 @@ export const AVATARS = [
   { id: "avatar7", src: avatar7 },
   { id: "avatar8", src: avatar8 },
   { id: "avatar9", src: avatar9 },
+  { id: "avatar10", src: avatar10 },
+
 ];
