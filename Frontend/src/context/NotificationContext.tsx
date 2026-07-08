@@ -86,6 +86,24 @@ export function NotificationProvider({ children }: Props) {
     }
   }, [refreshNotifications]);
 
+  const deleteNotification = useCallback(async (notificationId: string) => {
+    let backupNotifications: Notification[] = [];
+    
+    setNotifications((prev) => {
+      backupNotifications = prev;
+      return prev.filter((n) => n.id !== notificationId);
+    });
+
+    try {
+      await notificationApi.deleteNotification(notificationId);
+      toast.success("Notification deleted");
+    } catch (error) {
+      console.error("FAILED TO DELETE NOTIFICATION", error);
+      toast.error("Failed to delete notification");
+      setNotifications(backupNotifications);
+    }
+  }, []);
+
   useEffect(() => {
     if (!user) {
       return;
@@ -118,8 +136,9 @@ export function NotificationProvider({ children }: Props) {
       markAsRead,
       markAllAsRead,
       refreshNotifications,
+      deleteNotification, 
     }),
-    [notifications, unreadCount, markAsRead, markAllAsRead, refreshNotifications],
+    [notifications, unreadCount, markAsRead, markAllAsRead, refreshNotifications, deleteNotification], // Added here
   );
 
   return (
