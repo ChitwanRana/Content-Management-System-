@@ -12,7 +12,7 @@ import type {
 
 export const cmsApi = {
   getTemplates() {
-    return axiosInstance.get<ApiResponse<Template[]>>("/templates");
+    return axiosInstance.get<ApiResponse<Template[]>>("/templates/");
   },
 
   getTemplate(templateId: string) {
