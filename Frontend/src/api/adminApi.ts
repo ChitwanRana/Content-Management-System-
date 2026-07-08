@@ -12,8 +12,10 @@ import type {
   DeleteCommentPayload,
   DismissReportPayload,
   ResolveReportPayload,
+  AdminActionResponse,
   Template,
   Category,
+  DashboardStats,
 } from "../types/admin.types";
 
 const BASE_PATH = "/admin";
@@ -86,6 +88,9 @@ export const adminApi = {
       { params: payload }
     ),
 
+  unsuspendUser: (userId: string) =>
+    axiosInstance.post<AdminActionResponse>(`${BASE_PATH}/users/${userId}/unsuspend`),
+
   deleteUser: (userId: string, payload: DeleteUserPayload) =>
     axiosInstance.delete<{ message: string }>(`${BASE_PATH}/users/${userId}`, {
       params: payload,
@@ -100,7 +105,8 @@ export const adminApi = {
   deleteTemplate: (templateId: string) =>
     axiosInstance.delete<{ message: string }>(`/templates/${templateId}`),
 
-  // Categories (under /taxonomy, not /admin)
+  // Dashboard Stats
+  getDashboardStats: () => axiosInstance.get<DashboardStats>(`${BASE_PATH}/stats`),
   getCategories: () => axiosInstance.get<Category[]>("/taxonomy/categories"),
 
   createCategory: (payload: { name: string }) =>

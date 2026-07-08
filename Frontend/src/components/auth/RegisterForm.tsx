@@ -1,6 +1,22 @@
-import { Box, Button, Stack, TextField, Typography, useTheme, alpha, InputAdornment, IconButton } from "@mui/material";
+import {
+  Box,
+  Button,
+  Stack,
+  TextField,
+  Typography,
+  useTheme,
+  alpha,
+  InputAdornment,
+  IconButton,
+} from "@mui/material";
 
-import { Email, Lock, Person, Visibility, VisibilityOff } from "@mui/icons-material";
+import {
+  Email,
+  Lock,
+  Person,
+  Visibility,
+  VisibilityOff,
+} from "@mui/icons-material";
 
 import { Formik } from "formik";
 import type { FormikHelpers } from "formik";
@@ -12,12 +28,14 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 
 import { authApi } from "../../api/authApi";
+import { Captcha } from "./Captcha";
 
 interface RegisterValues {
   name: string;
   email: string;
   password: string;
   confirmPassword: string;
+  captchaToken: string;
 }
 
 const validationSchema = Yup.object({
@@ -35,12 +53,13 @@ const validationSchema = Yup.object({
     .matches(/[0-9]/, "Password must contain at least one number")
     .matches(
       /[@$!%*?&#]/,
-      "Password must contain at least one special character (@, $, !, %, *, ?, &, or #)"
+      "Password must contain at least one special character (@, $, !, %, *, ?, &, or #)",
     )
     .required("Password is required"),
   confirmPassword: Yup.string()
     .oneOf([Yup.ref("password")], "Passwords must match")
     .required("Please confirm your password"),
+    captchaToken: Yup.string().required("Please complete the CAPTCHA verification"),
 });
 
 export default function RegisterForm() {
@@ -56,28 +75,41 @@ export default function RegisterForm() {
         email: "",
         password: "",
         confirmPassword: "",
+        captchaToken: "",
       }}
       validationSchema={validationSchema}
       validateOnChange={true}
       validateOnBlur={true}
-      onSubmit={async (values: RegisterValues, { setSubmitting }: FormikHelpers<RegisterValues>) => {
+      onSubmit={async (
+        values: RegisterValues,
+        { setSubmitting, setFieldValue }: FormikHelpers<RegisterValues>,
+      ) => {
         try {
           await authApi.register({
             name: values.name,
             email: values.email,
             password: values.password,
             role: "author",
+            captcha_token: values.captchaToken,
           });
 
           toast.success("Verification code sent to your email");
-          navigate(`/auth/verify-otp?email=${encodeURIComponent(values.email)}`);
+          navigate(
+            `/auth/verify-otp?email=${encodeURIComponent(values.email)}`,
+          );
         } catch (error: unknown) {
           console.error(error);
-          const err = error as { response?: { data?: { detail?: string; error?: { message?: string } } } };
+          setFieldValue("captchaToken", "");
+
+          const err = error as {
+            response?: {
+              data?: { detail?: string; error?: { message?: string } };
+            };
+          };
           toast.error(
             err?.response?.data?.detail ||
               err?.response?.data?.error?.message ||
-              "Registration failed. Please try again."
+              "Registration failed. Please try again.",
           );
         } finally {
           setSubmitting(false);
@@ -91,6 +123,7 @@ export default function RegisterForm() {
         handleChange,
         handleSubmit,
         isSubmitting,
+        setFieldValue,
       }) => (
         <Box component="form" onSubmit={handleSubmit}>
           <Stack spacing={3}>
@@ -113,12 +146,13 @@ export default function RegisterForm() {
                 >
                   Create Account
                 </Typography>
-                <Typography sx={{ color: theme.palette.text.secondary, fontSize: "1rem" }}>
+                <Typography
+                  sx={{ color: theme.palette.text.secondary, fontSize: "1rem" }}
+                >
                   Join our community of content creators
                 </Typography>
               </Box>
             </motion.div>
-
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -154,7 +188,6 @@ export default function RegisterForm() {
                 }}
               />
             </motion.div>
-
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -262,11 +295,17 @@ export default function RegisterForm() {
                   endAdornment: (
                     <InputAdornment position="end">
                       <IconButton
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        onClick={() =>
+                          setShowConfirmPassword(!showConfirmPassword)
+                        }
                         edge="end"
                         size="small"
                       >
-                        {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                        {showConfirmPassword ? (
+                          <VisibilityOff />
+                        ) : (
+                          <Visibility />
+                        )}
                       </IconButton>
                     </InputAdornment>
                   ),
@@ -284,7 +323,19 @@ export default function RegisterForm() {
                 }}
               />
             </motion.div>
-
+            <Captcha
+              onVerify={(token) => setFieldValue("captchaToken", token)}
+              onExpire={() => setFieldValue("captchaToken", "")}
+            />
+            {touched.captchaToken && errors.captchaToken && (
+              <Typography
+                variant="caption"
+                color="error"
+                sx={{ display: "block", textAlign: "center", mt: -0.5 }}
+              >
+                {errors.captchaToken}
+              </Typography>
+            )}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -323,7 +374,13 @@ export default function RegisterForm() {
               transition={{ delay: 0.5, duration: 0.5 }}
             >
               <Box sx={{ textAlign: "center", mt: 2 }}>
-                <Typography sx={{ color: theme.palette.text.secondary, fontSize: "0.875rem", display: "inline" }}>
+                <Typography
+                  sx={{
+                    color: theme.palette.text.secondary,
+                    fontSize: "0.875rem",
+                    display: "inline",
+                  }}
+                >
                   Already have an account?{" "}
                 </Typography>
                 <Button
@@ -358,7 +415,8 @@ export default function RegisterForm() {
                     mx: "auto",
                   }}
                 >
-                  By creating an account, you agree to our Terms of Service and Privacy Policy
+                  By creating an account, you agree to our Terms of Service and
+                  Privacy Policy
                 </Typography>
               </Box>
             </motion.div>

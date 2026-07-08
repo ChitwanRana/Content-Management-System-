@@ -90,3 +90,16 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(45, 212, 191, 0.4);
 }
+
+/* Hide browser default password reveal button in Edge/IE */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+/* Hide browser default show-password icon in newer browsers */
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-contacts-auto-fill-button {
+  visibility: hidden;
+  display: none !important;
+}

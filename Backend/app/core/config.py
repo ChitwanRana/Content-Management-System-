@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     #Grok API Key
     GROQ_API_KEY: str
 
+    #Cloudflare Turnstile key
+    TURNSTILE_SECRET_KEY: str
 
     class Config:
         env_file=".env"

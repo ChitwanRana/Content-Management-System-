@@ -35,7 +35,7 @@ export default function CreatePostButton({ compact }: Props) {
         }),
       }}
     >
-      {compact ? <EditNote sx={{ fontSize: 18 }} /> : "New Post"}
+      {compact ? <EditNote sx={{ fontSize: 18 }} /> : "Workspace"}
     </Button>
   );
 }

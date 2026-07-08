@@ -44,14 +44,21 @@ export default function ReportsPage() {
   const [reports, setReports] = useState<AdminReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionDialogOpen, setActionDialogOpen] = useState(false);
-  const [selectedReport, setSelectedReport] = useState<AdminReport | null>(null);
-  const [actionType, setActionType] = useState<"dismiss" | "resolve">("dismiss");
+  const [selectedReport, setSelectedReport] = useState<AdminReport | null>(
+    null,
+  );
+  const [actionType, setActionType] = useState<"dismiss" | "resolve">(
+    "dismiss",
+  );
   const [reason, setReason] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
-  const [expandedReports, setExpandedReports] = useState<Set<string>>(new Set());
+  const [expandedReports, setExpandedReports] = useState<Set<string>>(
+    new Set(),
+  );
   const [contentDialogOpen, setContentDialogOpen] = useState(false);
   const [contentLoading, setContentLoading] = useState(false);
-  const [reportedContent, setReportedContent] = useState<ReportedContent | null>(null);
+  const [reportedContent, setReportedContent] =
+    useState<ReportedContent | null>(null);
 
   const loadReports = useCallback(async () => {
     try {
@@ -68,7 +75,10 @@ export default function ReportsPage() {
     loadReports();
   }, [loadReports]);
 
-  const handleActionClick = (report: AdminReport, type: "dismiss" | "resolve") => {
+  const handleActionClick = (
+    report: AdminReport,
+    type: "dismiss" | "resolve",
+  ) => {
     setSelectedReport(report);
     setActionType(type);
     setActionDialogOpen(true);
@@ -109,7 +119,10 @@ export default function ReportsPage() {
     setContentLoading(true);
     setContentDialogOpen(true);
     try {
-      const content = await adminService.getReportedContent(report.target_type, report.target_id);
+      const content = await adminService.getReportedContent(
+        report.target_type,
+        report.target_id,
+      );
       setReportedContent(content);
     } catch (error) {
       console.error("Failed to load reported content:", error);
@@ -129,6 +142,49 @@ export default function ReportsPage() {
         return "default";
       default:
         return "default";
+    }
+  };
+
+  const getViolationLabel = (type: string) => {
+    const map: Record<string, string> = {
+      NONE: "None",
+      ADULT_CONTENT: "Adult Content",
+      ABUSIVE_LANGUAGE: "Abusive Language",
+      SPAM: "Spam",
+      MULTIPLE_VIOLATIONS: "Multiple Violations",
+      HATE_SPEECH: "Hate Speech",
+      OTHER: "Other",
+    };
+    return map[type] ?? type.replace(/_/g, " ");
+  };
+
+  const getViolationColor = (type: string) => {
+    switch (type) {
+      case "ADULT_CONTENT":
+        return "error";
+      case "ABUSIVE_LANGUAGE":
+        return "warning";
+      case "HATE_SPEECH":
+        return "error";
+      case "SPAM":
+        return "info";
+      case "MULTIPLE_VIOLATIONS":
+        return "error";
+      default:
+        return "default";
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case "PENDING":
+        return <Schedule sx={{ fontSize: 14 }} />;
+      case "RESOLVED":
+        return <CheckCircle sx={{ fontSize: 14 }} />;
+      case "DISMISSED":
+        return <Cancel sx={{ fontSize: 14 }} />;
+      default:
+        return <Warning sx={{ fontSize: 14 }} />;
     }
   };
 
@@ -156,7 +212,12 @@ export default function ReportsPage() {
       {loading ? (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} variant="rounded" height={140} sx={{ borderRadius: 3 }} />
+            <Skeleton
+              key={i}
+              variant="rounded"
+              height={140}
+              sx={{ borderRadius: 3 }}
+            />
           ))}
         </Box>
       ) : reports.length === 0 ? (
@@ -182,7 +243,9 @@ export default function ReportsPage() {
                 }
               >
                 <CardContent sx={{ p: 2.5, pt: 3 }}>
-                  <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
+                  <Box
+                    sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}
+                  >
                     <Box
                       sx={{
                         p: 1,
@@ -197,31 +260,132 @@ export default function ReportsPage() {
                       <TargetIcon sx={{ fontSize: 20 }} />
                     </Box>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1,
+                          mb: 0.5,
+                        }}
+                      >
+                        <Typography
+                          variant="subtitle2"
+                          sx={{ fontWeight: 600 }}
+                        >
                           {report.target_type}
+                        </Typography>
+                      </Box>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 0.75,
+                          mb: 0.5,
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          sx={{
+                            fontWeight: 700,
+                            fontSize: "0.7rem",
+                            textTransform: "uppercase",
+                            letterSpacing: 0.5,
+                          }}
+                        >
+                          Status:
                         </Typography>
                         <Chip
                           size="small"
+                          icon={getStatusIcon(report.status)}
                           label={report.status}
                           color={getStatusColor(report.status)}
-                          sx={{ height: 20, fontSize: "0.7rem", fontWeight: 600 }}
+                          sx={{
+                            height: 22,
+                            fontSize: "0.7rem",
+                            fontWeight: 600,
+                          }}
+                        />
+                        <Box component="span" sx={{ width: 8 }} />
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          sx={{
+                            fontWeight: 700,
+                            fontSize: "0.7rem",
+                            textTransform: "uppercase",
+                            letterSpacing: 0.5,
+                          }}
+                        >
+                          Violation:
+                        </Typography>
+                        <Chip
+                          size="small"
+                          label={getViolationLabel(report.violation_type)}
+                          color={
+                            getViolationColor(report.violation_type) as any
+                          }
+                          variant="outlined"
+                          sx={{
+                            height: 22,
+                            fontSize: "0.7rem",
+                            fontWeight: 600,
+                          }}
                         />
                       </Box>
-                      <Chip
-                        size="small"
-                        label={report.violation_type.replace(/_/g, " ")}
-                        sx={{ height: 20, fontSize: "0.7rem", mr: 1 }}
-                      />
                       {report.details && (
-                        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontSize: "0.8125rem" }}>
-                          {report.details}
-                        </Typography>
+                        <Box
+                          sx={{
+                            mt: 0.5,
+                            display: "flex",
+                            alignItems: "baseline", // Ensures text lines up perfectly on the bottom axis
+                            gap: 0.75, // Creates clean spacing between "REASON:" and the text
+                          }}
+                        >
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{
+                              fontWeight: 700,
+                              fontSize: "0.7rem",
+                              textTransform: "uppercase",
+                              letterSpacing: 0.5,
+                              flexShrink: 0, // Prevents the label from shrinking if the reason text is long
+                            }}
+                          >
+                            REASON:
+                          </Typography>
+
+                          <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{
+                              fontSize: "0.8125rem",
+                            }}
+                          >
+                            {report.details}
+                          </Typography>
+                        </Box>
                       )}
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mt: 0.5 }}>
-                        <Schedule sx={{ fontSize: 14, color: "text.secondary" }} />
+
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 0.5,
+                          mt: 0.5,
+                        }}
+                      >
+                        <Schedule
+                          sx={{ fontSize: 14, color: "text.secondary" }}
+                        />
                         <Typography variant="caption" color="text.secondary">
-                          {new Date(report.created_at).toLocaleDateString()} {new Date(report.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          {new Date(report.created_at).toLocaleDateString()}{" "}
+                          {new Date(report.created_at).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
                         </Typography>
                       </Box>
                     </Box>
@@ -255,7 +419,13 @@ export default function ReportsPage() {
                     <Button
                       size="small"
                       onClick={() => toggleReportExpand(report.id)}
-                      endIcon={isExpanded ? <ExpandLess fontSize="small" /> : <ExpandMore fontSize="small" />}
+                      endIcon={
+                        isExpanded ? (
+                          <ExpandLess fontSize="small" />
+                        ) : (
+                          <ExpandMore fontSize="small" />
+                        )
+                      }
                       sx={{ fontSize: "0.75rem", textTransform: "none", p: 0 }}
                     >
                       {isExpanded ? "Hide Details" : "View Details"}
@@ -274,15 +444,30 @@ export default function ReportsPage() {
                             border: `1px solid ${alpha("#2563eb", 0.1)}`,
                           }}
                         >
-                          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: "block", mb: 0.5 }}>
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{ fontWeight: 600, display: "block", mb: 0.5 }}
+                          >
                             Reporter
                           </Typography>
                           <Typography variant="body2" sx={{ fontWeight: 600 }}>
                             {report.reporter?.name || "Unknown"}
                           </Typography>
-                          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                            <Email sx={{ fontSize: 12, color: "text.secondary" }} />
-                            <Typography variant="caption" color="text.secondary">
+                          <Box
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 0.5,
+                            }}
+                          >
+                            <Email
+                              sx={{ fontSize: 12, color: "text.secondary" }}
+                            />
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                            >
                               {report.reporter?.email || "N/A"}
                             </Typography>
                           </Box>
@@ -297,15 +482,30 @@ export default function ReportsPage() {
                             border: `1px solid ${alpha("#ef4444", 0.1)}`,
                           }}
                         >
-                          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: "block", mb: 0.5 }}>
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{ fontWeight: 600, display: "block", mb: 0.5 }}
+                          >
                             Reported User
                           </Typography>
                           <Typography variant="body2" sx={{ fontWeight: 600 }}>
                             {report.reported_user?.name || "Unknown"}
                           </Typography>
-                          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                            <Email sx={{ fontSize: 12, color: "text.secondary" }} />
-                            <Typography variant="caption" color="text.secondary">
+                          <Box
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 0.5,
+                            }}
+                          >
+                            <Email
+                              sx={{ fontSize: 12, color: "text.secondary" }}
+                            />
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                            >
                               {report.reported_user?.email || "N/A"}
                             </Typography>
                           </Box>
@@ -332,7 +532,15 @@ export default function ReportsPage() {
       )}
 
       {/* Action Dialog */}
-      <Dialog open={actionDialogOpen} onClose={() => { setActionDialogOpen(false); setReason(""); }} maxWidth="sm" fullWidth>
+      <Dialog
+        open={actionDialogOpen}
+        onClose={() => {
+          setActionDialogOpen(false);
+          setReason("");
+        }}
+        maxWidth="sm"
+        fullWidth
+      >
         <DialogTitle sx={{ fontWeight: 600 }}>
           {actionType === "dismiss" ? "Dismiss Report" : "Resolve Report"}
         </DialogTitle>
@@ -351,7 +559,13 @@ export default function ReportsPage() {
           </Box>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => { setActionDialogOpen(false); setReason(""); }} size="small">
+          <Button
+            onClick={() => {
+              setActionDialogOpen(false);
+              setReason("");
+            }}
+            size="small"
+          >
             Cancel
           </Button>
           <Button
@@ -367,7 +581,15 @@ export default function ReportsPage() {
       </Dialog>
 
       {/* View Content Dialog */}
-      <Dialog open={contentDialogOpen} onClose={() => { setContentDialogOpen(false); setReportedContent(null); }} maxWidth="md" fullWidth>
+      <Dialog
+        open={contentDialogOpen}
+        onClose={() => {
+          setContentDialogOpen(false);
+          setReportedContent(null);
+        }}
+        maxWidth="md"
+        fullWidth
+      >
         <DialogTitle sx={{ fontWeight: 600 }}>Reported Content</DialogTitle>
         <DialogContent>
           {contentLoading ? (
@@ -378,7 +600,12 @@ export default function ReportsPage() {
             </Box>
           ) : reportedContent ? (
             <Box sx={{ pt: 1.5 }}>
-              <Chip label={reportedContent.type} color="primary" size="small" sx={{ mb: 2, fontWeight: 600 }} />
+              <Chip
+                label={reportedContent.type}
+                color="primary"
+                size="small"
+                sx={{ mb: 2, fontWeight: 600 }}
+              />
 
               {reportedContent.type === "POST" && (
                 <Grid container spacing={1.5}>
@@ -388,25 +615,42 @@ export default function ReportsPage() {
                     </Typography>
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Typography variant="caption" color="text.secondary">Author</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Author
+                    </Typography>
                     <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                      {reportedContent.author?.name || reportedContent.author?.email || "Unknown"}
+                      {reportedContent.author?.name ||
+                        reportedContent.author?.email ||
+                        "Unknown"}
                     </Typography>
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Typography variant="caption" color="text.secondary">Status</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Status
+                    </Typography>
                     <Box sx={{ display: "flex", gap: 0.5, mt: 0.5 }}>
                       <Chip size="small" label={reportedContent.status} />
-                      {reportedContent.is_deleted && <Chip size="small" label="Deleted" color="error" />}
+                      {reportedContent.is_deleted && (
+                        <Chip size="small" label="Deleted" color="error" />
+                      )}
                     </Box>
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Typography variant="caption" color="text.secondary">Created</Typography>
-                    <Typography variant="body2">{new Date(reportedContent.created_at).toLocaleString()}</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Created
+                    </Typography>
+                    <Typography variant="body2">
+                      {new Date(reportedContent.created_at).toLocaleString()}
+                    </Typography>
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Typography variant="caption" color="text.secondary">Post ID</Typography>
-                    <Typography variant="body2" sx={{ fontFamily: "monospace", fontSize: "0.75rem" }}>
+                    <Typography variant="caption" color="text.secondary">
+                      Post ID
+                    </Typography>
+                    <Typography
+                      variant="body2"
+                      sx={{ fontFamily: "monospace", fontSize: "0.75rem" }}
+                    >
                       {reportedContent.id}
                     </Typography>
                   </Grid>
@@ -416,8 +660,17 @@ export default function ReportsPage() {
               {reportedContent.type === "COMMENT" && (
                 <Grid container spacing={1.5}>
                   <Grid size={{ xs: 12 }}>
-                    <Typography variant="caption" color="text.secondary">Comment</Typography>
-                    <Paper sx={{ p: 1.5, mt: 0.5, bgcolor: alpha("#e2e8f0", 0.1), borderRadius: 1 }}>
+                    <Typography variant="caption" color="text.secondary">
+                      Comment
+                    </Typography>
+                    <Paper
+                      sx={{
+                        p: 1.5,
+                        mt: 0.5,
+                        bgcolor: alpha("#e2e8f0", 0.1),
+                        borderRadius: 1,
+                      }}
+                    >
                       <Typography variant="body2">
                         {typeof reportedContent.content === "string"
                           ? reportedContent.content
@@ -426,14 +679,22 @@ export default function ReportsPage() {
                     </Paper>
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Typography variant="caption" color="text.secondary">Author</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Author
+                    </Typography>
                     <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                      {reportedContent.author?.name || reportedContent.author?.email || "Unknown"}
+                      {reportedContent.author?.name ||
+                        reportedContent.author?.email ||
+                        "Unknown"}
                     </Typography>
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Typography variant="caption" color="text.secondary">Created</Typography>
-                    <Typography variant="body2">{new Date(reportedContent.created_at).toLocaleString()}</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Created
+                    </Typography>
+                    <Typography variant="body2">
+                      {new Date(reportedContent.created_at).toLocaleString()}
+                    </Typography>
                   </Grid>
                 </Grid>
               )}
@@ -441,22 +702,47 @@ export default function ReportsPage() {
               {reportedContent.type === "USER" && (
                 <Grid container spacing={1.5}>
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Typography variant="caption" color="text.secondary">Name</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 500 }}>{reportedContent.name || "N/A"}</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Name
+                    </Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                      {reportedContent.name || "N/A"}
+                    </Typography>
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Typography variant="caption" color="text.secondary">Email</Typography>
-                    <Typography variant="body2">{reportedContent.email}</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Email
+                    </Typography>
+                    <Typography variant="body2">
+                      {reportedContent.email}
+                    </Typography>
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Typography variant="caption" color="text.secondary">Role</Typography>
-                    <Chip size="small" label={reportedContent.role || "author"} />
+                    <Typography variant="caption" color="text.secondary">
+                      Role
+                    </Typography>
+                    <Chip
+                      size="small"
+                      label={reportedContent.role || "author"}
+                    />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Typography variant="caption" color="text.secondary">Status</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Status
+                    </Typography>
                     <Box sx={{ display: "flex", gap: 0.5, mt: 0.5 }}>
-                      <Chip size="small" label={reportedContent.is_active ? "Active" : "Inactive"} color={reportedContent.is_active ? "success" : "default"} />
-                      {reportedContent.is_suspended && <Chip size="small" label="Suspended" color="error" />}
+                      <Chip
+                        size="small"
+                        label={
+                          reportedContent.is_active ? "Active" : "Inactive"
+                        }
+                        color={
+                          reportedContent.is_active ? "success" : "default"
+                        }
+                      />
+                      {reportedContent.is_suspended && (
+                        <Chip size="small" label="Suspended" color="error" />
+                      )}
                     </Box>
                   </Grid>
                 </Grid>
@@ -464,12 +750,20 @@ export default function ReportsPage() {
             </Box>
           ) : (
             <Box sx={{ pt: 1.5, textAlign: "center" }}>
-              <Typography color="error">Failed to load reported content</Typography>
+              <Typography color="error">
+                Failed to load reported content
+              </Typography>
             </Box>
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => { setContentDialogOpen(false); setReportedContent(null); }} size="small">
+          <Button
+            onClick={() => {
+              setContentDialogOpen(false);
+              setReportedContent(null);
+            }}
+            size="small"
+          >
             Close
           </Button>
         </DialogActions>

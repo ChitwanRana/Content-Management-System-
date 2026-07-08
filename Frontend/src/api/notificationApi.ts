@@ -1,5 +1,4 @@
 import axiosInstance from "./axios";
-import { version } from '../../package.json';
 
 export const notificationApi = {
 getNotifications() {
@@ -11,7 +10,6 @@ getNotifications() {
   markAsRead(
     notificationId: string
   ) {
-console.log(`PATCH VERSION: v${version}`);
     return axiosInstance.patch(
       `/notifications/${notificationId}/read`,
       {}
@@ -23,4 +21,11 @@ console.log(`PATCH VERSION: v${version}`);
       "/notifications/read-all"
     );
   },
+
+    deleteNotification(notificationId: string) {
+    return axiosInstance.delete(
+      `/notifications/${notificationId}`
+    );
+  },
 };
+

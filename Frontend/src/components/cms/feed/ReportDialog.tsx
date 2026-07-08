@@ -69,11 +69,13 @@ export default function ReportDialog({
         >
           <MenuItem value="SPAM">Spam</MenuItem>
 
-          <MenuItem value="ABUSIVE_LANGUAGE">Abusive</MenuItem>
+          <MenuItem value="ABUSIVE_LANGUAGE">Abusive Language</MenuItem>
 
           <MenuItem value="HATE_SPEECH">Hate Speech</MenuItem>
 
-          <MenuItem value="ADULT_CONTENT">Adult</MenuItem>
+          <MenuItem value="ADULT_CONTENT">Adult Content</MenuItem>
+
+          <MenuItem value="MULTIPLE_VIOLATIONS">Multiple Violations</MenuItem>
 
           <MenuItem value="OTHER">Other</MenuItem>
         </TextField>

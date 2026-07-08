@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
 from sqlalchemy.orm import Session
 from uuid import UUID
 from datetime import datetime, timedelta
@@ -10,6 +10,7 @@ from app.db.debs import get_db
 from app.dependencies.auth import admin_only, get_auth_service
 from app.models.auth import User
 from app.models.cms import Post, Tag
+from app.models.interaction import PostLike
 from app.models.interaction import Comment  
 from app.models.report import Report, ReportStatusEnum, ViolationTypeEnum
 from app.models.audit_log import AdminAuditLog
@@ -131,31 +132,6 @@ def get_all_posts(
         }
         for post in posts
     ]
-
-# @router.get("/drafts")
-# async def list_draft_posts(
-#     skip: int = 0,
-#     limit: int = 10,
-#     db: Session = Depends(get_db),
-#     user = Depends(get_current_user)
-# ):
-#     # ✅ admin check
-#     if user.role != UserRole.ADMIN:
-#         raise HTTPException(status_code=403, detail="Admin only access")
-
-#     posts = db.query(Post)\
-#         .filter(Post.status == "draft")\
-#         .offset(skip)\
-#         .limit(limit)\
-#         .all()
-
-#     return {
-#         "success": True,
-#         "data": posts,
-#         "message": "Draft posts fetched (admin only)"
-#     }
-
-# --- Compliance Trail Audit Logs ---
 
 @router.get("/audit-logs", response_model=List[AuditLogResponse])
 def get_admin_audit_logs(
@@ -342,7 +318,6 @@ def resolve_report_manually(
     db.commit()
     return {"message": "Report status marked as resolved manually."}
 
-# --- Destructive Moderation Controls ---
 
 @router.patch("/posts/{post_id}/soft-delete")
 async def soft_delete_post(
@@ -457,6 +432,7 @@ async def delete_comment(
 async def suspend_user(
     user_id: UUID,
     reason: str, 
+    background_tasks:BackgroundTasks,
     violation_type: ViolationTypeEnum = ViolationTypeEnum.OTHER,
     hours: int = 24,
     db: Session = Depends(get_db),
@@ -469,7 +445,7 @@ async def suspend_user(
             target_user_id=user_id, 
             reason=reason, 
             hours=hours, 
-            admin_user=admin
+            bg_tasks=background_tasks
         )
         saved_violation_tag = reason if violation_type == ViolationTypeEnum.OTHER else violation_type.value
 
@@ -487,6 +463,35 @@ async def suspend_user(
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+@router.post("/users/{user_id}/unsuspend", status_code=status.HTTP_200_OK)
+async def unsuspend_user(
+    user_id: UUID,
+    db: Session = Depends(get_db),
+    admin = Depends(admin_only),
+    auth_service: AuthService = Depends(get_auth_service)
+):
+    try:
+        result = await auth_service.manually_unsuspend_user(
+            db=db, 
+            target_user_id=user_id
+        )
+
+        audit_log_service.log_admin_event(
+            db=db,
+            admin_id=admin.id,
+            action="USER_UNSUSPENDED",
+            violation_type="ADMIN_REINSTATEMENT",
+            target_type="User",
+            target_id=user_id,
+            target_author_id=user_id,
+            meta_data={"note": "Account suspension manually revoked by administrator."}
+        )
+        
+        return result
+    except HTTPException as he:
+        raise he
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 @router.delete("/users/{user_id}")
 def delete_user(
@@ -514,6 +519,21 @@ def delete_user(
         meta_data={"deleted_user_email": user_email, "reason_text": reason}
     )
 
+    # Permanently deletes of likes made by this user
+    db.query(PostLike).filter(PostLike.user_id == user_id).delete(
+        synchronize_session=False
+    )
+    # Permanently deletes all comments written by this user across the entire platform
+    db.query(Comment).filter(Comment.user_id == user_id).delete(
+        synchronize_session=False
+    )
+
+    # PURGE INTERACTIONS LEFT BY *OTHERS* ON THIS USER'S POSTS
+    user_post_ids = db.query(Post.id).filter(Post.author_id == user_id).subquery()
+    # Wipes out comment/like records targeting this user's posts to prevent constraint crashes
+    db.query(PostLike).filter(PostLike.post_id.in_(user_post_ids)).delete(synchronize_session=False)
+    db.query(Comment).filter(Comment.post_id.in_(user_post_ids)).delete(synchronize_session=False)
+
     db.delete(user)
     db.flush() 
 
@@ -524,7 +544,30 @@ def delete_user(
 
     db.commit()
     
-    return {"message": "User deleted successfully"}
+    return {"message": "User and all related contents deleted successfully"}
+
+
+@router.get("/stats")
+def get_dashboard_stats(
+    db: Session = Depends(get_db),
+    admin = Depends(admin_only)
+):
+    """Fetch aggregated dashboard statistics."""
+    total_users = db.query(User).count()
+    total_authors = db.query(User).filter(User.role == UserRole.AUTHOR).count()
+    total_posts = db.query(Post).count()
+    active_posts = db.query(Post).filter(Post.is_deleted == False).count()
+    pending_reports = db.query(Report).filter(Report.status == ReportStatusEnum.PENDING).count()
+    total_audit_logs = db.query(AdminAuditLog).count()
+
+    return {
+        "totalUsers": total_users,
+        "totalAuthors": total_authors,
+        "totalPosts": total_posts,
+        "activePosts": active_posts,
+        "pendingReports": pending_reports,
+        "totalAuditLogs": total_audit_logs,
+    }
 
 
 @router.patch("/posts/{post_id}/restore")

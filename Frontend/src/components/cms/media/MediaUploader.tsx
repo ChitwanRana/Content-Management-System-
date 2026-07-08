@@ -4,6 +4,9 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { mediaService } from "../../../services/mediaService";
 
+const MAX_VIDEO_SIZE_MB = 5;
+const MAX_VIDEO_SIZE_BYTES = MAX_VIDEO_SIZE_MB * 1024 * 1024;
+
 interface Props {
   postId: string | null;
   mediaId?: string;
@@ -31,6 +34,11 @@ export default function MediaUploader({
 
     if (!postId) {
       toast.error("Save draft first");
+      return;
+    }
+
+    if (file.type.startsWith("video/") && file.size > MAX_VIDEO_SIZE_BYTES) {
+      toast.error(`Video must be smaller than ${MAX_VIDEO_SIZE_MB} MB`);
       return;
     }
 

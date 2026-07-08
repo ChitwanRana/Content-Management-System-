@@ -4,10 +4,10 @@ from fastapi import HTTPException, BackgroundTasks
 from uuid import UUID
 from typing import Any
 from sqlalchemy.orm import Session
-
+from fastapi import BackgroundTasks
 from app.repository.auth_repo import AuthRepository
 from app.utils.redis_client import redis_client
-from app.utils.email import send_otp_email
+from app.utils.email import send_otp_email,send_resendotp_email,send_resetpassotp_email,send_suspension_email
 from app.core.security import (
     hash_password,
     verify_password,
@@ -16,6 +16,8 @@ from app.core.security import (
 )
 from app.schemas.auth import AuthRegister, AuthLogin, VerifyOTP
 from app.models.auth import User
+from app.models.cms import Post
+from app.models.interaction import Comment,PostLike
 from app.utils.websocket_manager import notification_manager
 from app.services.notification_service import create_and_send_notification
 from app.utils.google_auth import verify_google_token
@@ -60,7 +62,7 @@ class AuthService:
             {
                 "title": "Verify Your Account",
                 "name": data.name,
-                "message": "Use the following OTP",
+                "message": "Thank you for joining our CMS platform. Use the following verification OTP to activate your account registration profile safely.",
                 "otp": otp
             }
         )
@@ -122,12 +124,37 @@ class AuthService:
             raise HTTPException(status_code=403, detail="Email not verified")
 
         if user.is_suspended:
-            if user.suspended_until and user.suspended_until > datetime.now(timezone.utc):
-                raise HTTPException(status_code=403, detail="Account suspended")
+            current_time = datetime.now(timezone.utc).replace(tzinfo=None)
+            
+            if user.suspended_until and user.suspended_until > current_time:
+                    time_left = user.suspended_until - current_time
+                    hours_left = max(1, int(time_left.total_seconds() / 3600))
+                    unit = "hour" if hours_left == 1 else "hours"
+                    raise HTTPException(
+                    status_code=403, 
+                    detail=f"Account suspended. Try again in {hours_left} {unit}."
+                )
             else:
+                # Suspension has safely expired
                 user.is_suspended = False
                 user.suspended_until = None
                 user.suspension_reason = None
+
+                 # RESTORE POSTS: Make them visible on the feed again
+                self.repo.db.query(Post).filter(Post.author_id == user.id).update(
+                    {"is_deleted": False}, 
+                    synchronize_session=False
+                )
+
+                # RESTORE COMMENTS: Strip away the suspension tracking prefix tag
+                user_comments = self.repo.db.query(Comment).filter(Comment.user_id == user.id).all()
+
+
+                for comment in user_comments:
+                    if "user has been suspended" in comment.content.lower():
+                        comment.content = comment.content.replace("[Content hidden. User has been suspended.]", "")
+                        comment.content = comment.content.strip()
+
                 self.repo.db.commit()
 
         token_data = {
@@ -188,14 +215,40 @@ class AuthService:
             except Exception:
                 pass  
 
-        if user.is_suspended:
-            if user.suspended_until and user.suspended_until > datetime.now(timezone.utc):
-                raise HTTPException(status_code=403, detail="Account suspended")
+            if user.is_suspended:
+                current_time = datetime.now(timezone.utc).replace(tzinfo=None)
+            
+            if user.suspended_until and user.suspended_until > current_time:
+                    time_left = user.suspended_until - current_time
+                    hours_left = max(1, int(time_left.total_seconds() / 3600))
+                    unit = "hour" if hours_left == 1 else "hours"
+                    raise HTTPException(
+                    status_code=403, 
+                    detail=f"Account suspended. Try again in {hours_left} {unit}."
+                )
             else:
+                # Suspension has safely expired
                 user.is_suspended = False
                 user.suspended_until = None
                 user.suspension_reason = None
+
+                 # RESTORE POSTS: Make them visible on the feed again
+                self.repo.db.query(Post).filter(Post.author_id == user.id).update(
+                    {"is_deleted": False}, 
+                    synchronize_session=False
+                )
+
+                # RESTORE COMMENTS: Strip away the suspension tracking prefix tag
+                user_comments = self.repo.db.query(Comment).filter(Comment.user_id == user.id).all()
+
+
+                for comment in user_comments:
+                    if "user has been suspended" in comment.content.lower():
+                        comment.content = comment.content.replace("[Content hidden. User has been suspended.]", "")
+                        comment.content = comment.content.strip()
+
                 self.repo.db.commit()
+
 
         token_data = {
             "sub": str(user.id),
@@ -246,13 +299,13 @@ class AuthService:
         await redis_client.set_pending_registration(email, pending_data, ttl=300)
 
         bg_tasks.add_task(
-            send_otp_email,
+            send_resendotp_email,
             email,
             "Resend OTP",
             {
-                "title": "OTP Resent",
+                "title": "Your new verification OTP",
                 "name": pending_data["name"],
-                "message": "Here is your new OTP",
+                "message": "We received an application requesting a fresh validation code. Please process your verification step using the code generated below.",
                 "otp": new_otp
             }
         )
@@ -272,13 +325,13 @@ class AuthService:
 
         # Swapped to use bg_tasks to keep the API responsive
         bg_tasks.add_task(
-            send_otp_email,
+            send_resetpassotp_email,
             email,
             "OTP to Reset Password",
             {
                 "title": "Reset Your Password",
                 "name": email.split('@')[0],
-                "message": "Use the following code to reset your password",
+                "message": "Use the following OTP to reset your password",
                 "otp": otp
             }
         )
@@ -318,22 +371,43 @@ class AuthService:
         user.is_suspended = True
         user.suspension_reason = reason
         
-        # Updated from datetime.utcnow() to modern offset-aware datetime object
-        user.suspended_until = datetime.now(timezone.utc) + timedelta(hours=hours)
+        user.suspended_until = (datetime.now(timezone.utc) + timedelta(hours=hours)).replace(tzinfo=None)
+        
+         # SOFT DELETE CONTENT: Mark all posts published by the suspended user as deleted
+        db.query(Post).filter(Post.author_id == target_user_id).update(
+            {"is_deleted": True}, 
+            synchronize_session=False
+        )
 
+        # SAFE MASKING: Loops through and appends a prefix so text is NEVER lost
+        comments = db.query(Comment).filter(Comment.user_id == target_user_id).all()
+        for comment in comments:
+            if not comment.content.startswith("[Content hidden. User has been suspended.]"):
+                # Keeps the original comment.content safe at the end!
+                comment.content = f"[Content hidden. User has been suspended.] {comment.content}"
+
+
+        # 4. REDUCE LIKE COUNT: Wipe the records completely out of the composite key table
+        # This will automatically lower the count results for feed metrics
+        db.query(PostLike).filter(PostLike.user_id == target_user_id).delete(
+            synchronize_session=False
+        )
         db.commit()
         db.refresh(user)
-
+        
+        unit = "hour" if hours == 1 else "hours"
+       
         # Dispatched via background tasks to prevent blocking API responses
         bg_tasks.add_task(
-            send_otp_email,
+            send_suspension_email,
             user.email,
-            "Account Suspended",
+           "Account Suspended Notice",
             {
-                "title": "Account Suspended",
-                "name": user.email.split('@')[0],
-                "message": f"Your account has been suspended for: {reason}",
-                "otp": f"Duration: {hours} hours"
+                "title": "Account Access Restricted",
+                "name": "User",
+                "message": "An administrative review flag has temporarily limited your user platform interaction rights due to a policy compliance mismatch.",
+                "reason": reason,
+                "duration": f"{hours} {unit}"
             }
         )
 
@@ -348,3 +422,37 @@ class AuthService:
                 "until": user.suspended_until.isoformat()
             }
         }
+    
+    async def manually_unsuspend_user(self, db: Session, target_user_id: UUID) -> dict:
+        """
+        Call this function whenever an admin lifts a suspension manually,
+        or call it from your admin API routes to guarantee complete data restoration.
+        """
+
+        user = db.query(User).filter(User.id == target_user_id).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        user.is_suspended = False
+        user.suspended_until = None
+        user.suspension_reason = None
+
+        # RESTORE POSTS: Re-activate all soft-deleted posts instantly
+        db.query(Post).filter(Post.author_id == target_user_id).update(
+            {"is_deleted": False}, 
+            synchronize_session=False
+        )
+
+        # RESTORE COMMENTS: Loop through and pull the mask away in memory
+        user_comments = db.query(Comment).filter(Comment.user_id == target_user_id).all()
+        for comment in user_comments:
+            if "user has been suspended" in comment.content.lower():
+                # Handle the variation with the trailing space first
+                comment.content = comment.content.replace("[Content hidden. User has been suspended.] ", "")
+                # Handle the variation without the trailing space
+                comment.content = comment.content.replace("[Content hidden. User has been suspended.]", "")
+                comment.content = comment.content.strip()
+
+        db.commit()
+        return {"success": True, "message": "User and all related assets successfully restored."}
+

@@ -52,7 +52,6 @@ export default function WorkspacePage() {
       <PageHeader
         title="Workspace"
         subtitle="Your creative home base"
-        description="Start a new article from a template, or jump back into content you've already been working on."
         action={
           <Button variant="contained" startIcon={<Add />} onClick={() => setOpenTemplateDialog(true)}>
             New Post
@@ -62,7 +61,7 @@ export default function WorkspacePage() {
 
       <PageIntro icon={<Add sx={{ fontSize: 20 }} />}>
         Choose a layout template first — each template defines how many sections, columns,
-        and block types your post can contain. You can always save as a draft and return later.
+        and block types your post can contain. You can always save your draft and return later.
       </PageIntro>
 
       <Box

@@ -120,11 +120,33 @@ export default function UserManagementPage() {
         violation_type: violationType,
         hours: suspendHours,
       });
+      toast.success("User suspended successfully");
       setSuspendDialogOpen(false);
       resetDialog();
       loadUsers();
-    } catch (error) {
-      console.error("Failed to suspend user:", error);
+    } catch (error:any) {
+      const backendError = error.response?.data?.detail || error.message;
+      console.error("Failed to suspend user:", backendError);
+      toast.error("Failed to suspend user");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleUnsuspend = async () => {
+    if (!selectedUser) return;
+    setActionLoading(true);
+    
+    try {
+      await adminService.unsuspendUser(selectedUser.id);
+      
+      toast.success("User account active status fully restored");
+      
+      loadUsers();
+    } catch (error: any) {
+      const backendError = error.response?.data?.detail || error.message;
+      console.error("Failed to lift restriction status:", backendError);
+      toast.error("Failed to lift user restriction status");
     } finally {
       setActionLoading(false);
     }
@@ -251,8 +273,9 @@ export default function UserManagementPage() {
 
                   <Box sx={{ display: "flex", gap: 0.5, mb: 1, flexWrap: "wrap" }}>
                     <Chip
-                      label="User"
+                      label={user.role}
                       size="small"
+                      color={user.role === "admin" ? "primary" : "default"}
                       sx={{ height: 20, fontSize: "0.7rem" }}
                     />
                     <Chip
@@ -299,13 +322,42 @@ export default function UserManagementPage() {
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
       >
-        <MenuItem onClick={() => { setAnchorEl(null); setSuspendDialogOpen(true); }}>
-          <ListItemIcon>
-            <Block sx={{ fontSize: 18, color: "warning.main" }} />
-          </ListItemIcon>
-          <ListItemText sx={{ fontSize: "0.875rem" }}>Suspend User</ListItemText>
-        </MenuItem>
-        <MenuItem onClick={() => { setAnchorEl(null); setDeleteDialogOpen(true); }} sx={{ color: "error.main" }}>
+        {/* ✅ Dynamic Action Toggle: Swaps options automatically based on user status */}
+        {selectedUser?.is_suspended ? (
+          <MenuItem 
+            onClick={() => {
+              setAnchorEl(null); 
+              void handleUnsuspend(); // Fires your API unsuspension function
+            }}
+            disabled={actionLoading}
+            sx={{ color: "success.main" }}
+          >
+            <ListItemIcon>
+              <CheckCircle sx={{ fontSize: 18, color: "success.main" }} />
+            </ListItemIcon>
+            <ListItemText sx={{ fontSize: "0.875rem" }}>Unsuspend User</ListItemText>
+          </MenuItem>
+        ) : (
+          <MenuItem 
+            onClick={() => { 
+              setAnchorEl(null); 
+              setSuspendDialogOpen(true); 
+            }}
+          >
+            <ListItemIcon>
+              <Block sx={{ fontSize: 18, color: "warning.main" }} />
+            </ListItemIcon>
+            <ListItemText sx={{ fontSize: "0.875rem" }}>Suspend User</ListItemText>
+          </MenuItem>
+        )}
+
+        <MenuItem 
+          onClick={() => { 
+            setAnchorEl(null); 
+            setDeleteDialogOpen(true); 
+          }} 
+          sx={{ color: "error.main" }}
+        >
           <ListItemIcon>
             <Delete sx={{ fontSize: 18, color: "error.main" }} />
           </ListItemIcon>

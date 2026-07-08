@@ -8,7 +8,6 @@ export const reportService = {
 
   async getMyReports(): Promise<UserReportStatusResponse[]> {
     const response = await reportApi.getMyReports();
-    // response.data is the direct array from FastAPI (List[UserReportStatusResponse])
     return response.data;
   },
 };

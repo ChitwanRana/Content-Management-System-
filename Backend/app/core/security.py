@@ -3,9 +3,12 @@ from datetime import datetime, timedelta
 from passlib.context import CryptContext
 from jose import jwt, JWTError
 from fastapi import HTTPException, status
+import httpx
 from app.core.config import settings
 
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
+
+TURNSTILE_VERIFY_URL = "https://cloudflare.com"
 
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
@@ -113,3 +116,32 @@ def decode_email_verification_token(token: str):
         return payload
     except JWTError:
         raise HTTPException(status_code=400, detail="Invalid or expired verification token")
+
+async def verify_turnstile_token(token: str, client_ip: str | None = None) -> bool:
+    """
+    Verifies the Turnstile token with Cloudflare's API using central settings.
+    """
+    if not settings.TURNSTILE_SECRET_KEY:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Server configuration error: Missing Captcha Secret Key."
+        )
+
+    data = {
+        "secret": settings.TURNSTILE_SECRET_KEY,
+        "response": token,
+    }
+    if client_ip:
+        data["remoteip"] = client_ip
+
+    async with httpx.AsyncClient() as client:
+        try:
+            response = await client.post(TURNSTILE_VERIFY_URL, data=data)
+            result = response.json()
+            return result.get("success", False)
+        except httpx.HTTPError:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Captcha validation system temporarily unavailable."
+            )
+        

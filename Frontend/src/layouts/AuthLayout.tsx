@@ -20,24 +20,24 @@ const ORB_CONFIG = [
 const features = [
   {
     title: "Visual Content Builder",
-    description: "Drag-and-drop editor with real-time preview",
+    description: "Drag-and-drop editor with real-time preview for stunning posts",
     icon: AutoAwesome,
   },
   {
-    title: "Team Collaboration",
-    description: "Roles, permissions, and shared workflows",
+    title: "Content Discovery",
+    description: "Explore posts by category, tag, or search across the community",
     icon: Groups,
   },
   {
     title: "Media Management",
-    description: "Organize and optimize assets seamlessly",
+    description: "Organize images and videos with cloud storage integration",
     icon: PermMedia,
   },
 ];
 
 const stats = [
-  { label: "Active Users", value: "5K+", icon: TrendingUp },
-  { label: "Uptime", value: "99.9%", icon: Speed },
+  { label: "Authors", value: "Growing", icon: TrendingUp },
+  { label: "Platform", value: "Always On", icon: Speed },
 ];
 
 export default function AuthLayout() {
@@ -143,8 +143,7 @@ export default function AuthLayout() {
                 fontSize: "1.0625rem",
               }}
             >
-              Empower your team with intuitive tools for building, publishing,
-              and managing content at scale.
+              Create, publish, and discover content with an intuitive platform built for modern creators.
             </Typography>
 
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5, mb: 6 }}>

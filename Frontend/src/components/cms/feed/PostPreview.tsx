@@ -22,7 +22,7 @@ export default function PostPreview({ sections }: Props) {
         alt=""
         style={{
           width: "100%",
-          maxHeight: 280,
+          height: 160,
           objectFit: "cover",
           borderRadius: 12,
         }}
@@ -38,7 +38,9 @@ export default function PostPreview({ sections }: Props) {
         controls
         style={{
           width: "100%",
+          height: 160,
           borderRadius: 12,
+          objectFit: "cover",
         }}
       >
         <source src={firstVideo.data.url} />
@@ -47,12 +49,25 @@ export default function PostPreview({ sections }: Props) {
   }
 
   const firstText = blocks.find((block) => block.type === "text");
+  const raw = firstText?.data.text ?? "<p>No Preview</p>";
+
+  // Strip HTML tags and truncate to ~140 chars for a clean snippet
+  const text = raw.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+  const snippet = text.trim().slice(0, 140) + (text.length > 140 ? "…" : "");
 
   return (
     <div
-      dangerouslySetInnerHTML={{
-        __html: firstText?.data.text ?? "<p>No Preview</p>",
+      style={{
+        fontSize: "0.875rem",
+        lineHeight: 1.5,
+        color: "inherit",
+        overflow: "hidden",
+        display: "-webkit-box",
+        WebkitLineClamp: 3,
+        WebkitBoxOrient: "vertical",
       }}
-    />
+    >
+      {snippet || "No Preview"}
+    </div>
   );
 }

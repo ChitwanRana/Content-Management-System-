@@ -89,12 +89,11 @@ export default function CategoriesPage() {
       <PageHeader
         title="Discover Content"
         subtitle="Browse by category and tags"
-        description="Filter the community feed to find posts that match your interests. Combine categories and tags to narrow results."
       />
 
       <PageIntro icon={<Explore sx={{ fontSize: 20 }} />}>
-        Categories and tags are assigned by authors when publishing. Use the filters below
-        to explore content organized around topics you care about.
+      Filter the community feed to find posts that match your interests. 
+      Combine categories and tags to narrow results.
       </PageIntro>
 
       <FilterPanel
@@ -214,7 +213,7 @@ export default function CategoriesPage() {
       </FilterPanel>
 
       {loading ? (
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(3, 1fr)" }, gap: 2.5 }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" }, gridAutoRows: "1fr", gap: 2.5 }}>
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} variant="rounded" height={300} sx={{ borderRadius: 3 }} />
           ))}
@@ -232,14 +231,16 @@ export default function CategoriesPage() {
             gridTemplateColumns: {
               xs: "1fr",
               sm: "repeat(2, 1fr)",
-              lg: "repeat(3, 1fr)",
+              md: "repeat(3, 1fr)",
             },
             gridAutoRows: "1fr",
             gap: 2.5,
           }}
         >
           {filteredPosts.map((post) => (
-            <PostCardItem key={post.id} post={post} />
+            <Box key={post.id} sx={{ minWidth: 0 }}>
+              <PostCardItem post={post} />
+            </Box>
           ))}
         </Box>
       )}

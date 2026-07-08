@@ -144,14 +144,11 @@ export default function TemplatesPage() {
                       >
                         <Style sx={{ fontSize: 20 }} />
                       </Box>
-                      <Box>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                          {template.name}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary" sx={{ fontFamily: "monospace", fontSize: "0.7rem" }}>
-                          {template.id.substring(0, 8)}...
-                        </Typography>
-                      </Box>
+                    <Box>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                        {template.name}
+                      </Typography>
+                    </Box>
                     </Box>
                     <IconButton
                       size="small"
@@ -163,17 +160,6 @@ export default function TemplatesPage() {
                     >
                       <Delete sx={{ fontSize: 18 }} />
                     </IconButton>
-                  </Box>
-                  <Box
-                    sx={{
-                      p: 1,
-                      borderRadius: 1,
-                      bgcolor: alpha("#e2e8f0", 0.1),
-                    }}
-                  >
-                    <Typography variant="caption" color="text.secondary">
-                      {Object.keys(template.schema || {}).length} schema keys
-                    </Typography>
                   </Box>
                 </CardContent>
               </AdminCard>

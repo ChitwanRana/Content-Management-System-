@@ -23,8 +23,9 @@ import {
   Edit,
   Visibility,
   Help,
+  Info,
 } from "@mui/icons-material";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import BuilderCanvas from "../../components/cms/builder/BuilderCanvas";
@@ -63,6 +64,21 @@ export default function PostEditorPage() {
   const [activeTab, setActiveTab] = useState(0);
   const [helpOpen, setHelpOpen] = useState(false);
   const [initialized, setInitialized] = useState(false);
+  const [draftSaved, setDraftSaved] = useState(!!postId);
+  const [lastSavedSnapshot, setLastSavedSnapshot] = useState<string>("");
+
+  const currentSnapshot = useMemo(() => {
+    return JSON.stringify({ title: title.trim(), sections, categoryIds, tagNames });
+  }, [title, sections, categoryIds, tagNames]);
+
+  useEffect(() => {
+    if (!initialized) return;
+    if (postId && lastSavedSnapshot) {
+      setDraftSaved(currentSnapshot === lastSavedSnapshot);
+    } else if (!postId) {
+      setDraftSaved(false);
+    }
+  }, [currentSnapshot, lastSavedSnapshot, initialized, postId]);
 
   useEffect(() => {
     const loadTaxonomy = async () => {
@@ -118,6 +134,14 @@ export default function PostEditorPage() {
               JSON.stringify(template),
             );
           }
+
+          const snapshot = JSON.stringify({
+            title: (post.title ?? "").trim(),
+            sections: post.content ?? [],
+            categoryIds: post.categories?.map((c: Category) => c.id) ?? [],
+            tagNames: post.tags?.map((t: Tag) => t.name) ?? [],
+          });
+          setLastSavedSnapshot(snapshot);
         }
         setInitialized(true);
       } catch (err) {
@@ -183,6 +207,9 @@ export default function PostEditorPage() {
         }
 
         toast.success("Draft created successfully");
+        setDraftSaved(true);
+        const snapshot = JSON.stringify({ title: title.trim(), sections, categoryIds, tagNames });
+        setLastSavedSnapshot(snapshot);
         sessionStorage.removeItem("selectedTemplate");
         navigate(`/app/workspace/editor/${post.id}`, { replace: true });
         return true;
@@ -190,6 +217,9 @@ export default function PostEditorPage() {
 
       await cmsService.updatePost(postId, payload);
       toast.success("Draft updated successfully");
+      setDraftSaved(true);
+      const snapshot = JSON.stringify({ title: title.trim(), sections, categoryIds, tagNames });
+      setLastSavedSnapshot(snapshot);
       return true;
     } catch {
       toast.error("Failed to save draft details to server");
@@ -208,6 +238,10 @@ export default function PostEditorPage() {
   const handlePublish = async () => {
     if (!postId) {
       toast.error("Save your current draft before publishing");
+      return;
+    }
+    if (!draftSaved) {
+      toast.error("You have unsaved changes. Save draft before publishing");
       return;
     }
     try {
@@ -263,46 +297,70 @@ export default function PostEditorPage() {
             {postId ? "Editing draft" : "New post"}
           </Typography>
         </Box>
-        <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
-          {selectedTemplate && (
-            <IconButton
+          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
+            {!draftSaved && (
+              <Paper
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 0.75,
+                  px: 1.5,
+                  py: 0.5,
+                  borderRadius: 2,
+                  bgcolor: alpha(theme.palette.warning.main, 0.1),
+                  border: `1px solid ${alpha(theme.palette.warning.main, 0.25)}`,
+                }}
+              >
+                <Info sx={{ fontSize: 16, color: "warning.main" }} />
+                <Typography variant="caption" sx={{ color: "warning.main", fontWeight: 600 }}>
+                  Save your draft first to enable publishing
+                </Typography>
+              </Paper>
+            )}
+            {selectedTemplate && (
+              <IconButton
+                size="small"
+                onClick={() => setHelpOpen(true)}
+                sx={{
+                  border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
+                  borderRadius: 2,
+                }}
+                aria-label="Template info and tips"
+              >
+                <Help fontSize="small" />
+              </IconButton>
+            )}
+            <Button
+              variant="outlined"
               size="small"
-              onClick={() => setHelpOpen(true)}
-              sx={{
-                border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
-                borderRadius: 2,
-              }}
-              aria-label="Template info and tips"
+              startIcon={<Save fontSize="small" />}
+              onClick={handleSaveDraft}
             >
-              <Help fontSize="small" />
-            </IconButton>
-          )}
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<Save fontSize="small" />}
-            onClick={handleSaveDraft}
-          >
-            Save Draft
-          </Button>
-          <Button
-            variant="outlined"
-            size="small"
-            color="inherit"
-            startIcon={<ExitToApp fontSize="small" />}
-            onClick={handleSaveDraftAndExit}
-          >
-            Save & Exit
-          </Button>
-          <Button
-            variant="contained"
-            size="small"
-            startIcon={<Publish fontSize="small" />}
-            onClick={handlePublish}
-          >
-            Publish
-          </Button>
-        </Box>
+              Save Draft
+            </Button>
+            <Button
+              variant="outlined"
+              size="small"
+              color="inherit"
+              startIcon={<ExitToApp fontSize="small" />}
+              onClick={handleSaveDraftAndExit}
+            >
+              Save & Exit
+            </Button>
+            <Button
+              variant="contained"
+              size="small"
+              startIcon={<Publish fontSize="small" />}
+              onClick={handlePublish}
+              disabled={!draftSaved || !postId}
+              sx={{
+                opacity: draftSaved ? 1 : 0.6,
+                transition: "opacity 0.2s ease",
+              }}
+            >
+              Publish
+            </Button>
+          </Box>
       </Paper>
 
       <Card sx={{ borderRadius: 3, overflow: "hidden", maxWidth: 960, mx: "auto" }}>

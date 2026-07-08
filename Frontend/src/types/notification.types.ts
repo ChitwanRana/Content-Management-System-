@@ -24,14 +24,13 @@ export interface NotificationResponse {
 
 export interface NotificationContextType {
   notifications: Notification[];
-
   unreadCount: number;
-
   markAsRead: (
     notificationId: string
   ) => Promise<void>;
-
   markAllAsRead: () => Promise<void>;
-
   refreshNotifications: () => Promise<void>;
+  deleteNotification: (notificationId: string) => Promise<void>;
 }
+
+

@@ -83,12 +83,10 @@ export default function FeedPage() {
       <PageHeader
         title="Global Feed"
         subtitle="Community published posts"
-        description="Explore what other authors have published. Search by title, sort by popularity, and engage with comments and likes."
       />
 
       <PageIntro icon={<Public sx={{ fontSize: 22 }} />}>
-        The feed shows all published posts from the community. Like and comment on posts you enjoy,
-        or use Discover to filter by category and tags.
+      Explore what other authors have published. Search by title, sort by popularity, and engage with comments and likes.
       </PageIntro>
 
       <FilterPanel title="Search & Sort" icon={<Search sx={{ fontSize: 18, color: "primary.main" }} />}>

@@ -39,6 +39,9 @@ export default function VideoBlock({ url, mediaId, postId, onChange }: Props) {
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             Upload a video or choose from your media library
           </Typography>
+          <Typography variant="caption" color="text.secondary" sx={{ mb: 1, display: "block" }}>
+            Max video size: 5 MB
+          </Typography>
           <Stack direction="row" spacing={1.5} justifyContent="center" flexWrap="wrap">
             <MediaUploader
               postId={postId}
