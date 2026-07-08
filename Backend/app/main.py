@@ -7,7 +7,7 @@ from app.middleware.auth_middleware import AuthMiddleware
 from app.core.config import settings
 from app.api.api_router import api_router
 from app.db.database import SessionLocal
-
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 app = FastAPI(title="CMS Backend", version="1.0.0")
 
 token_auth_scheme = HTTPBearer()
@@ -35,6 +35,13 @@ async def global_exception_handler(request: Request, exc: Exception):
             }
         }
     )
+
+# Adding this to solve templates trailing slash issue:
+# Tells FastAPI to inspect and trust incoming cloud reverse-proxy headers (X-Forwarded-Proto).
+# Automatically converts the internal backend request scheme from insecure HTTP to secure HTTPS.
+# Fixes modern browser Mixed Content blocks by ensuring trailing-slash redirects preserve HTTPS.
+
+app.add_middleware(ProxyHeadersMiddleware, trusted_hosts="*")
 
 # 1. Custom AuthMiddleware runs first on incoming request parsing pipelines.
 app.add_middleware(AuthMiddleware)

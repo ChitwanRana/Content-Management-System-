@@ -2,7 +2,7 @@ import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { tokenService } from "../services/tokenService";
 
 const axiosInstance = axios.create({
-  baseURL: `${import.meta.env.VITE_BASE_URL}/api/v1/`,
+  baseURL: `${import.meta.env.VITE_BASE_URL}/api/v1`,
   withCredentials: true,
   timeout: 30000,
   headers: {
