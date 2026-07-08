@@ -23,7 +23,7 @@ class NotificationSocket {
     }
 
     this.socket = new WebSocket(
-      `ws://contentmanagementsystem-edgchqegenc2duca.centralindia-01.azurewebsites.net//api/v1/notifications/ws/${userId}`
+      `wss://contentmanagementsystem-edgchqegenc2duca.centralindia-01.azurewebsites.net//api/v1/notifications/ws/${userId}`
     );
 
     this.socket.onmessage = (
