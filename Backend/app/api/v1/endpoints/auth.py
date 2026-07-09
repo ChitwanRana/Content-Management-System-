@@ -78,9 +78,8 @@ async def login(
         key="refresh_token",
         value=refresh_token,
         httponly=True,
-        secure=settings.COOKIE_SECURE,
-        samesite=settings.COOKIE_SAMESITE,
-        domain=".azurewebsites.net", 
+        secure=True,
+        samesite="none",
         path="/",
         max_age=60 * 60 * 24 * 7,
     )
@@ -110,9 +109,8 @@ async def google_auth(
         key="refresh_token",
         value=refresh_token,
         httponly=True,
-        secure=settings.COOKIE_SECURE,
-        samesite=settings.COOKIE_SAMESITE,
-        domain=".azurewebsites.net", 
+        secure=True,
+        samesite="none",
         path="/",
         max_age=60 * 60 * 24 * 7,
     )
