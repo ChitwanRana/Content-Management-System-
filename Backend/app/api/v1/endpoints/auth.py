@@ -80,6 +80,7 @@ async def login(
         httponly=True,
         secure=settings.COOKIE_SECURE,
         samesite=settings.COOKIE_SAMESITE,
+        domain=".azurewebsites.net", 
         path="/",
         max_age=60 * 60 * 24 * 7,
     )
@@ -111,6 +112,7 @@ async def google_auth(
         httponly=True,
         secure=settings.COOKIE_SECURE,
         samesite=settings.COOKIE_SAMESITE,
+        domain=".azurewebsites.net", 
         path="/",
         max_age=60 * 60 * 24 * 7,
     )

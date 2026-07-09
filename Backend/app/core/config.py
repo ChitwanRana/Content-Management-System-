@@ -21,8 +21,8 @@ class Settings(BaseSettings):
 
     
     # COOKIE
-    COOKIE_SECURE: bool = True  # True in prod
-    COOKIE_SAMESITE: str = "lax"
+    COOKIE_SECURE: bool = True  # True in prod, # False in prod
+    COOKIE_SAMESITE: str = "none" # none in prod, lax in local
     COOKIE_DOMAIN: Optional[str] = None
 
     # Redis 
@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     
     # Google Auth 
     GOOGLE_CLIENT_ID: Optional[str] = None
-
+    
     #Frontend
     FRONTEND_URL: str
     
