@@ -26,12 +26,13 @@ export function AuthProvider({ children }: Props) {
   // when an access token changes in our memory tokenService
   const [tokenStamp, setTokenStamp] = useState<string | null>(null);
 
-  const login = async (email: string, password: string) => {
-    const currentUser = await authService.login(email, password);
-    setUser(currentUser);
-    setTokenStamp(tokenService.getAccessToken());
-    return currentUser;
-  };
+ const login = async (email: string, password: string, captchaToken: string) => {
+  const currentUser = await authService.login(email, password, captchaToken);
+  setUser(currentUser);
+  setTokenStamp(tokenService.getAccessToken());
+  return currentUser;
+};
+
 
   const loginWithGoogle = async (token: string) => {
     const currentUser = await authService.loginWithGoogle(token);
@@ -104,7 +105,7 @@ export function AuthProvider({ children }: Props) {
       logout,
       restoreSession,
     }),
-    [user, isInitializing, tokenStamp], // tokenStamp dependency ensures updates register correctly
+    [user, isInitializing, tokenStamp], 
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

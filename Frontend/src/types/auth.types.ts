@@ -19,6 +19,7 @@ export interface User {
 export interface LoginRequest {
   email: string;
   password: string;
+  captchaToken: string;
 }
 
 export interface RegisterRequest {
@@ -68,7 +69,8 @@ export interface AuthState {
 export interface AuthContextType extends AuthState {
 login: (
   email: string,
-  password: string
+  password: string,
+  captchaToken: string
 ) => Promise<User>;
 
 loginWithGoogle: (
