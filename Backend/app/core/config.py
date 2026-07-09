@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     
     # COOKIE
-    COOKIE_SECURE: bool = False  # True in prod
+    COOKIE_SECURE: bool = True  # True in prod
     COOKIE_SAMESITE: str = "lax"
     COOKIE_DOMAIN: Optional[str] = None
 
