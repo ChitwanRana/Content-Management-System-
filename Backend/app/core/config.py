@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     #Grok API Key
     GROQ_API_KEY: str
 
-    #Cloudflare Turnstile key
+    # Turnstile
     TURNSTILE_SECRET_KEY: str
 
     class Config:
